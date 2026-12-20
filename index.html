@@ -222,6 +222,31 @@ body:not(.quest) #stTok{display:none!important}
 }
 .dosX{display:none;position:absolute;top:8px;right:8px;width:32px;height:32px;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:var(--r);font-size:18px;line-height:1}
 @media (prefers-reduced-motion:reduce){.ev{animation:none}}
+
+/* ---------- age slider ---------- */
+#age{top:var(--top,86px);left:calc(50% - 45px);transform:translateX(-50%);width:min(560px,calc(100% - 640px));padding:8px 14px 4px;display:flex;flex-direction:column;gap:2px}
+body.scn #age,body.quest #age,body.web #age{display:none}
+#age .agetop{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+#age .agetop b{font:700 20px/1 var(--f-num);letter-spacing:.03em;color:var(--accent)}
+#age .ages{font:600 12px/1 var(--f-head);text-transform:var(--head-case);letter-spacing:var(--head-track)}
+#age .ageh{margin-left:auto;font:500 12px/1 var(--f-body);color:var(--mute);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+#age .agei{width:22px;height:22px;flex:none;border:1px solid var(--line2);background:transparent;border-radius:50%;font:700 12px/1 var(--f-body);color:var(--mute);align-self:center;padding:0}
+#age .agei:hover{color:var(--accent);border-color:var(--accent)}
+#ageR{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;margin:2px 0 0}
+#ageR::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--line2))}
+#ageR::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--line2))}
+#ageR::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--accent);border:3px solid var(--panel-solid);box-shadow:0 0 0 1px var(--accent),var(--glow)}
+#ageR::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid var(--panel-solid);box-shadow:0 0 0 1px var(--accent)}
+#age .ageticks{position:relative;height:18px;margin:0 9px}
+#age .ageticks button{position:absolute;top:0;transform:translateX(-50%);border:0;background:none;padding:2px 3px;font:600 10px/1 var(--f-head);text-transform:var(--head-case);letter-spacing:.08em;color:var(--mute);white-space:nowrap}
+#age .ageticks button:first-child{transform:none;left:-9px!important}#age .ageticks button:last-child{transform:translateX(-80%)}
+#age .ageticks button:hover,#age .ageticks button[aria-pressed=true]{color:var(--accent)}
+html[data-skin=atlas] #age .ageticks button{font-size:12px;font-style:italic;letter-spacing:0}
+#feed{top:calc(var(--top,86px) + 78px)}
+.agefacts{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.agefacts b{color:var(--ink)}
+@media (max-width:1180px){#age{left:calc(50% - 25px);width:min(520px,calc(100% - 580px))}}
+@media (max-width:860px){#age{left:8px;right:8px;width:auto;transform:none;padding:6px 10px 2px}#age .agetop b{font-size:17px}#age .ageh{font-size:11px}#age .ageticks button{font-size:9px;letter-spacing:.02em}}
 </style>
 </head>
 <body>
@@ -257,6 +282,8 @@ body:not(.quest) #stTok{display:none!important}
   <button id="webBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="M7 6.5h10M6 8l5 9M18 8l-5 9"/></svg><span>Show connections</span></button>
   <div class="note">TX = in the Texas grade 7 list. Lymphatic and sensory are added from high school biology.<br>Anatomy: BodyParts3D © DBCLS, via open-anatomy-3d (CC BY 4.0), projected to 2D.</div>
 </nav>
+
+<section id="age" class="pn" aria-label="Age of the body"></section>
 
 <aside id="dos" class="pn" aria-live="polite"></aside>
 <div id="feed" aria-live="polite"></div>
