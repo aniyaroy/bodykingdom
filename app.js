@@ -292,7 +292,7 @@ function sprite(col){const k=col+modeNow()+st.skin;if(sprites[k])return sprites[
 // ================= CAMERA =================
 function setCmdH(){root.style.setProperty('--cmdh',(document.getElementById('cmd').offsetHeight+22)+'px')}
 function resize(){setCmdH();const tb=document.getElementById('top').getBoundingClientRect();root.style.setProperty('--top',(tb.bottom+10)+'px');DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;bgCache=null;computeFit()}
-function computeFit(){const narrow=W<860;const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const cmdH=document.getElementById('cmd').offsetHeight||120;const sto=document.getElementById('story');const stH=(st.scn||st.quest)?(sto.offsetHeight||200)+cmdH+24:96;const l=narrow?12:246,r=narrow?12:(W<1180?296:340);let t=tt-6,b=narrow?230:stH;if(st.quest){t=tt+(sto.offsetHeight||150)+10;b=cmdH+20}fitS=Math.min((W-l-r)/420,(H-t-b)/985);return {cx:l+(W-l-r)/2,cy:t+(H-t-b)/2}}
+function computeFit(){const narrow=W<860;const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const cmdH=document.getElementById('cmd').offsetHeight||120;const sto=document.getElementById('story');const stH=(st.scn||st.quest)?(sto.offsetHeight||200)+cmdH+24:96;const l=narrow?12:246,r=narrow?12:(W<1180?296:340);let t=tt-6,b=stH;if(st.quest){t=tt+(sto.offsetHeight||150)+10;b=cmdH+20}if(narrow){let top=H;for(const id of ['rail','cmd','dos','story']){const el=document.getElementById(id);if(!el||getComputedStyle(el).display==='none')continue;const r=el.getBoundingClientRect();if(r.height&&r.top>H*.3)top=Math.min(top,r.top)}b=H-top+6}fitS=Math.min((W-l-r)/420,(H-t-b)/985);return {cx:l+(W-l-r)/2,cy:t+(H-t-b)/2}}
 let fitC={cx:0,cy:0};
 function fit(now){fitC=computeFit();tgt.s=fitS;tgt.x=200-(fitC.cx-W/2)/fitS;tgt.y=490-(fitC.cy-H/2)/fitS;if(now)Object.assign(cam,tgt)}
 function focusOn(x,y,z){fitC=computeFit();tgt.s=fitS*z;tgt.x=x-(fitC.cx-W/2)/tgt.s;tgt.y=y-(fitC.cy-H/2)/tgt.s}
@@ -404,7 +404,7 @@ function drawLabels(){
   }else{
     const sys=st.focus;const items=[];
     if(sys&&!st.scn&&!st.quest){for(const [k,o] of Object.entries(DATA.outlines)){if(o.g!==S[sys].layer||o.area<30)continue;const key=ALIAS[k]||k;if(items.some(i=>i.key===key))continue;items.push({k,key,o})}}
-    (st.hl||[]).forEach(k=>{const o=DATA.outlines[k];if(o&&!items.some(i=>i.k===k))items.push({k,key:ALIAS[k]||k,o})});
+    if(!(W<860&&st.scn))(st.hl||[]).forEach(k=>{const o=DATA.outlines[k];if(o&&!items.some(i=>i.k===k))items.push({k,key:ALIAS[k]||k,o})});
     const L=[],R=[];items.slice(0,16).forEach(it=>{const n=INFO[it.key]?.n||it.o.label.replace(/ \((L|R)\)$/,'');(it.o.cx<200?L:R).push({...it,n})});
     const place=(arr,side)=>{arr.sort((a,b)=>a.o.cy-b.o.cy);let lastY=-1e9;for(const it of arr){let [sx,sy]=w2s(it.o.cx,it.o.cy);const [lx]=w2s(side<0?40:360,0);const topY=(parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86)+14;let ly=Math.max(sy,lastY+26,topY);lastY=ly;it.sx=sx;it.sy=sy;it.lx=lx;it.ly=ly;
       html+=`<div class="lbl${side<0?' r':''}" style="left:${lx}px;top:${ly}px"><i style="background:${S[INFO[it.key]?.s||sys||'circulatory']?.c||'#fff'}"></i>${it.n}</div>`}};
@@ -476,9 +476,9 @@ function renderDossier(){
   else if(st.focus){const s=S[st.focus];const org=Object.entries(DATA.outlines).filter(([k,o])=>o.g===s.layer&&o.area>30).length;
     h=`<div class="tag" style="--c:${s.c}"><i></i><span class="hd">System${s.tx?' · Texas grade 7':' · High school extra'}</span></div><h2>${s.name}</h2><p>${s.job}</p>${depthRow(1)}${linkChips(s.id)}<div class="fact"><b>Did you know?</b> ${s.fact}</div>`}
   else{h=`<span class="hd">Whole body</span><h2>Your kingdom</h2><p>Thirteen systems keep you alive, trading oxygen, food, signals and hormones along thousands of routes. Switch them on and off at the left, click any organ, or start a mission below.</p>${depthRow(0)}<div class="fact"><b>Try this:</b> start <b>Eat pizza</b> and follow one bite from mouth to muscle.</div>`}
-  d.innerHTML=h;
+  d.innerHTML='<button class="dosX" aria-label="Close card">×</button>'+h;document.body.classList.toggle('dos-open',!!(st.sel||st.focus||st.web));
 }
-$('#dos').addEventListener('click',e=>{const c=e.target.closest('[data-focus2]');if(c){if(st.web){webHot=c.dataset.focus2;renderDossier()}else setFocus(c.dataset.focus2)}const dp=e.target.closest('[data-depth]');if(dp){const i=+dp.dataset.depth;if(i===0){select(null);setFocus(null);fit()}if(i===1&&st.sel){const key=ALIAS[st.sel]||st.sel;const sid=INFO[key]?.s;select(null);if(sid)setFocus(sid)}}});
+$('#dos').addEventListener('click',e=>{if(e.target.closest('.dosX')){document.body.classList.remove('dos-open');return}const c=e.target.closest('[data-focus2]');if(c){if(st.web){webHot=c.dataset.focus2;renderDossier()}else setFocus(c.dataset.focus2)}const dp=e.target.closest('[data-depth]');if(dp){const i=+dp.dataset.depth;if(i===0){select(null);setFocus(null);fit()}if(i===1&&st.sel){const key=ALIAS[st.sel]||st.sel;const sid=INFO[key]?.s;select(null);if(sid)setFocus(sid)}}});
 const feedEl=$('#feed');
 function feed(sys,t,x){const e=document.createElement('div');e.className='ev pn';e.style.cssText=`position:relative;--c:${S[sys]?.c||'#fff'}`;e.innerHTML=`<b>${t}</b>${x}`;feedEl.prepend(e);while(feedEl.children.length>4)feedEl.lastChild.remove();setTimeout(()=>{e.style.transition='opacity .6s';e.style.opacity=0;setTimeout(()=>e.remove(),700)},7000)}
 
