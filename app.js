@@ -292,7 +292,7 @@ function sprite(col){const k=col+modeNow()+st.skin;if(sprites[k])return sprites[
 // ================= CAMERA =================
 function setCmdH(){root.style.setProperty('--cmdh',(document.getElementById('cmd').offsetHeight+22)+'px')}
 function resize(){setCmdH();const tb=document.getElementById('top').getBoundingClientRect();root.style.setProperty('--top',(tb.bottom+10)+'px');DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;bgCache=null;computeFit()}
-function computeFit(){const narrow=W<860;const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const cmdH=document.getElementById('cmd').offsetHeight||120;const sto=document.getElementById('story');const stH=(st.scn||st.quest)?(sto.offsetHeight||200)+cmdH+24:96;const l=narrow?12:246,r=narrow?12:(W<1180?296:340),t=tt-6,b=narrow?230:stH;fitS=Math.min((W-l-r)/420,(H-t-b)/985);return {cx:l+(W-l-r)/2,cy:t+(H-t-b)/2}}
+function computeFit(){const narrow=W<860;const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const cmdH=document.getElementById('cmd').offsetHeight||120;const sto=document.getElementById('story');const stH=(st.scn||st.quest)?(sto.offsetHeight||200)+cmdH+24:96;const l=narrow?12:246,r=narrow?12:(W<1180?296:340);let t=tt-6,b=narrow?230:stH;if(st.quest){t=tt+(sto.offsetHeight||150)+10;b=cmdH+20}fitS=Math.min((W-l-r)/420,(H-t-b)/985);return {cx:l+(W-l-r)/2,cy:t+(H-t-b)/2}}
 let fitC={cx:0,cy:0};
 function fit(now){fitC=computeFit();tgt.s=fitS;tgt.x=200-(fitC.cx-W/2)/fitS;tgt.y=490-(fitC.cy-H/2)/fitS;if(now)Object.assign(cam,tgt)}
 function focusOn(x,y,z){fitC=computeFit();tgt.s=fitS*z;tgt.x=x-(fitC.cx-W/2)/tgt.s;tgt.y=y-(fitC.cy-H/2)/tgt.s}
@@ -370,7 +370,8 @@ function frame(now){
   // highlights
   const hl=new Set(st.hl||[]);if(st.sel)hl.add(st.sel);
   for(const k of hl){const p=PATHS[k];if(!p)continue;ctx.save();ctx.strokeStyle=root.dataset.mode==='dark'?'#fff':'#000';const ac=getComputedStyle(root).getPropertyValue('--accent').trim()||'#7fe3ff';ctx.strokeStyle=ac;ctx.lineWidth=2.2/cam.s*1.4;if(dark){ctx.shadowColor=ac;ctx.shadowBlur=12}ctx.stroke(p);ctx.restore()}
-  if(st.hover&&!hl.has(st.hover)&&PATHS[st.hover]){ctx.save();ctx.strokeStyle=P.ink;ctx.globalAlpha=.7;ctx.setLineDash([3/cam.s,3/cam.s]);ctx.lineWidth=1.2/cam.s;ctx.stroke(PATHS[st.hover]);ctx.restore()}
+  if(st.quest&&st.hover&&!hl.has(st.hover)&&PATHS[st.hover]){ctx.save();const ac=getComputedStyle(root).getPropertyValue('--accent').trim()||'#7fe3ff';ctx.fillStyle=ac;ctx.globalAlpha=.28;ctx.fill(PATHS[st.hover]);ctx.globalAlpha=.95;ctx.strokeStyle=ac;ctx.lineWidth=1.8/cam.s*1.4;ctx.stroke(PATHS[st.hover]);ctx.restore()}
+  else if(st.hover&&!hl.has(st.hover)&&PATHS[st.hover]){ctx.save();ctx.strokeStyle=P.ink;ctx.globalAlpha=.7;ctx.setLineDash([3/cam.s,3/cam.s]);ctx.lineWidth=1.2/cam.s;ctx.stroke(PATHS[st.hover]);ctx.restore()}
   if(st.web)drawWeb(now);
   drawLabels();
   hud(dt*sp);
@@ -490,9 +491,9 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(
 cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinch&&pts.size===2){const [a,b]=[...pts.values()];tgt.s=Math.max(fitS*.6,Math.min(fitS*8,pinch.s*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));Object.assign(cam,{s:tgt.s});return}
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));tgt.x=drag.cx-dx/cam.s;tgt.y=drag.cy-dy/cam.s;cam.x=tgt.x;cam.y=tgt.y;return}
-  if(st.web)return;const k=pick(e.clientX,e.clientY);st.hover=k;cv.classList.toggle('hot',!!k);
+  if(st.web)return;const k=st.quest?pickNear(e.clientX,e.clientY):pick(e.clientX,e.clientY);st.hover=k;cv.classList.toggle('hot',!!k);
   if(k&&!st.quest){const o=DATA.outlines[k];const key=ALIAS[k]||k;const sid=INFO[key]?.s||Object.keys(S).find(i=>S[i].layer===o.g);tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';tip.innerHTML=`<b>${INFO[key]?.n||o.label.replace(/ \((L|R)\)$/,'')}</b><span>${S[sid]?.name||''}</span>`}else tip.style.display='none'});
-const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size===0){cv.classList.remove('drag');if(drag&&moved<5&&!st.web){const k=pick(e.clientX,e.clientY);if(st.quest){questAnswer(k);drag=null;return}select(k);if(k){const o=DATA.outlines[k];const key=ALIAS[k]||k;feed(INFO[key]?.s||'circulatory',INFO[key]?.n||o.label,'Selected. See the card on the right.')}}drag=null}};
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size===0){cv.classList.remove('drag');if(drag&&moved<5&&!st.web){const k=pick(e.clientX,e.clientY);if(st.quest){questAnswer(pickNear(e.clientX,e.clientY));drag=null;return}select(k);if(k){const o=DATA.outlines[k];const key=ALIAS[k]||k;feed(INFO[key]?.s||'circulatory',INFO[key]?.n||o.label,'Selected. See the card on the right.')}}drag=null}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{tip.style.display='none';st.hover=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
 function zoomAt(sx,sy,f){const [wx,wy]=s2w(sx,sy);const ns=Math.max(fitS*.6,Math.min(fitS*8,tgt.s*f));tgt.x=wx-(sx-W/2)/ns;tgt.y=wy-(sy-H/2)/ns;tgt.s=ns}
@@ -551,7 +552,12 @@ const QUEST=[
  ['Which bones form a cage around your heart and lungs?',['ribs_l','ribs_r'],'skeletal'],
 ];
 const oname=k=>{const o=DATA.outlines[k];const key=ALIAS[k]||k;return INFO[key]?.n||o.label.replace(/ \((L|R)\)$/,'')};
-let questT=null;
+let questT=null;const BB={};
+function bbox(k){if(BB[k])return BB[k];const n=(DATA.outlines[k].d.match(/-?[\d.]+/g)||[]).map(Number);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i+1<n.length;i+=2){x0=Math.min(x0,n[i]);x1=Math.max(x1,n[i]);y0=Math.min(y0,n[i+1]);y1=Math.max(y1,n[i+1])}return BB[k]=[x0,y0,x1,y1]}
+function questView(sys){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const keys=[...new Set(QUEST.filter(q=>q[2]===sys).flatMap(q=>q[1]))];for(const k of keys){if(!DATA.outlines[k])continue;const b=bbox(k);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3])}
+  if(x1<x0)return fit();const z=Math.max(1,Math.min(3.2,985/(y1-y0+120),420/(x1-x0+120)));focusOn((x0+x1)/2,(y0+y1)/2,z)}
+// forgiving pick for the quest: if the click misses, look in rings around it
+function pickNear(sx,sy){let k=pick(sx,sy);if(k&&DATA.outlines[k].g!=='integumentary')return k;for(const r of [7,14,22])for(let a=0;a<12;a++){const kk=pick(sx+r*Math.cos(a*Math.PI/6),sy+r*Math.sin(a*Math.PI/6));if(kk&&DATA.outlines[kk].g!=='integumentary')return kk}return null}
 function startQuest(){endScn(true);clearTimeout(questT);const qs=[...QUEST].sort(()=>Math.random()-.5).slice(0,10);
   let best=0;try{best=+localStorage.getItem('bk3q')||0}catch(e){}
   st.quest={qs,i:0,score:0,streak:0,best,tries:0,res:[],lock:false};
@@ -562,9 +568,9 @@ function questHud(){const q=st.quest;$('#stTok').style.display='flex';
   $('#stTok').innerHTML=`<span class="chip" style="--c:var(--accent)"><i></i><b style="font-weight:600">Score</b>&nbsp;${q.score}</span><span class="chip" style="--c:#ffb15c"><i></i><b style="font-weight:600">Streak</b>&nbsp;×${q.streak}</span><span class="chip" style="--c:#58e39b"><i></i><b style="font-weight:600">Best</b>&nbsp;${q.best}</span>`;
   $('#stDots').innerHTML=q.qs.map((_,i)=>`<i class="${q.res[i]===1?'ok':q.res[i]===0?'no':i===q.i?'on':''}"></i>`).join('')}
 function showQ(){const q=st.quest,[txt,keys,sys]=q.qs[q.i];q.tries=0;q.lock=false;
-  st.focus=sys;st.vis.add(sys);st.hl=[];st.sel=null;renderRail();renderDossier();fit();
+  st.focus=sys;st.vis.add(sys);st.hl=[];st.sel=null;renderRail();renderDossier();questView(sys);
   $('#stMeta').textContent=`Quest · question ${q.i+1} of ${q.qs.length}`;$('#stTitle').textContent=txt;
-  $('#stText').textContent=`Hint: it's part of the ${S[sys].name} system. Click it on the map.`;$('#stNext').textContent='Skip';questHud()}
+  $('#stText').textContent=`Hint: ${S[sys].name} system.${q.i===0?' Point at an organ until it lights up, then click.':''}`;$('#stNext').textContent='Skip';questHud()}
 function questAnswer(k){const q=st.quest;if(!q||q.lock||q.i>=q.qs.length)return;const [txt,keys,sys]=q.qs[q.i];
   if(!k){$('#stText').textContent='Click right on an organ. Zoom in with the mouse wheel if it is small.';return}
   if(keys.includes(k)){q.lock=true;const first=q.tries===0;q.streak=first?q.streak+1:0;const pts=first?100*q.streak:50;q.score+=pts;q.res[q.i]=first?1:0;
