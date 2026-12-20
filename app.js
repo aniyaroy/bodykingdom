@@ -1,0 +1,584 @@
+{
+// ================= DATA =================
+const ICON = {
+  circulatory:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  respiratory:'<path d="M12 4v8M12 12c-1 0-2 1-3 1M12 12c1 0 2 1 3 1M9 8c-3 0-5 4-5 8 0 2 1 3 2.5 3S9 17 9 15V8zM15 8c3 0 5 4 5 8 0 2-1 3-2.5 3S15 17 15 15V8z"/>',
+  digestive:'<path d="M9 3v4c0 2 1 3 3 3h2a4 4 0 0 1 0 8h-1c-2 0-3 1-3 3"/><path d="M14 10c3 0 4 2 4 4"/>',
+  nervous:'<circle cx="12" cy="7" r="3.5"/><path d="M12 10.5V21M12 14l-5 4M12 14l5 4M12 18l-3 3M12 18l3 3"/>',
+  sensory:'<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  endocrine:'<path d="M12 3c3 4 5 6.5 5 9.5a5 5 0 0 1-10 0C7 9.5 9 7 12 3z"/><circle cx="10.5" cy="13" r="1"/><circle cx="13.5" cy="15.5" r="1"/>',
+  immune:'<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  lymphatic:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="9" r="2"/><circle cx="9" cy="18" r="2"/><path d="M7.5 7.5l.8 8.6M8 6.5l8 2M10.7 17l6-6.5"/>',
+  urinary:'<path d="M8 4c-3 0-4 3-4 6s1 6 4 6c2 0 2-2 2-3s-1-1-1-3 1-2 1-3-0-3-2-3zM16 4c3 0 4 3 4 6s-1 6-4 6c-2 0-2-2-2-3s1-1 1-3-1-2-1-3 0-3 2-3z"/><path d="M10 13l2 5 2-5"/>',
+  skeletal:'<path d="M7 4a2 2 0 0 0-1 3.7L16.3 18a2 2 0 1 0 3 .7 2 2 0 1 0-.7-3L8.3 5.4A2 2 0 1 0 7 4z"/>',
+  muscular:'<path d="M5 15c0-5 3-9 7-10 1 2 0 4-2 5 3 0 6 1 8 4 1 2 0 5-3 5H8c-2 0-3-2-3-4z"/>',
+  integumentary:'<path d="M3 9c3-2 6-2 9 0s6 2 9 0M3 14c3-2 6-2 9 0s6 2 9 0M3 19c3-2 6-2 9 0s6 2 9 0"/>',
+  reproductive:'<circle cx="9" cy="12" r="4.5"/><circle cx="15" cy="12" r="4.5"/>',
+};
+const SYS = [
+ {id:'circulatory',sub:'Heart, arteries, veins',name:'Circulatory',c:'#ff4d61',tx:1,layer:'circulatory',job:'Heart and blood vessels deliver oxygen, food and hormones to every cell, and carry waste away.',fact:'Laid end to end, your blood vessels would wrap around the Earth more than twice.',hub:[213,239]},
+ {id:'respiratory',sub:'Lungs, trachea, diaphragm',name:'Respiratory',c:'#4fc6ff',tx:1,layer:'respiratory',job:'Lungs pull in oxygen and push out carbon dioxide, about 20,000 breaths a day.',fact:'Oxygen crosses from your lungs into your blood in less than a second.',hub:[170,250]},
+ {id:'digestive',sub:'Stomach, liver, intestines',name:'Digestive',c:'#ff9d3c',tx:1,layer:'digestive',job:'Breaks food into nutrients small enough to pass into the blood.',fact:'Food takes about 1 to 3 days to travel all the way through.',hub:[222,315]},
+ {id:'nervous',sub:'Brain, spinal cord, nerves',name:'Nervous',c:'#b48cff',tx:1,layer:'nervous',job:'Brain, spinal cord and nerves send fast electrical signals to control the body.',fact:'The fastest nerve signals travel about 120 meters a second.',hub:[200,45]},
+ {id:'sensory',sub:'Eyes, tongue, touch',name:'Sensory',c:'#e6f0ff',tx:0,layer:'sensory',job:'Eyes, tongue, ears, nose and skin turn the outside world into nerve signals.',fact:'Your tongue has between 2,000 and 8,000 taste buds.',hub:[217,77]},
+ {id:'endocrine',sub:'Pituitary, adrenals, pancreas',name:'Endocrine',c:'#58e39b',tx:1,layer:'endocrine',job:'Glands release hormones, slow chemical messages that travel in the blood.',fact:'The pituitary gland is the size of a pea but controls many other glands.',hub:[200,70]},
+ {id:'immune',sub:'Spleen, thymus, white cells',name:'Immune',c:'#c6f25a',tx:1,layer:'immune',job:'White blood cells, spleen and thymus find and destroy germs.',fact:'The thymus trains T cells and is largest around the teenage years.',hub:[249,320]},
+ {id:'lymphatic',sub:'Lymph nodes and ducts',name:'Lymphatic',c:'#2fd6c3',tx:0,layer:null,job:'Lymph vessels and nodes drain extra fluid and carry immune cells back to the blood.',fact:'You have around 600 lymph nodes. They swell when they are fighting an infection.',hub:[160,212]},
+ {id:'urinary',sub:'Kidneys, ureters, bladder',name:'Urinary',c:'#ffd166',tx:1,layer:'urinary',job:'Kidneys filter the blood and make urine; the bladder stores it.',fact:'Your kidneys filter about 180 liters of fluid every day.',hub:[172,355]},
+ {id:'skeletal',sub:'206 bones, marrow',name:'Skeletal',c:'#e8e2d4',tx:1,layer:'skeletal',job:'206 bones hold you up, protect organs and make new blood cells in the marrow.',fact:'Bone marrow makes about 2 million red blood cells every second.',hub:[252,590]},
+ {id:'muscular',sub:'600+ muscles',name:'Muscular',c:'#f0806a',tx:1,layer:'muscular',job:'More than 600 muscles pull on bones to move you, and keep your heart beating.',fact:'Muscles make most of your body heat.',hub:[150,620]},
+ {id:'integumentary',sub:'Skin, hair, nails',name:'Integumentary',c:'#d7ae86',tx:1,layer:'integumentary',job:'Skin, hair and nails protect you, sense touch and control temperature.',fact:'Skin is your largest organ, covering about 2 square meters.',hub:[300,470]},
+ {id:'reproductive',sub:'Reproductive organs, hormones',name:'Reproductive',c:'#ff7ac8',tx:1,layer:'reproductive',job:'Makes the cells and hormones that allow new life, and drives growth in puberty.',fact:'Reproductive hormones start the growth spurt of the teenage years.',hub:[200,505]},
+];
+const S = Object.fromEntries(SYS.map(s=>[s.id,s]));
+const LINKS = [
+ ['respiratory','circulatory','Oxygen into the blood, carbon dioxide out'],
+ ['digestive','circulatory','Nutrients pass into the blood'],
+ ['circulatory','urinary','Kidneys clean the blood'],
+ ['nervous','muscular','Signals tell muscles to move'],
+ ['nervous','sensory','Sight, taste and touch signals'],
+ ['nervous','endocrine','The brain controls the hormone glands'],
+ ['endocrine','circulatory','Hormones ride in the blood'],
+ ['immune','lymphatic','White cells travel in lymph'],
+ ['lymphatic','circulatory','Lymph drains back into the veins'],
+ ['skeletal','muscular','Muscles pull on bones'],
+ ['skeletal','circulatory','Marrow makes new blood cells'],
+ ['integumentary','nervous','Touch, heat and pain signals'],
+ ['integumentary','immune','Skin is the first wall against germs'],
+ ['digestive','endocrine','The pancreas releases insulin'],
+ ['reproductive','endocrine','Hormones of growth and puberty'],
+ ['respiratory','muscular','The diaphragm pulls air in'],
+ ['circulatory','muscular','Blood brings oxygen to muscles'],
+ ['digestive','lymphatic','Fats are absorbed into lymph'],
+ ['nervous','respiratory','The brainstem sets your breathing pace'],
+ ['integumentary','circulatory','Skin vessels release heat'],
+ ['urinary','endocrine','Kidneys make a hormone for red blood cells'],
+ ['immune','circulatory','White cells patrol in the blood'],
+];
+// organ cards: key -> info; structures map to a key via ALIAS
+const ALIAS = {lung_l:'lungs',lung_r:'lungs',kidney_l:'kidneys',kidney_r:'kidneys',adrenal_l:'adrenals',adrenal_r:'adrenals',eye_l:'eyes',eye_r:'eyes',ureter_l:'ureters',ureter_r:'ureters',femur_l:'femur',femur_r:'femur',ribs_l:'ribs',ribs_r:'ribs',brainstem:'brainstem',quadriceps_l:'quadriceps',quadriceps_r:'quadriceps'};
+const INFO = {
+ brain:{n:'Brain',s:'nervous',p:'The control center. It thinks, remembers and runs the body without you noticing.',st:[['Weight','1.4 kg',.5],['Nerve cells','86 billion',.9],['Share of body energy','20%',.2]]},
+ cerebellum:{n:'Cerebellum',s:'nervous',p:'Keeps your balance and makes movements smooth.',st:[['Share of brain weight','10%',.1],['Share of brain nerve cells','About 80%',.8]]},
+ brainstem:{n:'Brainstem',s:'nervous',p:'Runs breathing, heartbeat and sleep on autopilot.',st:[['Length','About 7.5 cm',.3]]},
+ spinal_cord:{n:'Spinal cord',s:'nervous',p:'The main cable carrying signals between brain and body.',st:[['Length','About 45 cm',.45],['Fastest signals','120 m/s',.9]]},
+ heart:{n:'Heart',s:'circulatory',p:'A four-chambered pump that pushes blood around the body.',st:[['Beats per day','About 100,000',.7],['Blood pumped at rest','5 L/min',.4],['Weight','About 300 g',.25]]},
+ aorta:{n:'Aorta',s:'circulatory',p:'The biggest artery. Every drop of oxygen-rich blood leaves the heart through it.',st:[['Width','About 2.5 cm',.5]]},
+ vena_cava_inferior:{n:'Vena cava',s:'circulatory',p:'The largest vein, bringing blood back to the heart.',st:[['Width','Up to 2.5 cm',.5]]},
+ lungs:{n:'Lungs',s:'respiratory',p:'Spongy organs where oxygen enters the blood and carbon dioxide leaves.',st:[['Breaths per minute at rest','12 to 20',.3],['Tiny air sacs','300 to 500 million',.85],['Inner surface','About 70 m²',.7]]},
+ trachea:{n:'Trachea',s:'respiratory',p:'The windpipe, held open by C-shaped rings of cartilage.',st:[['Length','10 to 12 cm',.3]]},
+ bronchi:{n:'Bronchi',s:'respiratory',p:'The trachea splits into two bronchi, which branch like a tree inside the lungs.',st:[['Branching levels','About 23',.6]]},
+ diaphragm:{n:'Diaphragm',s:'respiratory',p:'A dome of muscle under the lungs. It pulls down to suck air in.',st:[['Moves with each breath','1 to 10 cm',.4]]},
+ larynx:{n:'Larynx',s:'respiratory',p:'The voice box. Air passing its vocal cords makes your voice.',st:[]},
+ esophagus:{n:'Esophagus',s:'digestive',p:'A muscular tube that squeezes food down to the stomach.',st:[['Length','About 25 cm',.4],['Trip time','About 8 seconds',.2]]},
+ stomach:{n:'Stomach',s:'digestive',p:'Churns food with acid and enzymes into a thick liquid.',st:[['Holds after a meal','About 1 L',.5],['Acid strength (pH)','1.5 to 3.5',.85],['Food stays','2 to 4 hours',.4]]},
+ liver:{n:'Liver',s:'digestive',p:'Cleans the blood, stores energy and makes bile to break down fat.',st:[['Weight','About 1.5 kg',.6],['Jobs','More than 500',.9]]},
+ gallbladder:{n:'Gallbladder',s:'digestive',p:'Stores bile from the liver and squirts it into the intestine after a fatty meal.',st:[['Holds','About 50 mL',.2]]},
+ pancreas:{n:'Pancreas',s:'endocrine',p:'Makes digestive juice, and the hormone insulin that controls blood sugar.',st:[['Length','About 15 cm',.35],['Juice per day','1 to 1.5 L',.5]]},
+ small_intestine:{n:'Small intestine',s:'digestive',p:'Where most nutrients pass into the blood, through millions of tiny villi.',st:[['Length','About 6 m',.85],['Time spent here','3 to 5 hours',.45]]},
+ colon:{n:'Large intestine',s:'digestive',p:'Soaks water back up and packs what is left into waste.',st:[['Length','About 1.5 m',.3],['Helpful bacteria','Trillions',.95]]},
+ appendix:{n:'Appendix',s:'digestive',p:'A small pouch that may store helpful gut bacteria.',st:[['Length','About 9 cm',.15]]},
+ salivary_glands:{n:'Salivary glands',s:'digestive',p:'Make saliva, which starts breaking down starch.',st:[['Saliva per day','1 to 1.5 L',.4]]},
+ pharynx:{n:'Pharynx',s:'digestive',p:'The throat, shared by air and food.',st:[]},
+ tongue:{n:'Tongue',s:'sensory',p:'A muscle covered in taste buds that also moves food while you chew.',st:[['Taste buds','2,000 to 8,000',.5]]},
+ eyes:{n:'Eyes',s:'sensory',p:'Focus light onto the retina, which turns it into nerve signals.',st:[['Size','About 2.5 cm',.25],['Colors told apart','About a million',.8]]},
+ kidneys:{n:'Kidneys',s:'urinary',p:'Filter the blood, remove waste and balance water and salt.',st:[['Fluid filtered per day','About 180 L',.9],['Urine per day','1 to 2 L',.2],['Size','A fist each',.3]]},
+ ureters:{n:'Ureters',s:'urinary',p:'Tubes that carry urine from the kidneys to the bladder.',st:[['Length','25 to 30 cm',.4]]},
+ bladder:{n:'Bladder',s:'urinary',p:'A stretchy bag that stores urine.',st:[['Holds','400 to 600 mL',.5]]},
+ pituitary:{n:'Pituitary gland',s:'endocrine',p:'The master gland. It makes growth hormone and tells other glands what to do.',st:[['Size','A pea',.1]]},
+ adrenals:{n:'Adrenal glands',s:'endocrine',p:'Release adrenaline for fight or flight, and cortisol for stress.',st:[['Weight each','About 5 g',.1]]},
+ thymus:{n:'Thymus',s:'immune',p:'Trains T cells to tell germs from your own cells.',st:[['Biggest at','Puberty',.6]]},
+ spleen:{n:'Spleen',s:'immune',p:'Filters the blood, recycles old red cells and stores white cells.',st:[['Weight','About 150 g',.25]]},
+ skin:{n:'Skin',s:'integumentary',p:'Your outer wall. It keeps germs out, feels touch and sweats to cool you.',st:[['Area','About 2 m²',.6],['Outer layer renews','About every 4 weeks',.4]]},
+ femur:{n:'Femur',s:'skeletal',p:'The thigh bone, the longest and strongest bone in the body.',st:[['Share of height','About a quarter',.25]]},
+ skull:{n:'Skull',s:'skeletal',p:'A helmet of 22 bones that protects the brain.',st:[['Bones','22',.2]]},
+ ribs:{n:'Ribs',s:'skeletal',p:'Twelve pairs of curved bones that cage the heart and lungs.',st:[['Pairs','12',.3]]},
+ pelvis:{n:'Pelvis',s:'skeletal',p:'A bowl of bone that carries your upper body onto your legs.',st:[]},
+ quadriceps:{n:'Quadriceps',s:'muscular',p:'Four muscles at the front of the thigh that straighten the knee.',st:[['Muscles in the group','4',.3]]},
+ reproductive:{n:'Reproductive organs',s:'reproductive',p:'Make reproductive cells and the hormone testosterone.',st:[]},
+ prostate:{n:'Prostate',s:'reproductive',p:'A gland that adds fluid to semen.',st:[]},
+};
+// flows: [system, route, color, count, speed(world/s), size, reverse]
+const VEN='#5f8dff', ART='#ff4d61', PUL='#b78cff';
+const FLOWS = [];
+const F=(s,r,c,n,v,z=1.4,rev=0)=>FLOWS.push({s,r,c,n,v,z,rev});
+['head_l','head_r','hand_l','hand_r','foot_l','foot_r','kidney_l','kidney_r','gut'].forEach(k=>{F('circulatory','art_'+k,ART,k.startsWith('foot')?16:10,46,1.5);F('circulatory','ven_'+k,VEN,k.startsWith('foot')?14:9,32,1.4)});
+['pul_l','pul_r'].forEach(k=>{F('circulatory',k,PUL,5,30,1.4);F('circulatory',k,ART,4,30,1.3,1)});
+F('respiratory','air_trachea','#bff4ff',8,30,1.5);
+['l','r'].forEach(s=>{F('respiratory','air_bronchus_'+s,'#bff4ff',4,30,1.4);for(let i=0;i<8;i++){F('respiratory',`air_br_${s}${i}`,'#bff4ff',2,22,1.2);F('respiratory',`air_br_${s}${i}`,'#8b9bb3',1,22,1.1,1)}});
+F('digestive','food_eso','#ffb15c',3,12,1.8);F('digestive','food_stomach','#ffb15c',3,8,1.8);F('digestive','food_si','#ffb15c',12,10,1.6);F('digestive','food_colon','#c98a4a',6,7,1.8);F('digestive','nutri_portal','#ffe08a',4,14,1.4);F('digestive','nutri_liver_ivc','#ffe08a',3,14,1.4);
+F('nervous','nrv_spine','#c9a8ff',10,150,1.2);F('nervous','nrv_spine','#c9a8ff',6,150,1.1,1);F('nervous','nrv_vagus','#c9a8ff',4,90,1.1);
+['hand_l','hand_r','foot_l','foot_r'].forEach(k=>{F('nervous','nrv_'+k,'#c9a8ff',5,170,1.1);F('nervous','nrv_'+k,'#f2ecff',3,170,1,1)});
+['nrv_eye_l','nrv_eye_r','nrv_tongue'].forEach(k=>F('sensory',k,'#f4f8ff',3,60,1.2));
+F('sensory','nrv_hand_l','#f4f8ff',2,150,1.1,1);F('sensory','nrv_hand_r','#f4f8ff',2,150,1.1,1);
+['hrm_pituitary','hrm_adrenal_l','hrm_pancreas'].forEach(k=>F('endocrine',k,'#6ff0ab',5,12,1.6));
+F('endocrine','art_kidney_l','#6ff0ab',2,30,1.4);F('endocrine','art_foot_r','#6ff0ab',3,30,1.4);
+F('immune','imm_spleen','#d4ff6e',5,10,1.7);F('immune','imm_thymus','#d4ff6e',3,8,1.7);F('immune','art_hand_r','#d4ff6e',3,22,1.6);F('immune','art_foot_l','#d4ff6e',4,22,1.6);
+['lym_leg_l','lym_leg_r','lym_arm_l','lym_arm_r','lym_duct','lym_gut'].forEach(k=>F('lymphatic',k,'#3ee6d2',k==='lym_duct'?8:6,7,1.5));
+['uri_l','uri_r'].forEach(k=>F('urinary',k,'#ffd76e',4,9,1.6));F('urinary','art_kidney_l','#ffd76e',2,30,1.2);F('urinary','art_kidney_r','#ffd76e',2,30,1.2);
+F('skeletal','mar_femur_l','#ff6b7a',4,9,1.5);F('skeletal','mar_femur_r','#ff6b7a',4,9,1.5);
+['art_hand_l','art_hand_r','art_foot_l','art_foot_r'].forEach(k=>F('muscular',k,'#ffa48f',4,40,1.3));
+F('reproductive','hrm_repro','#ff8fd2',5,11,1.6);
+const LYMPH_NODES=[[186,140],[214,140],[180,150],[220,150],[152,214],[248,214],[146,222],[254,222],[200,395],[192,405],[208,402],[168,500],[232,500],[162,508],[238,508],[178,206],[222,206]];
+
+// scenarios
+const SCN = {
+ pizza:{name:'Eat pizza',icon:'digestive',sys:'digestive',tokens:[['Crust','carbs → glucose','#ffb15c'],['Cheese','protein + fat','#ffe08a'],['Sauce','vitamins + fiber','#ff6b5a'],['Pepperoni','protein, fat, salt','#e8846a']],steps:[
+  {t:'Mouth',time:'0 min',x:'Teeth tear the crust and cheese into small pieces. Saliva starts turning the crust\'s starch into sugar.',f:[200,112,3.4],hl:['tongue','salivary_glands','pharynx'],r:null,fx:{}},
+  {t:'Esophagus',time:'8 seconds',x:'You swallow. Rings of muscle squeeze each bite down to the stomach in waves.',f:[204,215,2.2],hl:['esophagus'],r:'food_eso',fx:{}},
+  {t:'Stomach',time:'2 to 4 hours',x:'Acid and enzymes break the proteins in the cheese and pepperoni into smaller pieces. The stomach churns it all into a thick liquid.',f:[224,316,3.2],hl:['stomach'],r:'food_stomach',fx:{}},
+  {t:'Small intestine',time:'3 to 5 hours',x:'Juice from the pancreas and bile from the liver finish the job. Crust becomes glucose, cheese becomes amino acids and fats, and they pass through the villi into the blood.',f:[205,410,2.6],hl:['small_intestine','pancreas','gallbladder'],r:'food_si',fx:{gl:30}},
+  {t:'Liver',time:'minutes later',x:'Blood from the gut goes to the liver first. It stores extra glucose for later and checks the blood for anything harmful.',f:[178,304,3],hl:['liver'],r:'nutri_portal',fx:{gl:10}},
+  {t:'Heart and blood',time:'about a minute',x:'The nutrients reach the heart, which pumps them to every part of the body.',f:[210,240,2.8],hl:['heart','vena_cava_inferior','aorta'],r:'nutri_liver_ivc',fx:{hr:6}},
+  {t:'Muscles and brain',time:'all day',x:'Cells burn the glucose for energy. Your brain alone uses about a fifth of it. Amino acids from the cheese help build and repair muscle.',f:[200,470,1],hl:['brain'],r:null,burst:['art_head_l','art_head_r','art_hand_l','art_hand_r','art_foot_l','art_foot_r'],fx:{en:420}},
+  {t:'Large intestine',time:'1 to 2 days',x:'Water is soaked back up. Fiber from the sauce and crust, which you cannot digest, feeds gut bacteria and leaves the body.',f:[205,420,2.4],hl:['colon','appendix'],r:'food_colon',fx:{}},
+ ]},
+ sprint:{name:'Sprint',icon:'muscular',sys:'muscular',tokens:[],steps:[
+  {t:'Go signal',time:'0.2 seconds',x:'Your brain fires signals down the spinal cord and leg nerves to the muscles.',f:[200,470,1],sys:'nervous',burst:['nrv_foot_l','nrv_foot_r','nrv_spine'],fx:{}},
+  {t:'Heart speeds up',time:'seconds',x:'Adrenaline and nerve signals push your heart from about 75 to over 160 beats a minute.',f:[210,240,2.4],sys:'circulatory',hl:['heart'],fx:{hr:90},spd:2.4},
+  {t:'Breathing doubles',time:'seconds',x:'The brainstem makes you breathe faster and deeper to bring in more oxygen.',f:[200,235,2.2],sys:'respiratory',hl:['lung_l','lung_r','diaphragm'],fx:{br:24},spd:2.4},
+  {t:'Muscles burn fuel',time:'the whole run',x:'Leg muscles burn glucose with oxygen. When oxygen runs short they make lactate, which causes the burn.',f:[200,700,1.6],sys:'muscular',fx:{en:-180},spd:2.4},
+  {t:'Skin cools you',time:'minutes',x:'Blood rushes to the skin and you sweat. The evaporating sweat carries heat away.',f:[200,470,1],sys:'integumentary',fx:{tp:.8,wa:-2},spd:1.8,heat:3},
+ ]},
+ cold:{name:'Catch a cold',icon:'immune',sys:'immune',tokens:[],steps:[
+  {t:'Virus gets in',time:'day 0',x:'A cold virus lands in your nose and starts copying itself inside the cells there.',f:[200,100,3.4],sys:'respiratory',virus:1,fx:{}},
+  {t:'Alarm raised',time:'day 1',x:'Infected cells send alarm signals. Lymph nodes in your neck swell as immune cells multiply.',f:[200,150,3],sys:'lymphatic',fx:{}},
+  {t:'White cells attack',time:'days 1 to 3',x:'White blood cells stream from the blood, spleen and lymph nodes to the throat and nose to destroy infected cells.',f:[200,220,1.8],sys:'immune',hl:['spleen','thymus'],virus:1,fx:{}},
+  {t:'Fever',time:'day 2',x:'Your brain raises your temperature, which slows the virus and speeds up immune cells.',f:[200,60,3],sys:'nervous',hl:['brain'],fx:{tp:1.6,hr:14}},
+  {t:'Memory',time:'day 7',x:'The virus is cleared. Memory cells stay behind so your body reacts faster next time.',f:[200,470,1],sys:'immune',fx:{tp:-1.6,hr:-14}},
+ ]},
+ water:{name:'Drink water',icon:'urinary',sys:'urinary',tokens:[],steps:[
+  {t:'Swallow',time:'0 min',x:'Water goes down the esophagus to the stomach.',f:[204,215,2.2],sys:'digestive',r:'food_eso',hl:['esophagus'],fx:{}},
+  {t:'Into the blood',time:'5 to 20 minutes',x:'Most water is absorbed through the small intestine into the blood.',f:[205,410,2.6],sys:'digestive',r:'food_si',hl:['small_intestine'],fx:{wa:3}},
+  {t:'Kidneys filter',time:'about an hour',x:'The kidneys keep the water you need and send the rest, with waste, down the ureters.',f:[200,350,2.8],sys:'urinary',hl:['kidney_l','kidney_r'],r:'uri_l',fx:{}},
+  {t:'Bladder fills',time:'hours',x:'Urine collects in the bladder. Stretch sensors tell the brain when it is time to go.',f:[201,488,3.4],sys:'urinary',hl:['bladder'],fx:{}},
+ ]},
+ sleep:{name:'Fall asleep',icon:'nervous',sys:'nervous',tokens:[],steps:[
+  {t:'Wind down',time:'10 pm',x:'As it gets dark, your brain releases melatonin and your body starts to slow down.',f:[200,60,3],sys:'nervous',hl:['brain','pituitary'],fx:{hr:-15,br:-4},spd:.5},
+  {t:'Deep sleep',time:'11 pm',x:'Heart rate and breathing slow. The pituitary releases growth hormone, which builds bone and muscle in teens.',f:[200,70,3.4],sys:'endocrine',hl:['pituitary'],fx:{tp:-.3},spd:.4},
+  {t:'Dreaming',time:'2 am',x:'In REM sleep your brain is as busy as when you are awake, sorting the day\'s memories.',f:[200,50,3.4],sys:'nervous',hl:['brain'],fx:{},spd:.6},
+  {t:'Wake up',time:'7 am',x:'Cortisol from the adrenal glands rises to help you wake up.',f:[200,470,1],sys:'endocrine',hl:['adrenal_l','adrenal_r'],fx:{hr:15,br:4,tp:.3},spd:1},
+ ]},
+ cut:{name:'Cut a finger',icon:'integumentary',sys:'integumentary',tokens:[],steps:[
+  {t:'Ouch',time:'0 seconds',x:'A paper cut slices through the skin on your finger. Pain sensors fire, and the signal races up the arm nerve to your spinal cord and brain.',f:[62,515,3.4],sys:'nervous',hl:['hand_r'],burst:['nrv_hand_r'],brev:1,fx:{hr:8}},
+  {t:'Vessels squeeze',time:'seconds',x:'Tiny arteries near the cut tighten up to slow the bleeding.',f:[70,470,2.6],sys:'circulatory',hl:['arteries_arm_r'],fx:{}},
+  {t:'Platelets plug it',time:'1 to 5 minutes',x:'Platelets stick to the torn edges and to each other. A protein called fibrin weaves a net that traps red cells, and the net becomes a clot.',f:[62,515,3.4],sys:'circulatory',burst:['art_hand_r'],fx:{}},
+  {t:'White cells clean up',time:'hours',x:'White blood cells squeeze out of the vessels and eat any bacteria that got in. The redness and warmth come from extra blood bringing them in.',f:[70,490,2.6],sys:'immune',burst:['art_hand_r'],fx:{tp:.2}},
+  {t:'New skin',time:'about a week',x:'Skin cells at the edges multiply and crawl across the gap under the scab. When the new skin is ready, the scab falls off.',f:[62,515,3.4],sys:'integumentary',fx:{hr:-8,tp:-.2}},
+ ]},
+ candy:{name:'Candy rush',icon:'endocrine',sys:'endocrine',tokens:[],steps:[
+  {t:'Sweet!',time:'0 min',x:'Candy is almost pure sugar. Taste buds send a "sweet" signal to the brain, and its reward center lights up.',f:[200,100,3.4],sys:'sensory',hl:['tongue','brain'],burst:['nrv_tongue'],fx:{}},
+  {t:'Sugar floods in',time:'15 to 30 min',x:'Simple sugar needs almost no digesting. It slips through the small intestine into the blood, and blood sugar shoots up.',f:[205,410,2.6],sys:'digestive',hl:['small_intestine'],r:'food_si',fx:{gl:60}},
+  {t:'Insulin',time:'minutes',x:'The pancreas senses the high sugar and releases the hormone insulin into the blood.',f:[201,335,3.4],sys:'endocrine',hl:['pancreas'],burst:['hrm_pancreas'],fx:{}},
+  {t:'Cells unlock',time:'30 to 60 min',x:'Insulin works like a key. Muscle, fat and liver cells open up and pull sugar out of the blood to burn it or store it.',f:[200,470,1],sys:'circulatory',hl:['liver'],burst:['art_head_l','art_head_r','art_hand_l','art_hand_r','art_foot_l','art_foot_r'],fx:{gl:-45,en:200}},
+  {t:'The crash',time:'1 to 2 hours',x:'Blood sugar can dip below where it started, so you feel tired and hungry again. Food with fiber and protein releases sugar slowly and avoids the crash.',f:[200,470,1],sys:'endocrine',fx:{gl:-25,en:-200},spd:.7},
+ ]},
+ scared:{name:'Get scared',icon:'endocrine',sys:'endocrine',tokens:[],steps:[
+  {t:'Something moves!',time:'0.1 seconds',x:'Your eyes catch a shape in the dark. The signal reaches the amygdala, the brain\'s alarm, before you even know what it is.',f:[200,68,3.4],sys:'sensory',hl:['eye_l','eye_r','brain'],burst:['nrv_eye_l','nrv_eye_r'],fx:{}},
+  {t:'Alarm down the spine',time:'0.2 seconds',x:'The brain fires the "fight or flight" nerves that run down the spinal cord to the organs.',f:[200,250,1.4],sys:'nervous',hl:['brain','spinal_cord'],burst:['nrv_spine'],fx:{}},
+  {t:'Adrenaline',time:'1 second',x:'The adrenal glands on top of your kidneys pour adrenaline into the blood.',f:[214,330,3.6],sys:'endocrine',hl:['adrenal_l','adrenal_r'],burst:['hrm_adrenal_l'],fx:{hr:45,gl:20}},
+  {t:'Ready to run',time:'seconds',x:'Your heart pounds, airways open wider, pupils grow and the liver releases sugar for fast fuel. Digestion pauses, which you feel as butterflies.',f:[205,270,2],sys:'circulatory',hl:['heart','lung_l','lung_r','liver'],fx:{br:10,en:120},spd:2.2},
+  {t:'False alarm',time:'minutes',x:'It was just a coat on a chair. The vagus nerve slows your heart again, but adrenaline takes a few minutes to wear off, so you stay jumpy.',f:[200,470,1],sys:'nervous',burst:['nrv_vagus'],fx:{hr:-45,br:-10,gl:-20,en:-120}},
+ ]},
+ breath:{name:'Hold your breath',icon:'respiratory',sys:'respiratory',tokens:[],steps:[
+  {t:'Big breath in',time:'0 seconds',x:'Your diaphragm pulls down and your lungs fill with about 3 liters of air.',f:[200,250,2.2],hl:['lung_l','lung_r','diaphragm'],burst:['air_trachea','air_bronchus_l','air_bronchus_r'],fx:{}},
+  {t:'Holding',time:'30 seconds',x:'No new air comes in. Blood keeps taking oxygen from the lungs and dropping off carbon dioxide, so CO2 builds up inside.',f:[205,240,2.4],sys:'circulatory',hl:['heart','pulmonary_vessels'],fx:{br:-15,ox:-3},spd:.6},
+  {t:'Brainstem alarm',time:'60 seconds',x:'Sensors notice the rising CO2 more than the falling oxygen. The brainstem sends stronger and stronger signals to the diaphragm, and you feel a burning urge to breathe.',f:[200,75,3.4],sys:'nervous',hl:['brainstem'],burst:['nrv_spine'],fx:{hr:10,ox:-3}},
+  {t:'Gasp',time:'about 90 seconds',x:'The brainstem wins and you gasp. A few deep breaths blow off the extra CO2 and refill your blood with oxygen.',f:[200,250,2.2],hl:['lung_l','lung_r','diaphragm','trachea'],burst:['air_trachea','air_bronchus_l','air_bronchus_r'],fx:{br:15,ox:6,hr:-10},spd:1.6},
+ ]},
+ bone:{name:'Break a bone',icon:'skeletal',sys:'skeletal',tokens:[],steps:[
+  {t:'Crack',time:'0 seconds',x:'A hard fall bends the thigh bone past its limit and it breaks. The femur is the strongest bone in the body, so this takes a lot of force.',f:[250,590,2.6],hl:['femur_l'],fx:{hr:20}},
+  {t:'Pain and swelling',time:'minutes',x:'Pain signals race up the leg nerve. Torn blood vessels inside the bone bleed and form a big clot around the break.',f:[240,640,1.8],sys:'nervous',hl:['femur_l'],burst:['nrv_foot_l'],brev:1,fx:{}},
+  {t:'Clean-up crew',time:'days 1 to 5',x:'Immune cells arrive to clear away dead bone and old blood. The leg is swollen, warm and sore.',f:[250,600,2.4],sys:'immune',hl:['femur_l'],burst:['art_foot_l'],fx:{tp:.3}},
+  {t:'Bridge the gap',time:'weeks 1 to 6',x:'Bone-building cells lay down cartilage, then new bone, that bridges the gap like glue. A cast holds the pieces still while this happens.',f:[250,590,2.6],hl:['femur_l'],burst:['mar_femur_l'],fx:{tp:-.3,hr:-20}},
+  {t:'Remodel',time:'months',x:'The lumpy patch is slowly reshaped into strong, smooth bone. Kids heal faster than adults because their bones are still growing.',f:[230,600,1.6],hl:['femur_l','femur_r'],fx:{}},
+ ]},
+ grow:{name:'Growth spurt',icon:'reproductive',sys:'endocrine',tokens:[],steps:[
+  {t:'Brain flips the switch',time:'around age 8 to 14',x:'At puberty, the hypothalamus deep in the brain starts sending pulses of a signal hormone to the pituitary gland just below it.',f:[200,62,3.6],sys:'nervous',hl:['brain','pituitary'],fx:{}},
+  {t:'Growth hormone',time:'mostly at night',x:'The pituitary releases growth hormone in bursts, mostly during deep sleep. That is one reason teens need 8 to 10 hours of sleep.',f:[200,70,3.4],hl:['pituitary'],burst:['hrm_pituitary'],fx:{},spd:.6},
+  {t:'Puberty hormones',time:'months',x:'The pituitary also tells the testes or ovaries to make testosterone or estrogen. These hormones speed up growth and change the body.',f:[200,500,2.6],sys:'reproductive',hl:['reproductive'],burst:['hrm_repro'],fx:{}},
+  {t:'Growth plates',time:'2 to 3 years',x:'Near the ends of long bones like the femur are growth plates made of cartilage. They add new bone, so legs and arms get longer. Teens can grow 8 to 10 cm in a year.',f:[200,600,1.5],sys:'skeletal',hl:['femur_l','femur_r'],burst:['mar_femur_l','mar_femur_r'],fx:{en:-100}},
+  {t:'Plates close',time:'late teens',x:'Eventually estrogen and testosterone turn the growth plates into solid bone. After that you stop getting taller.',f:[200,470,1],sys:'skeletal',fx:{en:100}},
+ ]},
+};
+
+// ================= STYLE =================
+// tint params: base color shaded by diffuse; mixed toward rim color by rim; + spec. alpha = A*(a0 + aR*rim)
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const STY = {
+ nebula:{
+  dark:{skin:{c:'#163250',rim:'#a9eeff',amb:.2,rk:1,a0:.08,aR:.92,sp:.0},org:{amb:.22,rk:.55,rimTo:'#ffffff',rimT:.35,a0:.92,aR:.08,sp:.55,sat:1},boneC:'#cfe3f5',bg:'#04060c',grid:'rgba(120,180,255,.07)',lane:.18,glow:1,ink:'#e6f1ff'},
+  light:{skin:{c:'#d7e1ec',rim:'#5d7895',amb:.88,rk:.9,a0:.5,aR:.5,sp:0},org:{amb:.5,rk:.5,rimTo:'#0b1726',rimT:.35,a0:1,aR:0,sp:.35,sat:1,dark:.18},boneC:'#f4f7fb',bg:'#e9eef4',grid:'rgba(20,60,120,.08)',lane:.22,glow:0,ink:'#0b1726'}},
+ atlas:{
+  light:{skin:{c:'#e2d0ab',rim:'#6b4e2a',amb:.82,rk:.8,a0:.55,aR:.45,sp:0},org:{amb:.42,rk:.6,rimTo:'#3a2815',rimT:.55,a0:.95,aR:0,sp:.15,sat:.62,dark:.12,toward:'#7a5a33'},boneC:'#f3e8cf',bg:'#efe5cf',grid:'rgba(110,80,40,.10)',lane:.25,glow:0,ink:'#2b2014'},
+  dark:{skin:{c:'#2a2013',rim:'#d8b26a',amb:.3,rk:1,a0:.12,aR:.85,sp:0},org:{amb:.25,rk:.5,rimTo:'#f3dca6',rimT:.4,a0:.92,aR:.08,sp:.35,sat:.7,toward:'#d8b26a'},boneC:'#e9d9b5',bg:'#130f0a',grid:'rgba(216,178,106,.08)',lane:.2,glow:1,ink:'#efe3c8'}},
+ vital:{
+  light:{skin:{c:'#e3e5e8',rim:'#8c929b',amb:.9,rk:.9,a0:.6,aR:.4,sp:0},org:{amb:.5,rk:.45,rimTo:'#111214',rimT:.3,a0:1,aR:0,sp:.3,sat:.55,dark:.1,toward:'#8a9099'},boneC:'#f7f7f6',bg:'#f6f6f4',grid:'rgba(17,18,20,.06)',lane:.2,glow:0,ink:'#111214'},
+  dark:{skin:{c:'#23262b',rim:'#7d838c',amb:.6,rk:1,a0:.4,aR:.6,sp:0},org:{amb:.3,rk:.45,rimTo:'#ffffff',rimT:.25,a0:.95,aR:.05,sp:.35,sat:.55,toward:'#9aa0a8'},boneC:'#d9dce0',bg:'#0d0e10',grid:'rgba(255,255,255,.05)',lane:.18,glow:1,ink:'#f1f2f3'}},
+};
+const LAYERS=['integumentary','skeletal','muscular','respiratory','digestive','urinary','reproductive','endocrine','immune','circulatory','nervous','sensory'];
+
+// ================= STATE =================
+const root=document.documentElement;
+const st={skin:'nebula',mode:'dark',vis:new Set(SYS.map(s=>s.id).filter(i=>i!=='muscular')),focus:null,sel:null,hover:null,web:false,speed:1,clock:7*60+42,scn:null,step:0,auto:false,t:0};
+try{const sv=JSON.parse(localStorage.getItem('bk3')||'{}');if(sv.skin)st.skin=sv.skin;if(sv.mode)st.mode=sv.mode}catch(e){}
+const save=()=>{try{localStorage.setItem('bk3',JSON.stringify({skin:st.skin,mode:st.mode}))}catch(e){}};
+const modeNow=()=>st.mode||(root.dataset.theme==='light'||root.dataset.theme==='dark'?root.dataset.theme:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+const applyTheme=()=>{root.dataset.skin=st.skin;root.dataset.mode=modeNow();document.querySelectorAll('[data-skin]').forEach(b=>b!==root&&b.setAttribute('aria-pressed',b.dataset.skin===st.skin));document.querySelectorAll('[data-mode]').forEach(b=>b!==root&&b.setAttribute('aria-pressed',b.dataset.mode===modeNow()));bgCache=null;gridCache=null;haloCache={};renderMini();};
+new MutationObserver(()=>{if(!st.mode)applyTheme()}).observe(root,{attributes:true,attributeFilter:['data-theme']});
+
+const $=s=>document.querySelector(s);
+const cv=$('#map'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const cam={x:200,y:490,s:1},tgt={x:200,y:490,s:1};
+let fitS=1;
+let DATA,IMG={},RAW={},TINT={},PATHS={},ROUTES={};
+let bgCache=null,gridCache=null,haloCache={};
+
+// ================= LOADING =================
+const bar=$('#bar'),loadTxt=$('#loadTxt');
+let loaded=0;const total=LAYERS.length+1;
+const tick=(m)=>{loaded++;bar.style.width=(100*loaded/total)+'%';if(m)loadTxt.textContent=m};
+async function boot(){
+  applyTheme();
+  const dataP=fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;tick('Tracing routes…')});
+  const imgP=LAYERS.map(id=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{IMG[id]=im;tick('Loading '+id+'…');res()};im.onerror=rej;im.src='img/'+id+'.webp'}));
+  await Promise.all([dataP,...imgP]);
+  for(const id of LAYERS){const c=document.createElement('canvas');c.width=IMG[id].naturalWidth;c.height=IMG[id].naturalHeight;const x=c.getContext('2d');x.drawImage(IMG[id],0,0);RAW[id]=x.getImageData(0,0,c.width,c.height)}
+  for(const [k,o] of Object.entries(DATA.outlines)){if(o.d)PATHS[k]=new Path2D(o.d)}
+  for(const [k,p] of Object.entries(DATA.routes))ROUTES[k]=resample(p);
+  initParticles();buildUI();resize();fit(true);
+  $('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),500);
+  feed('circulatory','Body online','All 13 systems are running. Pick a mission or click an organ.');
+  requestAnimationFrame(frame);
+}
+
+// ================= TINTING =================
+function tint(id){
+  const key=st.skin+modeNow()+id;if(TINT[key])return TINT[key];
+  const P=STY[st.skin][modeNow()],raw=RAW[id],d=raw.data,n=d.length;
+  const c=document.createElement('canvas');c.width=raw.width;c.height=raw.height;const x=c.getContext('2d');const out=x.createImageData(raw.width,raw.height),o=out.data;
+  let base,rim,amb,rk,a0,aR,sp;
+  if(id==='integumentary'){const q=P.skin;base=hex(q.c);rim=hex(q.rim);amb=q.amb;rk=q.rk;a0=q.a0;aR=q.aR;sp=q.sp}
+  else{const q=P.org;let sc=hex(id==='skeletal'?P.boneC:S[id].c);
+    if(q.toward&&id!=='skeletal')sc=mixc(hex(q.toward),sc,q.sat);
+    if(q.dark&&id!=='skeletal')sc=mixc(sc,[0,0,0],q.dark);
+    base=sc;rim=mixc(sc,hex(q.rimTo),q.rimT);amb=q.amb;rk=q.rk;a0=q.a0;aR=q.aR;sp=q.sp;
+    if(id==='muscular'){a0*=.85}}
+  for(let i=0;i<n;i+=4){const A=d[i+3];if(!A){o[i+3]=0;continue}
+    const dif=d[i]/255,rm=d[i+1]/255,spc=d[i+2]/255;const sh=amb+(1-amb)*dif;const t=Math.min(1,rm*rk);
+    o[i]=Math.min(255,(base[0]*sh)*(1-t)+rim[0]*t+255*spc*sp);o[i+1]=Math.min(255,(base[1]*sh)*(1-t)+rim[1]*t+255*spc*sp);o[i+2]=Math.min(255,(base[2]*sh)*(1-t)+rim[2]*t+255*spc*sp);
+    o[i+3]=Math.min(255,A*(a0+aR*rm))}
+  x.putImageData(out,0,0);TINT[key]=c;return c;
+}
+function halo(id){const key=st.skin+modeNow()+id;if(haloCache[key]!==undefined)return haloCache[key];
+  const src=tint(id),c=document.createElement('canvas');c.width=src.width/2;c.height=src.height/2;const x=c.getContext('2d');
+  if('filter' in x){x.filter='blur(5px)';x.drawImage(src,0,0,c.width,c.height);haloCache[key]=c}else haloCache[key]=null;return haloCache[key]}
+
+// ================= ROUTES & PARTICLES =================
+function resample(p){const pts=[];let L=0;const seg=[];for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(l);L+=l}
+  const step=1;let acc=0,i=0;pts.push(p[0]);for(let d=step;d<L;d+=step){while(acc+seg[i]<d&&i<seg.length-1){acc+=seg[i];i++}const t=(d-acc)/seg[i];pts.push([p[i][0]+(p[i+1][0]-p[i][0])*t,p[i][1]+(p[i+1][1]-p[i][1])*t])}
+  pts.push(p[p.length-1]);return {pts,L,raw:p}}
+const at=(R,u)=>{u=Math.max(0,Math.min(.9999,u));return R.pts[Math.floor(u*(R.pts.length-1))]};
+let PARTS=[];
+function initParticles(){PARTS=FLOWS.filter(f=>ROUTES[f.r]).map(f=>({...f,R:ROUTES[f.r],ph:Math.random()}))}
+const sprites={};
+function sprite(col){const k=col+modeNow()+st.skin;if(sprites[k])return sprites[k];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const glow=STY[st.skin][modeNow()].glow;
+  if(glow){const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.16,col);g.addColorStop(.42,col+'66');g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(0,0,64,64)}
+  else{const dc='rgb('+mixc(hex(col),[0,0,0],.32).map(Math.round).join(',')+')';x.fillStyle=col+'40';x.beginPath();x.arc(32,32,22,0,7);x.fill();x.fillStyle=dc;x.beginPath();x.arc(32,32,11,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3;x.stroke()}
+  return sprites[k]=c}
+
+// ================= CAMERA =================
+function setCmdH(){root.style.setProperty('--cmdh',(document.getElementById('cmd').offsetHeight+22)+'px')}
+function resize(){setCmdH();const tb=document.getElementById('top').getBoundingClientRect();root.style.setProperty('--top',(tb.bottom+10)+'px');DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;bgCache=null;computeFit()}
+function computeFit(){const narrow=W<860;const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const cmdH=document.getElementById('cmd').offsetHeight||120;const sto=document.getElementById('story');const stH=(st.scn||st.quest)?(sto.offsetHeight||200)+cmdH+24:96;const l=narrow?12:246,r=narrow?12:(W<1180?296:340),t=tt-6,b=narrow?230:stH;fitS=Math.min((W-l-r)/420,(H-t-b)/985);return {cx:l+(W-l-r)/2,cy:t+(H-t-b)/2}}
+let fitC={cx:0,cy:0};
+function fit(now){fitC=computeFit();tgt.s=fitS;tgt.x=200-(fitC.cx-W/2)/fitS;tgt.y=490-(fitC.cy-H/2)/fitS;if(now)Object.assign(cam,tgt)}
+function focusOn(x,y,z){fitC=computeFit();tgt.s=fitS*z;tgt.x=x-(fitC.cx-W/2)/tgt.s;tgt.y=y-(fitC.cy-H/2)/tgt.s}
+const w2s=(x,y)=>[(x-cam.x)*cam.s+W/2,(y-cam.y)*cam.s+H/2];
+const s2w=(x,y)=>[(x-W/2)/cam.s+cam.x,(y-H/2)/cam.s+cam.y];
+
+// ================= BACKGROUND =================
+function drawBg(){
+  if(!bgCache){bgCache=document.createElement('canvas');bgCache.width=W*DPR;bgCache.height=H*DPR;const x=bgCache.getContext('2d');x.scale(DPR,DPR);const P=STY[st.skin][modeNow()];x.fillStyle=P.bg;x.fillRect(0,0,W,H);
+    const m=modeNow();
+    if(st.skin==='nebula'){
+      const neb=(cx,cy,r,c)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,c);g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(0,0,W,H)};
+      if(m==='dark'){neb(W*.62,H*.42,H*.75,'rgba(40,70,140,.32)');neb(W*.2,H*.85,H*.6,'rgba(20,110,130,.18)');neb(W*.9,H*.1,H*.5,'rgba(90,50,140,.16)');
+        let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<W*H/2600;i++){const a=rnd()*.7+.1;x.fillStyle=`rgba(200,225,255,${a*rnd()})`;const r=rnd()<.06?1.3:.6;x.beginPath();x.arc(rnd()*W,rnd()*H,r,0,7);x.fill()}}
+      else{neb(W*.6,H*.4,H*.8,'rgba(255,255,255,.75)');neb(W*.15,H*.9,H*.6,'rgba(150,190,240,.18)')}
+    }else if(st.skin==='atlas'){
+      const g=x.createRadialGradient(W*.55,H*.45,H*.1,W*.55,H*.5,H*.95);g.addColorStop(0,m==='light'?'rgba(255,250,236,.7)':'rgba(60,45,25,.35)');g.addColorStop(1,m==='light'?'rgba(120,85,40,.18)':'rgba(0,0,0,.5)');x.fillStyle=g;x.fillRect(0,0,W,H);
+      let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<W*H/90;i++){x.fillStyle=m==='light'?`rgba(90,60,20,${rnd()*.05})`:`rgba(220,190,130,${rnd()*.035})`;x.fillRect(rnd()*W,rnd()*H,1,1)}
+    }else{
+      const g=x.createRadialGradient(W*.55,H*.45,0,W*.55,H*.45,H*.9);g.addColorStop(0,m==='light'?'rgba(255,255,255,.9)':'rgba(40,42,48,.5)');g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(0,0,W,H);
+    }}
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bgCache,0,0);
+}
+function drawGrid(){ // world-anchored grid
+  const P=STY[st.skin][modeNow()];ctx.save();ctx.strokeStyle=P.grid;ctx.lineWidth=1/cam.s;
+  const [x0,y0]=s2w(0,0),[x1,y1]=s2w(W,H);ctx.beginPath();
+  if(st.skin==='nebula'){const r=14,h=r*Math.sqrt(3);for(let q=Math.floor(x0/(r*1.5))-1;q<x1/(r*1.5)+1;q++){const cx=q*r*1.5;for(let k=Math.floor(y0/h)-1;k<y1/h+1;k++){const cy=k*h+(q&1?h/2:0);for(let i=0;i<6;i++){const a=Math.PI/3*i,b=Math.PI/3*(i+1);if(i<3){ctx.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a));ctx.lineTo(cx+r*Math.cos(b),cy+r*Math.sin(b))}}}}}
+  else if(st.skin==='atlas'){const g=40;for(let x=Math.floor(x0/g)*g;x<x1;x+=g){ctx.moveTo(x,y0);ctx.lineTo(x,y1)}for(let y=Math.floor(y0/g)*g;y<y1;y+=g){ctx.moveTo(x0,y);ctx.lineTo(x1,y)}}
+  else{const g=10;for(let x=Math.floor(x0/g)*g;x<x1;x+=g){ctx.moveTo(x,y0);ctx.lineTo(x,y1)}for(let y=Math.floor(y0/g)*g;y<y1;y+=g){ctx.moveTo(x0,y);ctx.lineTo(x1,y)}}
+  ctx.stroke();
+  if(st.skin==='vital'){ctx.strokeStyle=P.grid.replace(/[\d.]+\)$/,m=>(parseFloat(m)*2.2)+')');ctx.beginPath();const g=50;for(let x=Math.floor(x0/g)*g;x<x1;x+=g){ctx.moveTo(x,y0);ctx.lineTo(x,y1)}for(let y=Math.floor(y0/g)*g;y<y1;y+=g){ctx.moveTo(x0,y);ctx.lineTo(x1,y)}ctx.stroke()}
+  if(st.skin==='atlas'){ // compass + plate frame
+    ctx.strokeStyle=P.grid.replace(/[\d.]+\)$/,'0.45)');ctx.lineWidth=1.2/cam.s;ctx.strokeRect(-40,-10,480,1000);ctx.strokeRect(-46,-16,492,1012);
+    ctx.save();ctx.translate(390,60);ctx.beginPath();ctx.arc(0,0,22,0,7);ctx.moveTo(0,-30);ctx.lineTo(4,0);ctx.lineTo(0,30);ctx.lineTo(-4,0);ctx.closePath();ctx.moveTo(-30,0);ctx.lineTo(30,0);ctx.stroke();ctx.restore();
+    ctx.fillStyle=P.ink;ctx.globalAlpha=.55;ctx.font=`italic 600 ${15}px "Cormorant Garamond"`;ctx.textAlign='center';ctx.fillText('Corpus Humanum · Tabula I',200,982);ctx.globalAlpha=1}
+  ctx.restore();
+}
+
+// ================= FRAME =================
+let last=performance.now(),flowMul=1,heatMul=1,virus=0,burst=null,bolus=null;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;const sp=st.speed;st.t+=dt*sp;
+  // camera ease
+  const k=1-Math.pow(.0015,dt);cam.x+=(tgt.x-cam.x)*k;cam.y+=(tgt.y-cam.y)*k;cam.s+=(tgt.s-cam.s)*k;
+  drawBg();
+  ctx.setTransform(DPR*cam.s,0,0,DPR*cam.s,DPR*(W/2-cam.x*cam.s),DPR*(H/2-cam.y*cam.s));
+  drawGrid();
+  const P=STY[st.skin][modeNow()],dark=modeNow()==='dark';
+  const dim=(id)=>st.web?.5:(st.focus&&st.focus!==id&&id!=='integumentary'?(id==='skeletal'?.22:.16):1);
+  for(const id of LAYERS){if(!st.vis.has(id))continue;const a=dim(id);if(a<=0)continue;ctx.globalAlpha=a;ctx.drawImage(tint(id),0,0,400,980)}
+  ctx.globalAlpha=1;
+  if(st.focus&&S[st.focus].layer&&st.vis.has(st.focus)&&!st.web){const h=halo(S[st.focus].layer);if(h){ctx.globalCompositeOperation=dark?'lighter':'source-over';ctx.globalAlpha=dark?.55+.15*Math.sin(st.t*2):.25;ctx.drawImage(h,0,0,400,980);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
+  // lymph nodes (vector system)
+  if(st.vis.has('lymphatic')){const a=dim('lymphatic');ctx.globalAlpha=a;ctx.fillStyle=S.lymphatic.c;const pulse=st.scn&&SCN[st.scn].steps[st.step].sys==='lymphatic'?1.6+.4*Math.sin(st.t*6):1;for(const [x,y] of LYMPH_NODES){ctx.beginPath();ctx.arc(x,y,2.2*pulse,0,7);ctx.fill()}ctx.globalAlpha=1}
+  // lanes
+  ctx.lineCap='round';ctx.lineJoin='round';
+  const seen=new Set();
+  for(const p of PARTS){if(!st.vis.has(p.s))continue;const key=p.r+p.s;if(seen.has(key))continue;seen.add(key);const a=dim(p.s)*(st.focus===p.s?2.2:1)*P.lane;ctx.globalAlpha=Math.min(.8,a);ctx.strokeStyle=p.c;ctx.lineWidth=(st.focus===p.s?1.4:.8);const raw=p.R.raw;ctx.beginPath();ctx.moveTo(raw[0][0],raw[0][1]);for(let i=1;i<raw.length;i++)ctx.lineTo(raw[i][0],raw[i][1]);ctx.stroke()}
+  ctx.globalAlpha=1;
+  // particles
+  ctx.globalCompositeOperation=dark&&P.glow?'lighter':'source-over';
+  for(const p of PARTS){if(!st.vis.has(p.s))continue;const a=dim(p.s);if(a<.2&&!st.web)continue;ctx.globalAlpha=st.web?.25:Math.min(1,a*1.1);
+    const v=p.v*flowMul*(st.scnSpd&&st.focus===p.s?1.3:1);const spr=sprite(p.c);const sz=p.z*(st.focus===p.s?4.6:3.6);
+    for(let i=0;i<p.n;i++){let u=((st.t*v/p.R.L)+p.ph+i/p.n)%1;if(p.rev)u=1-u;const [x,y]=at(p.R,u);ctx.drawImage(spr,x-sz/2,y-sz/2,sz,sz);
+      if(dark&&P.glow){let u2=p.rev?u+4/p.R.L:u-4/p.R.L;if(u2>0&&u2<1){const [x2,y2]=at(p.R,u2);ctx.globalAlpha*=.45;ctx.drawImage(spr,x2-sz*.35,y2-sz*.35,sz*.7,sz*.7);ctx.globalAlpha/= .45}}}}
+  // heat
+  if(st.vis.has('integumentary')){const a=dim('integumentary')*(.35*heatMul);if(a>.02){ctx.globalAlpha=1;const spr=sprite(dark?'#ffb36b':'#d9783a');const hp=DATA.heat;for(let i=0;i<hp.length;i++){const [x,y]=hp[i];const u=((st.t*.25+i*.37)%1);const dx=(x-200),dy=(y-470);const L=Math.hypot(dx,dy)||1;ctx.globalAlpha=a*(1-u);const px=x+dx/L*u*16,py=y+dy/L*u*16;ctx.drawImage(spr,px-2,py-2,4,4)}}}
+  // virus
+  if(virus){ctx.globalAlpha=1;const spr=sprite('#ff5a8a');for(let i=0;i<26;i++){const a=i*2.4+st.t*.6;const r=6+((i*7)%14)+3*Math.sin(st.t*2+i);ctx.drawImage(spr,200+Math.cos(a)*r*1.4-3,105+Math.sin(a)*r*.8+((i%5)*9)-3,6,6)}}
+  // burst
+  if(burst){const el=(now-burst.t0)/1000;if(el>4)burst=null;else{const spr=sprite(burst.c);ctx.globalAlpha=1;for(const r of burst.r){const R=ROUTES[r];if(!R)continue;for(let i=0;i<10;i++){let u=Math.min(1,el*.45+i*.04)%1.0001;if(burst.rev)u=1-u;const [x,y]=at(R,u);ctx.drawImage(spr,x-2.6,y-2.6,5.2,5.2)}}}}
+  // bolus
+  if(bolus){const el=Math.min(1,(now-bolus.t0)/bolus.d);const e=el<.5?2*el*el:1-Math.pow(-2*el+2,2)/2;const [x,y]=bolus.R?at(bolus.R,e):bolus.p;const spr=sprite(bolus.c);ctx.globalAlpha=1;ctx.drawImage(spr,x-7,y-7,14,14);ctx.globalCompositeOperation='source-over';ctx.strokeStyle=bolus.c;ctx.lineWidth=.8;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(x,y,7+3*Math.sin(now/180),0,7);ctx.stroke()}
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  // highlights
+  const hl=new Set(st.hl||[]);if(st.sel)hl.add(st.sel);
+  for(const k of hl){const p=PATHS[k];if(!p)continue;ctx.save();ctx.strokeStyle=root.dataset.mode==='dark'?'#fff':'#000';const ac=getComputedStyle(root).getPropertyValue('--accent').trim()||'#7fe3ff';ctx.strokeStyle=ac;ctx.lineWidth=2.2/cam.s*1.4;if(dark){ctx.shadowColor=ac;ctx.shadowBlur=12}ctx.stroke(p);ctx.restore()}
+  if(st.hover&&!hl.has(st.hover)&&PATHS[st.hover]){ctx.save();ctx.strokeStyle=P.ink;ctx.globalAlpha=.7;ctx.setLineDash([3/cam.s,3/cam.s]);ctx.lineWidth=1.2/cam.s;ctx.stroke(PATHS[st.hover]);ctx.restore()}
+  if(st.web)drawWeb(now);
+  drawLabels();
+  hud(dt*sp);
+  requestAnimationFrame(frame);
+}
+
+// ================= SYSTEM WEB (screen space) =================
+const webPos={};
+function layoutWeb(){const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const narrow=W<860;const l=narrow?12:246,r=narrow?12:(W<1180?296:340);const cmdH=document.getElementById('cmd').offsetHeight||120;
+  const cx=l+(W-l-r)/2,cy=tt+(H-tt-cmdH-24)/2,rx=Math.max(120,(W-l-r)/2-70),ry=Math.max(120,(H-tt-cmdH-24)/2-34);webC=[cx,cy];
+  SYS.forEach((s,i)=>{const a=-Math.PI/2+i/SYS.length*Math.PI*2;webPos[s.id]=[cx+Math.cos(a)*rx,cy+Math.sin(a)*ry]})}
+let webHot=null,webC=[0,0];
+function drawWeb(now){
+  layoutWeb();ctx.setTransform(DPR,0,0,DPR,0,0);const dark=modeNow()==='dark';
+  ctx.fillStyle=STY[st.skin][modeNow()].bg;ctx.globalAlpha=.55;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+  const related=id=>!webHot||webHot===id||LINKS.some(l=>(l[0]===webHot&&l[1]===id)||(l[1]===webHot&&l[0]===id));
+  for(const s of SYS){const A=webPos[s.id],B=w2s(...s.hub);ctx.globalAlpha=related(s.id)?.55:.06;ctx.strokeStyle=s.c;ctx.setLineDash([2,4]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(B[0],B[1],3.5,0,7);ctx.fill()}
+  for(const [a,b] of LINKS){const A=webPos[a],B=webPos[b];const on=!webHot||webHot===a||webHot===b;const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;const cx=mx+(webC[0]-mx)*.6,cy=my+(webC[1]-my)*.6;
+    const g=ctx.createLinearGradient(A[0],A[1],B[0],B[1]);g.addColorStop(0,S[a].c);g.addColorStop(1,S[b].c);ctx.strokeStyle=g;ctx.globalAlpha=on?(webHot?.95:.5):.06;ctx.lineWidth=webHot&&on?2.6:1.3;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.quadraticCurveTo(cx,cy,B[0],B[1]);ctx.stroke();
+    if(on){ctx.globalCompositeOperation=dark?'lighter':'source-over';for(let i=0;i<3;i++){const u=(st.t*.16+i/3+(a.length+b.length)*.05)%1;const x=(1-u)*(1-u)*A[0]+2*(1-u)*u*cx+u*u*B[0],y=(1-u)*(1-u)*A[1]+2*(1-u)*u*cy+u*u*B[1];ctx.globalAlpha=webHot?1:.75;const z=webHot?12:9;ctx.drawImage(sprite(u<.5?S[a].c:S[b].c),x-z/2,y-z/2,z,z)}ctx.globalCompositeOperation='source-over'}}
+  ctx.globalAlpha=1;
+}
+
+// ================= LABELS =================
+const labelsEl=$('#labels');
+function drawLabels(){
+  let html='';
+  if(st.web){for(const s of SYS){const [x,y]=webPos[s.id];const on=!webHot||webHot===s.id||LINKS.some(l=>(l[0]===webHot&&l[1]===s.id)||(l[1]===webHot&&l[0]===s.id));html+=`<button class="web-lbl${on?'':' dim'}" data-web="${s.id}" style="left:${x}px;top:${y}px;color:${s.c}"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[s.id]}</svg></span><b>${s.name}</b></button>`}
+    if(webHot){const ls=LINKS.filter(l=>l[0]===webHot||l[1]===webHot);/* exchange list shown in dossier */}
+  }else{
+    const sys=st.focus;const items=[];
+    if(sys&&!st.scn&&!st.quest){for(const [k,o] of Object.entries(DATA.outlines)){if(o.g!==S[sys].layer||o.area<30)continue;const key=ALIAS[k]||k;if(items.some(i=>i.key===key))continue;items.push({k,key,o})}}
+    (st.hl||[]).forEach(k=>{const o=DATA.outlines[k];if(o&&!items.some(i=>i.k===k))items.push({k,key:ALIAS[k]||k,o})});
+    const L=[],R=[];items.slice(0,16).forEach(it=>{const n=INFO[it.key]?.n||it.o.label.replace(/ \((L|R)\)$/,'');(it.o.cx<200?L:R).push({...it,n})});
+    const place=(arr,side)=>{arr.sort((a,b)=>a.o.cy-b.o.cy);let lastY=-1e9;for(const it of arr){let [sx,sy]=w2s(it.o.cx,it.o.cy);const [lx]=w2s(side<0?40:360,0);const topY=(parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86)+14;let ly=Math.max(sy,lastY+26,topY);lastY=ly;it.sx=sx;it.sy=sy;it.lx=lx;it.ly=ly;
+      html+=`<div class="lbl${side<0?' r':''}" style="left:${lx}px;top:${ly}px"><i style="background:${S[INFO[it.key]?.s||sys||'circulatory']?.c||'#fff'}"></i>${it.n}</div>`}};
+    place(L,-1);place(R,1);
+    // leader lines on canvas in screen space
+    ctx.setTransform(DPR,0,0,DPR,0,0);ctx.strokeStyle=STY[st.skin][modeNow()].ink;ctx.globalAlpha=.5;ctx.lineWidth=1;ctx.beginPath();
+    for(const it of [...L,...R]){ctx.moveTo(it.sx,it.sy);const mid=it.lx+(it.lx<it.sx?18:-18);ctx.lineTo(mid,it.ly);ctx.lineTo(it.lx,it.ly);}ctx.stroke();ctx.globalAlpha=1;
+    ctx.fillStyle=STY[st.skin][modeNow()].ink;for(const it of [...L,...R]){ctx.beginPath();ctx.arc(it.sx,it.sy,2.2,0,7);ctx.fill()}
+  }
+  if(labelsEl._h!==html){labelsEl.innerHTML=html;labelsEl._h=html}
+}
+labelsEl.addEventListener('click',e=>{const b=e.target.closest('[data-web]');if(b){webHot=webHot===b.dataset.web?null:b.dataset.web;setFocus(webHot,true)}});
+
+let webLocked=false;
+
+// ================= HUD =================
+const V={hr:{n:'Heart',u:'bpm',v:76,b:76,ic:'circulatory',c:'circulatory',f:0},br:{n:'Breath',u:'/min',v:15,b:15,ic:'respiratory',c:'respiratory',f:0},ox:{n:'Oxygen',u:'%',v:98,b:98,ic:'respiratory',c:'respiratory',f:0},en:{n:'Energy',u:'kcal',v:1240,b:1240,ic:'digestive',c:'digestive',f:0},gl:{n:'Glucose',u:'mg/dL',v:88,b:88,ic:'endocrine',c:'endocrine',f:0},tp:{n:'Temp',u:'°C',v:36.8,b:36.8,ic:'integumentary',c:'integumentary',f:1},wa:{n:'Water',u:'%',v:61,b:61,ic:'urinary',c:'urinary',f:0}};
+const vEl=$('#vitals');vEl.innerHTML=Object.entries(V).map(([k,o])=>`<div class="vt" id="v_${k}" title="${o.n}"><svg viewBox="0 0 24 24" fill="none" stroke="${S[o.c].c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[o.ic]}</svg><div><span class="hd">${o.n}</span><em>0</em></div></div>`).join('');
+let hudT=0;
+function hud(dt){for(const [k,o] of Object.entries(V)){o.v+=(o.b-o.v)*Math.min(1,dt*.9)}
+  if(st.speed)st.clock+=dt*(st.scn?6:1)/60*2;
+  if((hudT+=dt)<.12)return;hudT=0;
+  for(const [k,o] of Object.entries(V)){const el=document.getElementById('v_'+k);const jit=k==='hr'?Math.sin(st.t*1.3)*1.2:k==='br'?Math.sin(st.t*.7)*.5:0;const val=o.v+jit;const txt=(o.f?val.toFixed(1):Math.round(val).toLocaleString())+`<small>${o.u}</small>`;const em=el.querySelector('em');if(em._t!==txt){em.innerHTML=txt;em._t=txt}el.classList.toggle('up',Math.abs(o.b-o.v)>(o.f?.15:2))}
+  const m=Math.floor(st.clock)%1440;$('#clock').textContent=`Day ${1+Math.floor(st.clock/1440)} · ${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+}
+function applyFx(fx,sign=1){for(const [k,v] of Object.entries(fx||{}))if(V[k])V[k].b+=v*sign}
+function resetVitals(){for(const o of Object.values(V))o.b={hr:76,br:15,ox:98,en:V.en.b,gl:88,tp:36.8,wa:61}[Object.keys(V).find(k=>V[k]===o)]}
+
+// ================= UI =================
+const eyeOn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>';
+const eyeOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 6.1A10.8 10.8 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3 3.6M6.6 6.6C3.8 8.3 2 12 2 12s3.6 6 10 6c1.7 0 3.2-.4 4.4-1"/></svg>';
+function buildUI(){
+  renderRail();renderDossier();
+  $('#missions').innerHTML=`<button class="ms quest" data-scn="QUEST"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Organ quest</button>`+Object.entries(SCN).map(([k,s])=>`<button class="ms" data-scn="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[s.icon]}</svg>${s.name}</button>`).join('');
+  $('#missions').onclick=e=>{const b=e.target.closest('[data-scn]');if(!b)return;if(b.dataset.scn==='QUEST')startQuest();else startScn(b.dataset.scn)};
+  $('#ask').onsubmit=e=>{e.preventDefault();ask($('#q').value)};
+  document.querySelectorAll('#top [data-skin]').forEach(b=>b.onclick=()=>{st.skin=b.dataset.skin;save();applyTheme()});
+  document.querySelectorAll('#top [data-mode]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;save();applyTheme()});
+  document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{st.speed=+b.dataset.speed;document.querySelectorAll('[data-speed]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('#allOn').onclick=()=>{SYS.forEach(s=>st.vis.add(s.id));renderRail()};
+  $('#allOff').onclick=()=>{st.vis.clear();st.vis.add('integumentary');renderRail()};
+  $('#webBtn').onclick=()=>{if(st.scn)endScn();st.web=!st.web;webHot=st.focus;$('#webBtn').setAttribute('aria-pressed',st.web);document.body.classList.toggle('web',st.web);$('#webBtn span').textContent=st.web?'Back to body':'Show connections';feedEl.innerHTML='';if(st.web){fitC=computeFit();const aw=fitS*420,ah=fitS*985;fit()}else fit();renderDossier()};
+  $('#zin').onclick=()=>zoomAt(W/2,H/2,1.4);$('#zout').onclick=()=>zoomAt(W/2,H/2,1/1.4);$('#zfit').onclick=()=>fit();
+  $('#stNext').onclick=()=>{if(st.quest){st.quest.i>=st.quest.qs.length?startQuest():nextQ()}else step(1)};$('#stBack').onclick=()=>step(-1);$('#stClose').onclick=()=>{if(st.quest)endQuest();else endScn()};
+  $('#stAuto').onclick=()=>{st.auto=!st.auto;$('#stAuto').setAttribute('aria-pressed',st.auto);$('#stAuto').classList.toggle('pri',st.auto);if(st.auto)armAuto()};
+  $('#mini').onclick=e=>{const r=e.target.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*400,y=(e.clientY-r.top)/r.height*980;tgt.x=x;tgt.y=y};
+  addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(st.quest)endQuest();else if(st.scn)endScn();else{select(null);setFocus(null)}}if(e.key==='+'||e.key==='=')zoomAt(W/2,H/2,1.3);if(e.key==='-')zoomAt(W/2,H/2,1/1.3);if(e.key==='0')fit()});
+  addEventListener('resize',()=>{resize();if(!st.scn)fit(true)});
+}
+function renderRail(){
+  $('#sys').innerHTML=SYS.map(s=>`<li class="sy${st.vis.has(s.id)?'':' off'}${st.focus===s.id?' focus':''}" style="--c:${s.c}"><button class="ic" data-focus="${s.id}" aria-label="Focus ${s.name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[s.id]}</svg></button><button class="nm" data-focus="${s.id}"><b>${s.name}${s.tx?'<span class="flag" title="In the Texas grade 7 list">TX</span>':''}</b><small>${s.sub}</small></button><button class="eye" data-eye="${s.id}" aria-pressed="${st.vis.has(s.id)}" aria-label="Show ${s.name}">${st.vis.has(s.id)?eyeOn:eyeOff}</button></li>`).join('');
+}
+$('#sys').addEventListener('click',e=>{const f=e.target.closest('[data-focus]'),v=e.target.closest('[data-eye]');
+  if(v){const id=v.dataset.eye;st.vis.has(id)?st.vis.delete(id):st.vis.add(id);if(!st.vis.has(id)&&st.focus===id)setFocus(null);renderRail();return}
+  if(f){const id=f.dataset.focus;setFocus(st.focus===id?null:id)}});
+function setFocus(id,keepWeb){st.focus=id;if(id)st.vis.add(id);if(st.web&&!keepWeb)webHot=id;st.sel=null;renderRail();renderDossier();
+  if(id&&!st.web&&!st.scn){const s=S[id];const zoomMap={circulatory:1,respiratory:2,digestive:1.8,nervous:1,sensory:3.2,endocrine:1.2,immune:1.6,lymphatic:1,urinary:1.9,skeletal:1,muscular:1,integumentary:1,reproductive:2.4};const z=zoomMap[id]||1;z>1.05?focusOn(s.hub[0],s.hub[1],z):fit()}
+  if(id){const links=LINKS.filter(l=>l[0]===id||l[1]===id);feed(id,S[id].name+' system',`Connected to ${links.length} other systems.`)}}
+function select(k){st.sel=k;renderDossier()}
+const bars=(st)=>st.map(([a,b,p])=>`<div class="st"><span>${a}</span><b>${b}</b><u style="--p:${Math.round(p*100)}%"></u></div>`).join('');
+const depthRow=(cur)=>`<div class="hd">Zoom level</div><div class="depth">${['Body','System','Organ','Tissue','Cell'].map((d,i)=>`<button ${i===cur?'aria-current="true"':''} class="${i>2?'lock':''}" ${i>2?'aria-disabled="true" title="Unlocks at Scientist level"':`data-depth="${i}"`}>${i>2?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':''}${d}</button>`).join('')}</div>`;
+function linkChips(id){return `<div class="hd">Connected systems</div><div class="chips">${LINKS.filter(l=>l[0]===id||l[1]===id).map(l=>{const o=l[0]===id?l[1]:l[0];return `<button class="chip" data-focus2="${o}" title="${l[2]}" style="--c:${S[o].c}"><i></i>${S[o].name}</button>`}).join('')}</div>`}
+function renderDossier(){
+  const d=$('#dos');let h='';
+  if(st.sel){const key=ALIAS[st.sel]||st.sel;const o=DATA.outlines[st.sel];const inf=INFO[key];const sysId=inf?.s||Object.keys(S).find(i=>S[i].layer===o.g)||'circulatory';const s=S[sysId];
+    h=`<div class="tag" style="--c:${s.c}"><i></i><span class="hd">${s.name} system · Organ</span></div><h2>${inf?.n||o.label.replace(/ \((L|R)\)$/,'')}</h2><p>${inf?.p||s.job}</p>${inf&&inf.st.length?`<div class="stats" style="--c:${s.c}">${bars(inf.st)}</div>`:''}${depthRow(2)}${linkChips(sysId)}<div class="src">Sources: OpenStax Anatomy and Physiology 2e · anatomy shape from BodyParts3D</div>`}
+  else if(st.web){const id=webHot;if(id){const s=S[id];h=`<div class="tag" style="--c:${s.c}"><i></i><span class="hd">Connections</span></div><h2>${s.name}</h2><div class="stats">${LINKS.filter(l=>l[0]===id||l[1]===id).map(l=>{const o=l[0]===id?l[1]:l[0];return `<div class="chip" style="--c:${S[o].c};display:flex;flex-direction:column;align-items:flex-start;gap:3px"><b style="font-weight:600"><i style="display:inline-block;margin-right:6px"></i>${S[o].name}</b><span style="color:var(--mute)">${l[2]}</span></div>`}).join('')}</div>`}
+    else h=`<span class="hd">Connections</span><h2>How the systems work together</h2><p>No system works alone. Each line is a real exchange, such as oxygen passing from the lungs into the blood. Tap a system to see its partners.</p><div class="fact"><b>${LINKS.length} connections</b> between 13 systems</div>`}
+  else if(st.focus){const s=S[st.focus];const org=Object.entries(DATA.outlines).filter(([k,o])=>o.g===s.layer&&o.area>30).length;
+    h=`<div class="tag" style="--c:${s.c}"><i></i><span class="hd">System${s.tx?' · Texas grade 7':' · High school extra'}</span></div><h2>${s.name}</h2><p>${s.job}</p>${depthRow(1)}${linkChips(s.id)}<div class="fact"><b>Did you know?</b> ${s.fact}</div>`}
+  else{h=`<span class="hd">Whole body</span><h2>Your kingdom</h2><p>Thirteen systems keep you alive, trading oxygen, food, signals and hormones along thousands of routes. Switch them on and off at the left, click any organ, or start a mission below.</p>${depthRow(0)}<div class="fact"><b>Try this:</b> start <b>Eat pizza</b> and follow one bite from mouth to muscle.</div>`}
+  d.innerHTML=h;
+}
+$('#dos').addEventListener('click',e=>{const c=e.target.closest('[data-focus2]');if(c){if(st.web){webHot=c.dataset.focus2;renderDossier()}else setFocus(c.dataset.focus2)}const dp=e.target.closest('[data-depth]');if(dp){const i=+dp.dataset.depth;if(i===0){select(null);setFocus(null);fit()}if(i===1&&st.sel){const key=ALIAS[st.sel]||st.sel;const sid=INFO[key]?.s;select(null);if(sid)setFocus(sid)}}});
+const feedEl=$('#feed');
+function feed(sys,t,x){const e=document.createElement('div');e.className='ev pn';e.style.cssText=`position:relative;--c:${S[sys]?.c||'#fff'}`;e.innerHTML=`<b>${t}</b>${x}`;feedEl.prepend(e);while(feedEl.children.length>4)feedEl.lastChild.remove();setTimeout(()=>{e.style.transition='opacity .6s';e.style.opacity=0;setTimeout(()=>e.remove(),700)},7000)}
+
+// ================= POINTER =================
+const tip=$('#tip');let drag=null,pts=new Map(),pinch=null,moved=0;
+function pick(sx,sy){const [wx,wy]=s2w(sx,sy);if(wx<0||wx>400||wy<0||wy>980)return null;ctx.setTransform(1,0,0,1,0,0);
+  const cands=Object.entries(DATA.outlines).filter(([k,o])=>PATHS[k]&&st.vis.has(Object.keys(S).find(i=>S[i].layer===o.g)||'x')&&(!st.focus||o.g===S[st.focus].layer||o.g==='integumentary')).sort((a,b)=>a[1].area-b[1].area);
+  for(const [k,o] of cands){if(o.g==='integumentary'&&cands.length>1&&st.focus&&st.focus!=='integumentary')continue;if(ctx.isPointInPath(PATHS[k],wx,wy))return k}return null}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;if(pts.size===1)drag={x:e.clientX,y:e.clientY,cx:tgt.x,cy:tgt.y};if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:tgt.s}}cv.classList.add('drag')});
+cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch&&pts.size===2){const [a,b]=[...pts.values()];tgt.s=Math.max(fitS*.6,Math.min(fitS*8,pinch.s*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));Object.assign(cam,{s:tgt.s});return}
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));tgt.x=drag.cx-dx/cam.s;tgt.y=drag.cy-dy/cam.s;cam.x=tgt.x;cam.y=tgt.y;return}
+  if(st.web)return;const k=pick(e.clientX,e.clientY);st.hover=k;cv.classList.toggle('hot',!!k);
+  if(k&&!st.quest){const o=DATA.outlines[k];const key=ALIAS[k]||k;const sid=INFO[key]?.s||Object.keys(S).find(i=>S[i].layer===o.g);tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';tip.innerHTML=`<b>${INFO[key]?.n||o.label.replace(/ \((L|R)\)$/,'')}</b><span>${S[sid]?.name||''}</span>`}else tip.style.display='none'});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size===0){cv.classList.remove('drag');if(drag&&moved<5&&!st.web){const k=pick(e.clientX,e.clientY);if(st.quest){questAnswer(k);drag=null;return}select(k);if(k){const o=DATA.outlines[k];const key=ALIAS[k]||k;feed(INFO[key]?.s||'circulatory',INFO[key]?.n||o.label,'Selected. See the card on the right.')}}drag=null}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{tip.style.display='none';st.hover=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
+function zoomAt(sx,sy,f){const [wx,wy]=s2w(sx,sy);const ns=Math.max(fitS*.6,Math.min(fitS*8,tgt.s*f));tgt.x=wx-(sx-W/2)/ns;tgt.y=wy-(sy-H/2)/ns;tgt.s=ns}
+
+// ================= MINIMAP =================
+const mini=$('#mini'),mx=mini.getContext('2d');
+function renderMini(){if(!RAW.integumentary)return;mini.width=140;mini.height=324;mx.clearRect(0,0,140,324);mx.globalAlpha=1;['integumentary','skeletal','circulatory','digestive'].forEach(id=>{mx.drawImage(tint(id),0,0,140,324)})}
+setInterval(()=>{if(!RAW.integumentary||getComputedStyle(mini).display==='none')return;renderMini();const [x0,y0]=s2w(0,0),[x1,y1]=s2w(W,H);mx.strokeStyle=getComputedStyle(root).getPropertyValue('--accent');mx.lineWidth=2;mx.strokeRect(x0/400*140,y0/980*324,(x1-x0)/400*140,(y1-y0)/980*324)},250);
+
+// ================= SCENARIOS =================
+let autoT=null;
+function startScn(k){endQuest(true);endScn(true);st.scn=k;st.step=0;const s=SCN[k];document.querySelectorAll('.ms').forEach(b=>b.classList.toggle('on',b.dataset.scn===k));
+  $('#stTok').innerHTML=s.tokens.map(([a,b,c])=>`<span class="chip" style="--c:${c}"><i></i><b style="font-weight:600">${a}</b>&nbsp;${b}</span>`).join('');
+  $('#stDots').innerHTML=s.steps.map(()=>'<i></i>').join('');$('#story').classList.add('show');document.body.classList.add('scn');if(st.web){st.web=false;$('#webBtn').setAttribute('aria-pressed',false);$('#webBtn span').textContent='Show connections'}resetVitals();showStep();feed(s.sys,'Mission started',s.name)}
+function showStep(){const s=SCN[st.scn],p=s.steps[st.step];
+  $('#stMeta').textContent=`${s.name} · stop ${st.step+1} of ${s.steps.length} · ${p.time}`;$('#stTitle').textContent=p.t;$('#stText').textContent=p.x;$('#stTok').style.display=(st.step===0||st.step===3)&&s.tokens.length?'flex':'none';
+  [...$('#stDots').children].forEach((d,i)=>d.classList.toggle('on',i<=st.step));$('#stNext').textContent=st.step===s.steps.length-1?'Finish':'Next stop';$('#stBack').disabled=st.step===0;
+  const sys=p.sys||s.sys;st.focus=sys;st.vis.add(sys);if(sys==='integumentary'||sys==='muscular')st.vis.add(sys);st.hl=p.hl||[];st.sel=null;renderRail();renderDossier();
+  focusOn(p.f[0],p.f[1],p.f[2]);flowMul=p.spd||1;st.scnSpd=p.spd;heatMul=p.heat||1;virus=p.virus||0;
+  if(p.r&&ROUTES[p.r])bolus={R:ROUTES[p.r],t0:performance.now()+500,d:Math.max(2200,ROUTES[p.r].L*28),c:s.tokens[0]?.[2]||S[sys].c};else bolus=p.r===null&&st.step===0?{p:[200,112],t0:performance.now(),d:1,c:s.tokens[0]?.[2]||S[sys].c}:null;
+  if(p.burst)burst={r:p.burst,rev:!!p.brev,t0:performance.now(),c:s.sys==='digestive'?'#ffe08a':S[sys].c};else burst=null;
+  applyFx(p.fx);feed(sys,p.t,p.x.split('. ')[0]+'.');if(st.auto)armAuto()}
+function step(d){const s=SCN[st.scn];if(!s)return;if(d>0&&st.step===s.steps.length-1){feed(s.sys,'Mission complete',s.name+'. Try another one.');endScn();return}
+  if(d<0)applyFx(s.steps[st.step].fx,-1);st.step=Math.max(0,Math.min(s.steps.length-1,st.step+d));showStep()}
+function armAuto(){clearTimeout(autoT);autoT=setTimeout(()=>{if(st.scn&&st.auto)step(1)},6500)}
+function endScn(silent){clearTimeout(autoT);feedEl.innerHTML='';st.scn=null;st.hl=[];bolus=null;burst=null;virus=0;flowMul=1;heatMul=1;st.scnSpd=0;$('#story').classList.remove('show');document.body.classList.remove('scn');document.querySelectorAll('.ms').forEach(b=>b.classList.remove('on'));if(!silent){resetVitals();st.focus=null;renderRail();renderDossier();fit()}}
+function ask(q){q=(q||'').toLowerCase();const m=[[/pizza|food|eat|lunch|digest|burger|meal/,'pizza'],[/run|sprint|exercise|sport|race|jog/,'sprint'],[/cold|sick|virus|flu|germ|fever|sneez/,'cold'],[/water|drink|thirst|pee|urine/,'water'],[/sleep|tired|dream|night|bed/,'sleep'],[/cut|bleed|scab|wound|scrape/,'cut'],[/candy|sugar|sweet|soda|chocolate|insulin/,'candy'],[/scare|afraid|fear|adrenaline|horror|panic/,'scared'],[/breath|hold|underwater|oxygen/,'breath'],[/break|broke|fractur|cast|bone/,'bone'],[/grow|tall|height|puberty/,'grow'],[/quiz|quest|game|test me/,'QUEST']].find(([r])=>r.test(q));
+  if(m){$('#q').value='';if(m[1]==='QUEST')startQuest();else startScn(m[1]);return}
+  // organ name search
+  const hit=Object.entries(INFO).find(([k,v])=>q&&q.includes(v.n.toLowerCase().split(' ')[0]));if(hit){const k=Object.keys(DATA.outlines).find(x=>(ALIAS[x]||x)===hit[0]);if(k){const o=DATA.outlines[k];setFocus(hit[1].s);select(k);focusOn(o.cx,o.cy,3);$('#q').value='';return}}
+  feed('nervous','Not in the prototype yet','This prototype knows 11 missions (try pizza, candy, a cut, a scare or a broken bone), names organs, or say quiz. In the full game, Claude will answer anything and draw it on the map.')}
+
+// ================= QUEST =================
+const QUEST=[
+ ['Which organ pumps blood around your body?',['heart'],'circulatory'],
+ ['Find the organ that makes insulin.',['pancreas'],'digestive'],
+ ['Where do nutrients from food pass into the blood?',['small_intestine'],'digestive'],
+ ['Find an organ that filters blood and makes urine.',['kidney_l','kidney_r'],'urinary'],
+ ['Where is urine stored until you go?',['bladder'],'urinary'],
+ ['Which organ makes bile and stores extra sugar?',['liver'],'digestive'],
+ ['Where does oxygen enter your blood?',['lung_l','lung_r'],'respiratory'],
+ ['Find the windpipe.',['trachea'],'respiratory'],
+ ['Find the pea-sized "master gland".',['pituitary'],'endocrine'],
+ ['Which gland trains T cells, and is biggest in teens?',['thymus'],'endocrine'],
+ ['Which organ recycles old red blood cells?',['spleen'],'immune'],
+ ['Find the longest bone in your body.',['femur_l','femur_r'],'skeletal'],
+ ['Which part of the brain keeps your balance?',['cerebellum'],'nervous'],
+ ['Which tube squeezes food down to your stomach?',['esophagus'],'digestive'],
+ ['Which organ soaks water back out of waste?',['colon'],'digestive'],
+ ['Find a gland that makes adrenaline.',['adrenal_l','adrenal_r'],'endocrine'],
+ ['Which bone protects your brain?',['skull'],'skeletal'],
+ ['Find the dome-shaped muscle that powers breathing.',['diaphragm'],'respiratory'],
+ ['Where does acid start breaking down protein?',['stomach'],'digestive'],
+ ['Which part of the brain controls breathing and heartbeat?',['brainstem'],'nervous'],
+ ['Find your voice box.',['larynx'],'respiratory'],
+ ['Which bones form a cage around your heart and lungs?',['ribs_l','ribs_r'],'skeletal'],
+];
+const oname=k=>{const o=DATA.outlines[k];const key=ALIAS[k]||k;return INFO[key]?.n||o.label.replace(/ \((L|R)\)$/,'')};
+let questT=null;
+function startQuest(){endScn(true);clearTimeout(questT);const qs=[...QUEST].sort(()=>Math.random()-.5).slice(0,10);
+  let best=0;try{best=+localStorage.getItem('bk3q')||0}catch(e){}
+  st.quest={qs,i:0,score:0,streak:0,best,tries:0,res:[],lock:false};
+  if(st.web){st.web=false;$('#webBtn').setAttribute('aria-pressed',false);$('#webBtn span').textContent='Show connections'}
+  document.querySelectorAll('.ms').forEach(b=>b.classList.toggle('on',b.dataset.scn==='QUEST'));
+  $('#story').classList.add('show');document.body.classList.add('scn','quest');feedEl.innerHTML='';showQ()}
+function questHud(){const q=st.quest;$('#stTok').style.display='flex';
+  $('#stTok').innerHTML=`<span class="chip" style="--c:var(--accent)"><i></i><b style="font-weight:600">Score</b>&nbsp;${q.score}</span><span class="chip" style="--c:#ffb15c"><i></i><b style="font-weight:600">Streak</b>&nbsp;×${q.streak}</span><span class="chip" style="--c:#58e39b"><i></i><b style="font-weight:600">Best</b>&nbsp;${q.best}</span>`;
+  $('#stDots').innerHTML=q.qs.map((_,i)=>`<i class="${q.res[i]===1?'ok':q.res[i]===0?'no':i===q.i?'on':''}"></i>`).join('')}
+function showQ(){const q=st.quest,[txt,keys,sys]=q.qs[q.i];q.tries=0;q.lock=false;
+  st.focus=sys;st.vis.add(sys);st.hl=[];st.sel=null;renderRail();renderDossier();fit();
+  $('#stMeta').textContent=`Quest · question ${q.i+1} of ${q.qs.length}`;$('#stTitle').textContent=txt;
+  $('#stText').textContent=`Hint: it's part of the ${S[sys].name} system. Click it on the map.`;$('#stNext').textContent='Skip';questHud()}
+function questAnswer(k){const q=st.quest;if(!q||q.lock||q.i>=q.qs.length)return;const [txt,keys,sys]=q.qs[q.i];
+  if(!k){$('#stText').textContent='Click right on an organ. Zoom in with the mouse wheel if it is small.';return}
+  if(keys.includes(k)){q.lock=true;const first=q.tries===0;q.streak=first?q.streak+1:0;const pts=first?100*q.streak:50;q.score+=pts;q.res[q.i]=first?1:0;
+    st.hl=[k];select(k);$('#stText').textContent=`Right! That's the ${oname(k)}. +${pts}${first&&q.streak>1?` (streak ×${q.streak})`:''}`;questHud();questT=setTimeout(nextQ,1700)}
+  else{q.tries++;q.streak=0;st.hl=[k];select(k);
+    if(q.tries>=2){q.lock=true;q.res[q.i]=0;st.hl=[keys[0]];select(keys[0]);const o=DATA.outlines[keys[0]];focusOn(o.cx,o.cy,2.6);$('#stText').textContent=`That's the ${oname(k)}. The answer is the ${oname(keys[0])}, shown on the map.`;questHud();questT=setTimeout(nextQ,2600)}
+    else{$('#stText').textContent=`That's the ${oname(k)}. Try once more.`;questHud()}}}
+function nextQ(){const q=st.quest;if(!q)return;clearTimeout(questT);if(q.i<q.qs.length&&q.res[q.i]===undefined){q.res[q.i]=0;q.streak=0}q.i++;
+  if(q.i>=q.qs.length){q.lock=true;const right=q.res.filter(x=>x===1).length;const nb=q.score>q.best;if(nb){q.best=q.score;try{localStorage.setItem('bk3q',q.score)}catch(e){}}
+    st.hl=[];st.sel=null;st.focus=null;renderRail();renderDossier();fit();
+    $('#stMeta').textContent='Quest complete';$('#stTitle').textContent=nb?`New best: ${q.score} points!`:`${q.score} points`;
+    $('#stText').textContent=`${right} of ${q.qs.length} on the first try. ${right>=9?'Future doctor!':right>=6?'Nice work. Play again to beat your best.':'Try a mission to learn more, then play again.'}`;$('#stNext').textContent='Play again';questHud();return}
+  showQ()}
+function endQuest(silent){clearTimeout(questT);if(!st.quest)return;st.quest=null;st.hl=[];$('#story').classList.remove('show');document.body.classList.remove('scn','quest');document.querySelectorAll('.ms').forEach(b=>b.classList.remove('on'));if(!silent){st.focus=null;st.sel=null;renderRail();renderDossier();fit()}}
+// go
+boot().catch(err=>{loadTxt.textContent='Could not load the anatomy files. Try reloading.';console.error(err)});
+}

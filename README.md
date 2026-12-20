@@ -1,0 +1,33 @@
+# Body Kingdom
+
+An interactive, game-style map of the human body. Switch 13 body systems on and off, watch blood, air, food, nerve signals and hormones flow between organs, click any organ for facts, play missions, and test yourself with the Organ quest.
+
+**Play it:** https://aniyaroy.github.io/bodykingdom/
+
+## What you can do
+
+- **Explore 13 systems**: the 11 in the Texas grade 7 science standards (TEKS 7.13A), plus lymphatic and sensory.
+- **Show connections** to see how the systems trade oxygen, food, signals and hormones.
+- **Missions** follow the body through one event, stop by stop: Eat pizza, Sprint, Catch a cold, Drink water, Fall asleep, Cut a finger, Candy rush, Get scared, Hold your breath, Break a bone and Growth spurt.
+- **Organ quest**: 10 questions, click the answer on the body, and build a streak.
+- **Three looks**, each in light and dark: Nebula (sci-fi star map), Atlas (engraved anatomical atlas) and Vital (clinical scanner).
+
+## Run it locally
+
+It is a plain static site with no build step:
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## How the anatomy was made
+
+The organ shapes come from real 3D anatomy. They were projected to a 2D front view and rendered into one shaded layer per system. Clickable outlines and flow routes were then traced from those layers. The scripts are in [`pipeline/`](pipeline/).
+
+## Credits and licenses
+
+- Anatomy: **BodyParts3D © The Database Center for Life Science (DBCLS)**, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Obtained via the [`open-anatomy-3d`](https://www.npmjs.com/package/open-anatomy-3d) package. The images in `img/` and the shapes in `data.json` are adapted from it and stay under CC BY 4.0.
+- Facts are based on OpenStax *Anatomy and Physiology 2e*.
+- Code: MIT License (see `LICENSE`).
