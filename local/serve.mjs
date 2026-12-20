@@ -6,7 +6,7 @@
 //
 // Needs Node 20+ and Claude Code installed and signed in (run `claude` once).
 import http from "node:http";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readFile, writeFile, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -15,36 +15,61 @@ import { SCHEMA, SYSTEM_PROMPT } from "../worker/src/prompt.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = Number(process.env.PORT) || 8787;
-const CLAUDE = process.env.CLAUDE_BIN || (process.platform === "win32" ? "claude.cmd" : "claude");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml" };
 
-const promptFile = path.join(await mkdtemp(path.join(tmpdir(), "body-kingdom-")), "system-prompt.txt");
-await writeFile(promptFile, SYSTEM_PROMPT);
-const schema = JSON.stringify(SCHEMA);
+// Find the claude command. On Windows it can be claude.exe (native installer)
+// or claude.cmd (npm); a .cmd file has to go through the shell.
+function findClaude() {
+  if (process.env.CLAUDE_BIN) return process.env.CLAUDE_BIN;
+  if (process.platform !== "win32") return "claude";
+  const found = spawnSync("where", ["claude"], { encoding: "utf8" });
+  const hits = (found.stdout || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  return hits.find((h) => /\.exe$/i.test(h)) || hits.find((h) => /\.(cmd|bat)$/i.test(h)) || "claude";
+}
+const CLAUDE = findClaude();
+const NEEDS_SHELL = process.platform === "win32" && !/\.exe$/i.test(CLAUDE);
+// Quote for cmd.exe. Only simple arguments go through it: the rules, the
+// answer format and the question are sent in a file and on stdin, not as arguments.
+const quote = (a) => (NEEDS_SHELL ? `"${a}"` : a);
 
-function askClaude(question) {
+// The answer format goes in the system prompt instead of --json-schema,
+// because Windows' shell breaks JSON passed as an argument.
+const promptFile = path.join(await mkdtemp(path.join(tmpdir(), "body-kingdom-")), "system-prompt.txt");
+await writeFile(promptFile, `${SYSTEM_PROMPT}
+
+Reply with ONLY one JSON object, no other text and no code fences, matching this JSON Schema:
+${JSON.stringify(SCHEMA)}`);
+
+function runClaude(args, input, timeoutMs) {
   return new Promise((resolve, reject) => {
-    const args = ["-p", "--output-format", "json", "--json-schema", schema, "--system-prompt-file", promptFile,
-      "--tools", "", "--strict-mcp-config", "--no-session-persistence"];
-    const child = spawn(CLAUDE, args, { cwd: tmpdir(), shell: process.platform === "win32" });
+    const child = spawn(NEEDS_SHELL ? `"${CLAUDE}"` : CLAUDE, args.map(quote), { cwd: tmpdir(), shell: NEEDS_SHELL, windowsHide: true });
     let out = "", err = "";
-    const timer = setTimeout(() => { child.kill(); reject(new Error("Claude took too long")); }, 180_000);
+    const timer = setTimeout(() => { child.kill(); reject(new Error("Claude took too long")); }, timeoutMs);
     child.stdout.on("data", (d) => (out += d));
     child.stderr.on("data", (d) => (err += d));
-    child.on("error", (e) => { clearTimeout(timer); reject(e); });
+    child.on("error", (e) => { clearTimeout(timer); reject(e.code === "ENOENT" ? new Error("could not find the claude command") : e); });
     child.on("close", (code) => {
       clearTimeout(timer);
-      if (code !== 0) return reject(new Error(err.trim() || `claude exited with ${code}`));
-      try {
-        const r = JSON.parse(out);
-        if (r.is_error) return reject(new Error(r.result || "Claude returned an error"));
-        if (r.structured_output) return resolve(r.structured_output);
-        const text = String(r.result || "");
-        resolve(JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)));
-      } catch (e) { reject(new Error("Could not read Claude's answer")); }
+      if (code !== 0) return reject(new Error((err.trim() || out.trim() || `claude exited with code ${code}`).slice(0, 400)));
+      resolve(out);
     });
-    child.stdin.end(question);
+    child.stdin.end(input);
   });
+}
+
+async function askClaude(question) {
+  const out = await runClaude(["-p", "--output-format", "json", "--system-prompt-file", promptFile,
+    "--tools", "", "--strict-mcp-config", "--no-session-persistence"], question, 180_000);
+  let r;
+  try { r = JSON.parse(out); } catch { throw new Error("Claude's reply was not JSON: " + out.slice(0, 200)); }
+  if (r.is_error) throw new Error(String(r.result || "Claude returned an error"));
+  if (r.structured_output) return r.structured_output;
+  const text = String(r.result || "");
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  if (a < 0 || b < a) throw new Error("Claude did not return a mission: " + text.slice(0, 200));
+  const mission = JSON.parse(text.slice(a, b + 1));
+  if (typeof mission.ok !== "boolean" || !Array.isArray(mission.steps)) throw new Error("Claude's mission was missing parts");
+  return mission;
 }
 
 const send = (res, status, type, body) => { res.writeHead(status, { "Content-Type": type }); res.end(body); };
@@ -78,7 +103,15 @@ http.createServer(async (req, res) => {
     if (rel === "/index.html") data = data.toString().replace(/<meta name="bk-ai" content="[^"]*">/, '<meta name="bk-ai" content="/ask">');
     send(res, 200, TYPES[path.extname(file)] || "application/octet-stream", data);
   } catch { send(res, 404, "text/plain", "Not found"); }
-}).listen(PORT, "127.0.0.1", () => {
+}).listen(PORT, "127.0.0.1", async () => {
   console.log(`Body Kingdom is running at http://localhost:${PORT}`);
-  console.log("Ask the body uses your Claude subscription through the Claude Code CLI. Press Ctrl+C to stop.");
+  console.log(`Using Claude Code at: ${CLAUDE}`);
+  try {
+    const v = await runClaude(["--version"], "", 30_000);
+    console.log(`Claude Code ${v.trim()} found. Ask the body uses your Claude subscription. Press Ctrl+C to stop.`);
+  } catch (e) {
+    console.error(`\nPROBLEM: Claude Code didn't start (${e.message}).`);
+    console.error("Install it from https://claude.com/claude-code, run `claude` once to sign in, then start this again.");
+    console.error("If it's installed somewhere unusual, set CLAUDE_BIN to its full path.\n");
+  }
 });

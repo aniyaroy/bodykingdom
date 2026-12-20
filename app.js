@@ -698,7 +698,7 @@ function buildAI(r){const sysOk=id=>S[id]?id:'circulatory';const steps=(r.steps|
   return {name:String(r.name||'Your question').slice(0,28),icon:sysOk(r.sys),sys:sysOk(r.sys),tokens:[],steps}}
 async function askAI(q){if(aiBusy)return true;aiBusy=true;const btn=$('#ask button');const old=btn.textContent;btn.textContent='…';btn.disabled=true;feed('nervous','Thinking…','The body is working out what happens.');
   try{const res=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})});const r=await res.json();
-    if(!res.ok){feed('nervous','Hmm',r.error||'The AI could not answer. Trying the built-in missions.');return false}
+    if(!res.ok){feed('nervous','The AI could not answer',r.error||'Check the terminal window running the game.');return true}
     if(!r.ok||!r.steps||!r.steps.length){feed('nervous','Try another question',r.reply||'Ask about something that happens in the body.');return true}
     SCN.ai=buildAI(r);if(!SCN.ai.steps.length)return false;$('#q').value='';startScn('ai');if(r.reply)feed(SCN.ai.sys,SCN.ai.name,r.reply);return true}
   catch(e){console.warn(e);return false}
