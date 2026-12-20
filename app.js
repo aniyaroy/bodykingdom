@@ -222,7 +222,8 @@ const LAYERS=['integumentary','skeletal','muscular','respiratory','digestive','u
 // ================= STATE =================
 const root=document.documentElement;
 const st={skin:'nebula',mode:'dark',vis:new Set(SYS.map(s=>s.id).filter(i=>i!=='muscular')),focus:null,sel:null,hover:null,web:false,speed:1,clock:7*60+42,scn:null,step:0,auto:false,t:0};
-try{const sv=JSON.parse(localStorage.getItem('bk3')||'{}');if(sv.skin)st.skin=sv.skin;if(sv.mode)st.mode=sv.mode}catch(e){}
+// The game uses one look: Nebula in dark mode.
+st.skin='nebula';st.mode='dark';
 const save=()=>{try{localStorage.setItem('bk3',JSON.stringify({skin:st.skin,mode:st.mode}))}catch(e){}};
 const modeNow=()=>st.mode||(root.dataset.theme==='light'||root.dataset.theme==='dark'?root.dataset.theme:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
 const applyTheme=()=>{root.dataset.skin=st.skin;root.dataset.mode=modeNow();document.querySelectorAll('[data-skin]').forEach(b=>b!==root&&b.setAttribute('aria-pressed',b.dataset.skin===st.skin));document.querySelectorAll('[data-mode]').forEach(b=>b!==root&&b.setAttribute('aria-pressed',b.dataset.mode===modeNow()));bgCache=null;gridCache=null;haloCache={};renderMini();};

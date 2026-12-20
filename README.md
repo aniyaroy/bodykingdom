@@ -12,7 +12,6 @@ An interactive, game-style map of the human body. Switch 13 body systems on and 
 - **Ask the body anything**: type what happens ("I get stung by a bee") and an AI builds a mission for it on the map. To try it on your own computer with your Claude subscription, run `node local/serve.mjs` (see [`local/`](local/README.md)). For the public site, it needs the small server in [`worker/`](worker/README.md). Without either one, the Ask bar uses the built-in missions.
 - **Age slider**: make the body younger or older, from newborn to 90. Proportions, height, heart rate and breathing change, growth plates glow in children, and a card explains what is different at each stage.
 - **Organ quest**: 10 questions, click the answer on the body, and build a streak.
-- **Three looks**, each in light and dark: Nebula (sci-fi star map), Atlas (engraved anatomical atlas) and Vital (clinical scanner).
 
 ## Run it locally
 
