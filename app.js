@@ -255,7 +255,8 @@ async function boot(){
 }
 
 // ================= TINTING =================
-function tint(id){
+function tint(id){return ageWarp(id,tintBase(id),'t'+st.skin+modeNow())}
+function tintBase(id){
   const key=st.skin+modeNow()+id;if(TINT[key])return TINT[key];
   const P=STY[st.skin][modeNow()],raw=RAW[id],d=raw.data,n=d.length;
   const c=document.createElement('canvas');c.width=raw.width;c.height=raw.height;const x=c.getContext('2d');const out=x.createImageData(raw.width,raw.height),o=out.data;
@@ -272,7 +273,7 @@ function tint(id){
     o[i+3]=Math.min(255,A*(a0+aR*rm))}
   x.putImageData(out,0,0);TINT[key]=c;return c;
 }
-function halo(id){const key=st.skin+modeNow()+id;if(haloCache[key]!==undefined)return haloCache[key];
+function halo(id){const key=st.skin+modeNow()+id+AGE.key;if(haloCache[key]!==undefined)return haloCache[key];
   const src=tint(id),c=document.createElement('canvas');c.width=src.width/2;c.height=src.height/2;const x=c.getContext('2d');
   if('filter' in x){x.filter='blur(5px)';x.drawImage(src,0,0,c.width,c.height);haloCache[key]=c}else haloCache[key]=null;return haloCache[key]}
 
@@ -292,10 +293,10 @@ function sprite(col){const k=col+modeNow()+st.skin;if(sprites[k])return sprites[
 // ================= CAMERA =================
 function setCmdH(){root.style.setProperty('--cmdh',(document.getElementById('cmd').offsetHeight+22)+'px')}
 function resize(){setCmdH();const tb=document.getElementById('top').getBoundingClientRect();root.style.setProperty('--top',(tb.bottom+10)+'px');DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;bgCache=null;computeFit()}
-function computeFit(){const narrow=W<860;const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const cmdH=document.getElementById('cmd').offsetHeight||120;const sto=document.getElementById('story');const stH=(st.scn||st.quest)?(sto.offsetHeight||200)+cmdH+24:96;const l=narrow?12:246,r=narrow?12:(W<1180?296:340);let t=tt-6,b=stH;if(st.quest){t=tt+(sto.offsetHeight||150)+10;b=cmdH+20}if(narrow){let top=H;for(const id of ['rail','cmd','dos','story']){const el=document.getElementById(id);if(!el||getComputedStyle(el).display==='none')continue;const r=el.getBoundingClientRect();if(r.height&&r.top>H*.3)top=Math.min(top,r.top)}b=H-top+6}fitS=Math.min((W-l-r)/420,(H-t-b)/985);return {cx:l+(W-l-r)/2,cy:t+(H-t-b)/2}}
+function computeFit(){const narrow=W<860;const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const cmdH=document.getElementById('cmd').offsetHeight||120;const sto=document.getElementById('story');const stH=(st.scn||st.quest)?(sto.offsetHeight||200)+cmdH+24:96;const l=narrow?12:246,r=narrow?12:(W<1180?296:340);const ab=document.getElementById('age');const abH=ab&&getComputedStyle(ab).display!=='none'?ab.offsetHeight+8:0;let t=tt-6+abH,b=stH;if(st.quest){t=tt+(sto.offsetHeight||150)+10;b=cmdH+20}if(narrow){let top=H;for(const id of ['rail','cmd','dos','story']){const el=document.getElementById(id);if(!el||getComputedStyle(el).display==='none')continue;const r=el.getBoundingClientRect();if(r.height&&r.top>H*.3)top=Math.min(top,r.top)}b=H-top+6}fitS=Math.min((W-l-r)/AGE.fw,(H-t-b)/AGE.fh);return {cx:l+(W-l-r)/2,cy:t+(H-t-b)/2}}
 let fitC={cx:0,cy:0};
-function fit(now){fitC=computeFit();tgt.s=fitS;tgt.x=200-(fitC.cx-W/2)/fitS;tgt.y=490-(fitC.cy-H/2)/fitS;if(now)Object.assign(cam,tgt)}
-function focusOn(x,y,z){fitC=computeFit();tgt.s=fitS*z;tgt.x=x-(fitC.cx-W/2)/tgt.s;tgt.y=y-(fitC.cy-H/2)/tgt.s}
+function fit(now){fitC=computeFit();tgt.s=fitS;tgt.x=200-(fitC.cx-W/2)/fitS;tgt.y=AGE.cy-(fitC.cy-H/2)/fitS;if(now)Object.assign(cam,tgt)}
+function focusOn(x,y,z){[x,y]=wp(x,y);fitC=computeFit();tgt.s=fitS*z;tgt.x=x-(fitC.cx-W/2)/tgt.s;tgt.y=y-(fitC.cy-H/2)/tgt.s}
 const w2s=(x,y)=>[(x-cam.x)*cam.s+W/2,(y-cam.y)*cam.s+H/2];
 const s2w=(x,y)=>[(x-W/2)/cam.s+cam.x,(y-H/2)/cam.s+cam.y];
 
@@ -334,7 +335,7 @@ function drawGrid(){ // world-anchored grid
 // ================= FRAME =================
 let last=performance.now(),flowMul=1,heatMul=1,virus=0,burst=null,bolus=null;
 function frame(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;const sp=st.speed;st.t+=dt*sp;
+  const dt=Math.min(.05,(now-last)/1000);last=now;ageStep(dt);const sp=st.speed;st.t+=dt*sp;
   // camera ease
   const k=1-Math.pow(.0015,dt);cam.x+=(tgt.x-cam.x)*k;cam.y+=(tgt.y-cam.y)*k;cam.s+=(tgt.s-cam.s)*k;
   drawBg();
@@ -342,11 +343,11 @@ function frame(now){
   drawGrid();
   const P=STY[st.skin][modeNow()],dark=modeNow()==='dark';
   const dim=(id)=>st.web?.5:(st.focus&&st.focus!==id&&id!=='integumentary'?(id==='skeletal'?.22:.16):1);
-  for(const id of LAYERS){if(!st.vis.has(id))continue;const a=dim(id);if(a<=0)continue;ctx.globalAlpha=a;ctx.drawImage(tint(id),0,0,400,980)}
+  for(const id of LAYERS){if(!st.vis.has(id))continue;const a=dim(id)*ageAlpha(id);if(a<=0)continue;ctx.globalAlpha=a;ctx.drawImage(tint(id),0,0,400,980)}
   ctx.globalAlpha=1;
   if(st.focus&&S[st.focus].layer&&st.vis.has(st.focus)&&!st.web){const h=halo(S[st.focus].layer);if(h){ctx.globalCompositeOperation=dark?'lighter':'source-over';ctx.globalAlpha=dark?.55+.15*Math.sin(st.t*2):.25;ctx.drawImage(h,0,0,400,980);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
   // lymph nodes (vector system)
-  if(st.vis.has('lymphatic')){const a=dim('lymphatic');ctx.globalAlpha=a;ctx.fillStyle=S.lymphatic.c;const pulse=st.scn&&SCN[st.scn].steps[st.step].sys==='lymphatic'?1.6+.4*Math.sin(st.t*6):1;for(const [x,y] of LYMPH_NODES){ctx.beginPath();ctx.arc(x,y,2.2*pulse,0,7);ctx.fill()}ctx.globalAlpha=1}
+  if(st.vis.has('lymphatic')){const a=dim('lymphatic');ctx.globalAlpha=a;ctx.fillStyle=S.lymphatic.c;const pulse=st.scn&&SCN[st.scn].steps[st.step].sys==='lymphatic'?1.6+.4*Math.sin(st.t*6):1;for(const [x0,y0] of LYMPH_NODES){const [x,y]=wp(x0,y0);ctx.beginPath();ctx.arc(x,y,2.2*pulse*Math.sqrt(AGE.g),0,7);ctx.fill()}ctx.globalAlpha=1}
   // lanes
   ctx.lineCap='round';ctx.lineJoin='round';
   const seen=new Set();
@@ -359,19 +360,20 @@ function frame(now){
     for(let i=0;i<p.n;i++){let u=((st.t*v/p.R.L)+p.ph+i/p.n)%1;if(p.rev)u=1-u;const [x,y]=at(p.R,u);ctx.drawImage(spr,x-sz/2,y-sz/2,sz,sz);
       if(dark&&P.glow){let u2=p.rev?u+4/p.R.L:u-4/p.R.L;if(u2>0&&u2<1){const [x2,y2]=at(p.R,u2);ctx.globalAlpha*=.45;ctx.drawImage(spr,x2-sz*.35,y2-sz*.35,sz*.7,sz*.7);ctx.globalAlpha/= .45}}}}
   // heat
-  if(st.vis.has('integumentary')){const a=dim('integumentary')*(.35*heatMul);if(a>.02){ctx.globalAlpha=1;const spr=sprite(dark?'#ffb36b':'#d9783a');const hp=DATA.heat;for(let i=0;i<hp.length;i++){const [x,y]=hp[i];const u=((st.t*.25+i*.37)%1);const dx=(x-200),dy=(y-470);const L=Math.hypot(dx,dy)||1;ctx.globalAlpha=a*(1-u);const px=x+dx/L*u*16,py=y+dy/L*u*16;ctx.drawImage(spr,px-2,py-2,4,4)}}}
+  if(st.vis.has('integumentary')){const a=dim('integumentary')*(.35*heatMul);if(a>.02){ctx.globalAlpha=1;const spr=sprite(dark?'#ffb36b':'#d9783a');const hp=DATA.heat;for(let i=0;i<hp.length;i++){const [x,y]=wp(...hp[i]);const u=((st.t*.25+i*.37)%1);const dx=(x-200),dy=(y-wp(200,470)[1]);const L=Math.hypot(dx,dy)||1;ctx.globalAlpha=a*(1-u);const px=x+dx/L*u*16,py=y+dy/L*u*16;ctx.drawImage(spr,px-2,py-2,4,4)}}}
   // virus
-  if(virus){ctx.globalAlpha=1;const spr=sprite('#ff5a8a');for(let i=0;i<26;i++){const a=i*2.4+st.t*.6;const r=6+((i*7)%14)+3*Math.sin(st.t*2+i);ctx.drawImage(spr,200+Math.cos(a)*r*1.4-3,105+Math.sin(a)*r*.8+((i%5)*9)-3,6,6)}}
+  if(virus){ctx.globalAlpha=1;const spr=sprite('#ff5a8a');for(let i=0;i<26;i++){const a=i*2.4+st.t*.6;const r=6+((i*7)%14)+3*Math.sin(st.t*2+i);const [vx,vy]=wp(200+Math.cos(a)*r*1.4,105+Math.sin(a)*r*.8+((i%5)*9));ctx.drawImage(spr,vx-3,vy-3,6,6)}}
   // burst
   if(burst){const el=(now-burst.t0)/1000;if(el>4)burst=null;else{const spr=sprite(burst.c);ctx.globalAlpha=1;for(const r of burst.r){const R=ROUTES[r];if(!R)continue;for(let i=0;i<10;i++){let u=Math.min(1,el*.45+i*.04)%1.0001;if(burst.rev)u=1-u;const [x,y]=at(R,u);ctx.drawImage(spr,x-2.6,y-2.6,5.2,5.2)}}}}
   // bolus
-  if(bolus){const el=Math.min(1,(now-bolus.t0)/bolus.d);const e=el<.5?2*el*el:1-Math.pow(-2*el+2,2)/2;const [x,y]=bolus.R?at(bolus.R,e):bolus.p;const spr=sprite(bolus.c);ctx.globalAlpha=1;ctx.drawImage(spr,x-7,y-7,14,14);ctx.globalCompositeOperation='source-over';ctx.strokeStyle=bolus.c;ctx.lineWidth=.8;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(x,y,7+3*Math.sin(now/180),0,7);ctx.stroke()}
+  if(bolus){const el=Math.min(1,(now-bolus.t0)/bolus.d);const e=el<.5?2*el*el:1-Math.pow(-2*el+2,2)/2;const [x,y]=bolus.R?at(bolus.R,e):wp(...bolus.p);const spr=sprite(bolus.c);ctx.globalAlpha=1;ctx.drawImage(spr,x-7,y-7,14,14);ctx.globalCompositeOperation='source-over';ctx.strokeStyle=bolus.c;ctx.lineWidth=.8;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(x,y,7+3*Math.sin(now/180),0,7);ctx.stroke()}
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  ageMarks(ctx,cam,P,dark);
   // highlights
   const hl=new Set(st.hl||[]);if(st.sel)hl.add(st.sel);
-  for(const k of hl){const p=PATHS[k];if(!p)continue;ctx.save();ctx.strokeStyle=root.dataset.mode==='dark'?'#fff':'#000';const ac=getComputedStyle(root).getPropertyValue('--accent').trim()||'#7fe3ff';ctx.strokeStyle=ac;ctx.lineWidth=2.2/cam.s*1.4;if(dark){ctx.shadowColor=ac;ctx.shadowBlur=12}ctx.stroke(p);ctx.restore()}
-  if(st.quest&&st.hover&&!hl.has(st.hover)&&PATHS[st.hover]){ctx.save();const ac=getComputedStyle(root).getPropertyValue('--accent').trim()||'#7fe3ff';ctx.fillStyle=ac;ctx.globalAlpha=.28;ctx.fill(PATHS[st.hover]);ctx.globalAlpha=.95;ctx.strokeStyle=ac;ctx.lineWidth=1.8/cam.s*1.4;ctx.stroke(PATHS[st.hover]);ctx.restore()}
-  else if(st.hover&&!hl.has(st.hover)&&PATHS[st.hover]){ctx.save();ctx.strokeStyle=P.ink;ctx.globalAlpha=.7;ctx.setLineDash([3/cam.s,3/cam.s]);ctx.lineWidth=1.2/cam.s;ctx.stroke(PATHS[st.hover]);ctx.restore()}
+  for(const k of hl){const p=agePath(k);if(!p)continue;ctx.save();ctx.strokeStyle=root.dataset.mode==='dark'?'#fff':'#000';const ac=getComputedStyle(root).getPropertyValue('--accent').trim()||'#7fe3ff';ctx.strokeStyle=ac;ctx.lineWidth=2.2/cam.s*1.4;if(dark){ctx.shadowColor=ac;ctx.shadowBlur=12}ctx.stroke(p);ctx.restore()}
+  if(st.quest&&st.hover&&!hl.has(st.hover)&&agePath(st.hover)){ctx.save();const ac=getComputedStyle(root).getPropertyValue('--accent').trim()||'#7fe3ff';ctx.fillStyle=ac;ctx.globalAlpha=.28;ctx.fill(agePath(st.hover));ctx.globalAlpha=.95;ctx.strokeStyle=ac;ctx.lineWidth=1.8/cam.s*1.4;ctx.stroke(agePath(st.hover));ctx.restore()}
+  else if(st.hover&&!hl.has(st.hover)&&agePath(st.hover)){ctx.save();ctx.strokeStyle=P.ink;ctx.globalAlpha=.7;ctx.setLineDash([3/cam.s,3/cam.s]);ctx.lineWidth=1.2/cam.s;ctx.stroke(agePath(st.hover));ctx.restore()}
   if(st.web)drawWeb(now);
   drawLabels();
   hud(dt*sp);
@@ -388,7 +390,7 @@ function drawWeb(now){
   layoutWeb();ctx.setTransform(DPR,0,0,DPR,0,0);const dark=modeNow()==='dark';
   ctx.fillStyle=STY[st.skin][modeNow()].bg;ctx.globalAlpha=.55;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
   const related=id=>!webHot||webHot===id||LINKS.some(l=>(l[0]===webHot&&l[1]===id)||(l[1]===webHot&&l[0]===id));
-  for(const s of SYS){const A=webPos[s.id],B=w2s(...s.hub);ctx.globalAlpha=related(s.id)?.55:.06;ctx.strokeStyle=s.c;ctx.setLineDash([2,4]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(B[0],B[1],3.5,0,7);ctx.fill()}
+  for(const s of SYS){const A=webPos[s.id],B=w2s(...wp(...s.hub));ctx.globalAlpha=related(s.id)?.55:.06;ctx.strokeStyle=s.c;ctx.setLineDash([2,4]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(B[0],B[1],3.5,0,7);ctx.fill()}
   for(const [a,b] of LINKS){const A=webPos[a],B=webPos[b];const on=!webHot||webHot===a||webHot===b;const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;const cx=mx+(webC[0]-mx)*.6,cy=my+(webC[1]-my)*.6;
     const g=ctx.createLinearGradient(A[0],A[1],B[0],B[1]);g.addColorStop(0,S[a].c);g.addColorStop(1,S[b].c);ctx.strokeStyle=g;ctx.globalAlpha=on?(webHot?.95:.5):.06;ctx.lineWidth=webHot&&on?2.6:1.3;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.quadraticCurveTo(cx,cy,B[0],B[1]);ctx.stroke();
     if(on){ctx.globalCompositeOperation=dark?'lighter':'source-over';for(let i=0;i<3;i++){const u=(st.t*.16+i/3+(a.length+b.length)*.05)%1;const x=(1-u)*(1-u)*A[0]+2*(1-u)*u*cx+u*u*B[0],y=(1-u)*(1-u)*A[1]+2*(1-u)*u*cy+u*u*B[1];ctx.globalAlpha=webHot?1:.75;const z=webHot?12:9;ctx.drawImage(sprite(u<.5?S[a].c:S[b].c),x-z/2,y-z/2,z,z)}ctx.globalCompositeOperation='source-over'}}
@@ -406,7 +408,7 @@ function drawLabels(){
     if(sys&&!st.scn&&!st.quest){for(const [k,o] of Object.entries(DATA.outlines)){if(o.g!==S[sys].layer||o.area<30)continue;const key=ALIAS[k]||k;if(items.some(i=>i.key===key))continue;items.push({k,key,o})}}
     if(!(W<860&&st.scn))(st.hl||[]).forEach(k=>{const o=DATA.outlines[k];if(o&&!items.some(i=>i.k===k))items.push({k,key:ALIAS[k]||k,o})});
     const L=[],R=[];items.slice(0,16).forEach(it=>{const n=INFO[it.key]?.n||it.o.label.replace(/ \((L|R)\)$/,'');(it.o.cx<200?L:R).push({...it,n})});
-    const place=(arr,side)=>{arr.sort((a,b)=>a.o.cy-b.o.cy);let lastY=-1e9;for(const it of arr){let [sx,sy]=w2s(it.o.cx,it.o.cy);const [lx]=w2s(side<0?40:360,0);const topY=(parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86)+14;let ly=Math.max(sy,lastY+26,topY);lastY=ly;it.sx=sx;it.sy=sy;it.lx=lx;it.ly=ly;
+    const place=(arr,side)=>{arr.sort((a,b)=>a.o.cy-b.o.cy);let lastY=-1e9;for(const it of arr){let [sx,sy]=w2s(...wp(it.o.cx,it.o.cy));const [lx]=w2s(wp(side<0?40:360,it.o.cy)[0],0);const topY=(parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86)+14;let ly=Math.max(sy,lastY+26,topY);lastY=ly;it.sx=sx;it.sy=sy;it.lx=lx;it.ly=ly;
       html+=`<div class="lbl${side<0?' r':''}" style="left:${lx}px;top:${ly}px"><i style="background:${S[INFO[it.key]?.s||sys||'circulatory']?.c||'#fff'}"></i>${it.n}</div>`}};
     place(L,-1);place(R,1);
     // leader lines on canvas in screen space
@@ -431,13 +433,13 @@ function hud(dt){for(const [k,o] of Object.entries(V)){o.v+=(o.b-o.v)*Math.min(1
   const m=Math.floor(st.clock)%1440;$('#clock').textContent=`Day ${1+Math.floor(st.clock/1440)} · ${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 }
 function applyFx(fx,sign=1){for(const [k,v] of Object.entries(fx||{}))if(V[k])V[k].b+=v*sign}
-function resetVitals(){for(const o of Object.values(V))o.b={hr:76,br:15,ox:98,en:V.en.b,gl:88,tp:36.8,wa:61}[Object.keys(V).find(k=>V[k]===o)]}
+function resetVitals(){for(const o of Object.values(V))o.b={hr:76,br:15,ox:98,en:V.en.b,gl:88,tp:36.8,wa:61,...ageBase()}[Object.keys(V).find(k=>V[k]===o)]}
 
 // ================= UI =================
 const eyeOn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>';
 const eyeOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 6.1A10.8 10.8 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3 3.6M6.6 6.6C3.8 8.3 2 12 2 12s3.6 6 10 6c1.7 0 3.2-.4 4.4-1"/></svg>';
 function buildUI(){
-  renderRail();renderDossier();
+  ageInit();renderRail();renderDossier();
   $('#missions').innerHTML=`<button class="ms quest" data-scn="QUEST"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Organ quest</button>`+Object.entries(SCN).map(([k,s])=>`<button class="ms" data-scn="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[s.icon]}</svg>${s.name}</button>`).join('');
   $('#missions').onclick=e=>{const b=e.target.closest('[data-scn]');if(!b)return;if(b.dataset.scn==='QUEST')startQuest();else startScn(b.dataset.scn)};
   $('#ask').onsubmit=e=>{e.preventDefault();ask($('#q').value)};
@@ -475,16 +477,180 @@ function renderDossier(){
     else h=`<span class="hd">Connections</span><h2>How the systems work together</h2><p>No system works alone. Each line is a real exchange, such as oxygen passing from the lungs into the blood. Tap a system to see its partners.</p><div class="fact"><b>${LINKS.length} connections</b> between 13 systems</div>`}
   else if(st.focus){const s=S[st.focus];const org=Object.entries(DATA.outlines).filter(([k,o])=>o.g===s.layer&&o.area>30).length;
     h=`<div class="tag" style="--c:${s.c}"><i></i><span class="hd">System${s.tx?' · Texas grade 7':' · High school extra'}</span></div><h2>${s.name}</h2><p>${s.job}</p>${depthRow(1)}${linkChips(s.id)}<div class="fact"><b>Did you know?</b> ${s.fact}</div>`}
+  else if(st.ageCard){h=ageCard()}
   else{h=`<span class="hd">Whole body</span><h2>Your kingdom</h2><p>Thirteen systems keep you alive, trading oxygen, food, signals and hormones along thousands of routes. Switch them on and off at the left, click any organ, or start a mission below.</p>${depthRow(0)}<div class="fact"><b>Try this:</b> start <b>Eat pizza</b> and follow one bite from mouth to muscle.</div>`}
-  d.innerHTML='<button class="dosX" aria-label="Close card">×</button>'+h;document.body.classList.toggle('dos-open',!!(st.sel||st.focus||st.web));
+  d.innerHTML='<button class="dosX" aria-label="Close card">×</button>'+h;document.body.classList.toggle('dos-open',!!(st.sel||st.focus||st.web||st.ageOpen));
 }
-$('#dos').addEventListener('click',e=>{if(e.target.closest('.dosX')){document.body.classList.remove('dos-open');return}const c=e.target.closest('[data-focus2]');if(c){if(st.web){webHot=c.dataset.focus2;renderDossier()}else setFocus(c.dataset.focus2)}const dp=e.target.closest('[data-depth]');if(dp){const i=+dp.dataset.depth;if(i===0){select(null);setFocus(null);fit()}if(i===1&&st.sel){const key=ALIAS[st.sel]||st.sel;const sid=INFO[key]?.s;select(null);if(sid)setFocus(sid)}}});
+$('#dos').addEventListener('click',e=>{if(e.target.closest('.dosX')){st.ageOpen=false;document.body.classList.remove('dos-open');return}const c=e.target.closest('[data-focus2]');if(c){if(st.web){webHot=c.dataset.focus2;renderDossier()}else setFocus(c.dataset.focus2)}const dp=e.target.closest('[data-depth]');if(dp){const i=+dp.dataset.depth;if(i===0){select(null);setFocus(null);fit()}if(i===1&&st.sel){const key=ALIAS[st.sel]||st.sel;const sid=INFO[key]?.s;select(null);if(sid)setFocus(sid)}}});
 const feedEl=$('#feed');
 function feed(sys,t,x){const e=document.createElement('div');e.className='ev pn';e.style.cssText=`position:relative;--c:${S[sys]?.c||'#fff'}`;const bb=document.createElement('b');bb.textContent=t;e.append(bb,document.createTextNode(x));feedEl.prepend(e);while(feedEl.children.length>4)feedEl.lastChild.remove();setTimeout(()=>{e.style.transition='opacity .6s';e.style.opacity=0;setTimeout(()=>e.remove(),700)},7000)}
 
+// ================= AGE: make the body younger or older =================
+// The anatomy is one adult body. To show other ages we stretch it, band by band:
+// the head, the trunk and the legs each get their own share of the height, the
+// whole body is scaled to a real height for that age, and everything drawn on
+// the map (layers, outlines, routes, markers) goes through the same warp.
+// Proportions: newborn head is about 1/4 of body length, adult about 1/8.
+// Heights are rough averages for US children (CDC growth charts), boys and girls together.
+
+// [age, height cm, head share, leg share, trunk width, limb width, heart bpm, breaths/min, body water %, brain g]
+const AGE_K=[
+  [0,  50, .25,  .34,  1.12,1.2,  130,40,75, 350],
+  [1,  75, .215, .36,  1.1, 1.16, 120,30,65, 925],
+  [2,  87, .2,   .38,  1.06,1.1,  105,26,63,1050],
+  [5, 110, .17,  .42,  1.0, 1.02,  95,22,62,1200],
+  [8, 128, .155, .45,  .96, .97,   85,20,62,1250],
+  [11,144, .143, .47,  .95, .96,   80,18,61,1300],
+  [13,156, .137, .48,  .96, .97,   76,16,61,1320],
+  [16,166, .131, .487, .98, .99,   72,15,60,1340],
+  [20,170, .128, .488, 1,   1,     70,14,60,1350],
+  [40,170, .128, .488, 1.03,1,     70,14,58,1340],
+  [65,167, .13,  .493, 1.05,.98,   72,15,55,1290],
+  [90,161, .134, .5,   1.0, .94,   74,16,52,1220]];
+const AGE_ADULT={head:.128,leg:.488,top:7,chin:130,crotch:500,feet:970};
+// Slider position (0-100) to age: more room for the fast-changing early years.
+const AGE_POS=[[0,0],[10,1],[20,3],[34,7],[48,13],[60,18],[72,30],[86,60],[100,90]];
+const AGE_TICKS=[['Newborn',0],['Toddler',2],['Child',7],['Teen',13],['Adult',30],['Older',60],['Elder',85]];
+const AGE_STAGES=[
+  {to:.5,n:'Newborn',sys:'skeletal',facts:[
+    'About <b>300 bones</b>. Many of them fuse together as you grow, leaving 206.',
+    'Two <b>soft spots</b> (fontanelles) in the skull let the head squeeze through at birth and give the brain room to grow.',
+    'The head is about <b>a quarter</b> of the whole body length.',
+    'On day one the stomach holds only about <b>a teaspoon</b> of milk.',
+    'No teeth showing yet, but all 20 baby teeth are already forming in the jaw.']},
+  {to:1.5,n:'Baby',sys:'nervous',facts:[
+    'The brain more than <b>doubles</b> in size in the first year.',
+    'The first teeth usually appear around <b>6 months</b>.',
+    'The heart still beats more than <b>100 times a minute</b>.',
+    'The back soft spot closes by about 2 months. The front one closes by about 18 months.']},
+  {to:4,n:'Toddler',sys:'skeletal',facts:[
+    'By age 2 the brain is about <b>80% of adult size</b>.',
+    'All <b>20 baby teeth</b> are usually in by about age 3.',
+    'From now on the legs grow faster than the rest of the body, so the head looks smaller and smaller.']},
+  {to:10,n:'Child',sys:'skeletal',facts:[
+    'By age 6 the brain is about <b>90% of adult size</b>.',
+    'Around age 6, baby teeth start falling out as <b>adult teeth</b> push up underneath.',
+    'Bones get longer at <b>growth plates</b>, soft cartilage near the ends of long bones. They glow on the skeleton.',
+    'Children grow about <b>5 to 6 cm</b> a year.']},
+  {to:18,n:'Teen',sys:'endocrine',facts:[
+    '<b>Puberty</b>: hormones from the pituitary gland switch on the reproductive system.',
+    'The <b>growth spurt</b> can add 8 to 10 cm in a single year.',
+    'Growth plates turn to solid bone between about 14 and 19, and then height stops.',
+    'The front of the brain, which plans and controls impulses, keeps maturing into the <b>mid 20s</b>.']},
+  {to:40,n:'Adult',sys:'skeletal',facts:[
+    '<b>206 bones</b>, and the growth plates are closed.',
+    'Bones reach their <b>peak strength</b> around age 30.',
+    'At rest the heart beats about <b>70 times a minute</b>.',
+    'Up to <b>32 adult teeth</b> if the wisdom teeth come in.']},
+  {to:65,n:'Middle age',sys:'muscular',facts:[
+    'Without exercise, muscle slowly shrinks, a few percent every 10 years.',
+    'The lens of the eye stiffens, so most people need <b>reading glasses</b> in their 40s.',
+    'Bones slowly start to lose density.']},
+  {to:200,n:'Older adult',sys:'skeletal',facts:[
+    'The discs between the vertebrae thin, so people can lose <b>a few cm</b> of height.',
+    'Bones get thinner and break more easily (<b>osteoporosis</b>). The skeleton looks fainter here.',
+    'Hair goes <b>gray</b> as the cells that make its color slow down. Skin gets thinner.',
+    'Exercise keeps the heart, lungs, muscles and bones stronger at any age.']}];
+// Growth plates (adult map coordinates): ends of the femur, tibia, humerus and wrist.
+const AGE_PLATES=[[150,706,26],[250,706,26],[156,738,24],[244,738,24],[160,922,16],[240,922,16],[96,198,20],[304,198,20],[62,466,16],[338,466,16]];
+
+const AGE={age:13,target:13,g:1,head:1,trunk:1,leg:1,sxH:1,sxT:1,sxL:1,yk:[],key:'',fw:420,fh:985,cy:490,v:{},settle:false,open:false,lastTxt:''};
+const ageLerp=(a,b,t)=>a+(b-a)*t;
+function ageRow(a){let i=0;while(i<AGE_K.length-2&&AGE_K[i+1][0]<=a)i++;const A=AGE_K[i],B=AGE_K[i+1];const t=Math.max(0,Math.min(1,(a-A[0])/(B[0]-A[0])));return A.map((v,j)=>ageLerp(v,B[j],t))}
+function ageFromPos(p){for(let i=1;i<AGE_POS.length;i++)if(p<=AGE_POS[i][0]){const [p0,a0]=AGE_POS[i-1],[p1,a1]=AGE_POS[i];return ageLerp(a0,a1,(p-p0)/(p1-p0))}return 90}
+function posFromAge(a){for(let i=1;i<AGE_POS.length;i++)if(a<=AGE_POS[i][1]){const [p0,a0]=AGE_POS[i-1],[p1,a1]=AGE_POS[i];return ageLerp(p0,p1,(a-a0)/(a1-a0))}return 100}
+function ageCalc(a){
+  const r=ageRow(a),[,hcm,hd,lg,cT,cL]=r;const A=AGE_ADULT,span=A.feet-A.top;
+  AGE.g=hcm/170;AGE.sxH=hd/A.head;AGE.sxT=(1-hd-lg)/(1-A.head-A.leg)*cT;AGE.sxL=lg/A.leg*cL;
+  AGE.yk=[[A.top,A.top],[A.chin,A.top+span*hd],[A.crotch,A.feet-span*lg],[A.feet,A.feet]];
+  AGE.v={hcm,hr:r[6],br:r[7],wa:r[8],brain:r[9]};
+  const wmax=Math.max(1,AGE.sxT,AGE.sxL*.9);AGE.fw=420*AGE.g*wmax+40*AGE.g;AGE.fh=985*AGE.g;AGE.cy=A.feet-(span*AGE.g)/2;
+  AGE.key=a.toFixed(2);}
+// vertical map in adult units (before scaling to real height)
+function ageYn(y){const k=AGE.yk;let i=0;if(y>k[1][0])i=y>k[2][0]?2:1;const [a0,b0]=k[i],[a1,b1]=k[i+1];return b0+(y-a0)*(b1-b0)/(a1-a0)}
+function ageYinv(Y){const k=AGE.yk;let i=0;if(Y>k[1][1])i=Y>k[2][1]?2:1;const [a0,b0]=k[i],[a1,b1]=k[i+1];return a0+(Y-b0)*(a1-a0)/(b1-b0)}
+function ageSx(y){const P=[[118,AGE.sxH],[160,AGE.sxT],[470,AGE.sxT],[530,AGE.sxL]];if(y<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(y<=P[i][0]){const [y0,s0]=P[i-1],[y1,s1]=P[i];const t=(y-y0)/(y1-y0),e=t*t*(3-2*t);return ageLerp(s0,s1,e)}return P[P.length-1][1]}
+// adult map point -> map point at this age, and back
+function wp(x,y){const F=AGE_ADULT.feet;return [200+(x-200)*AGE.g*ageSx(y),F-(F-ageYn(y))*AGE.g]}
+function iwp(X,Y){const F=AGE_ADULT.feet;const y=ageYinv(F-(F-Y)/AGE.g);return [200+(X-200)/(AGE.g*ageSx(y)),y]}
+const ageIdentity=()=>Math.abs(AGE.g-1)<.001&&Math.abs(AGE.sxH-1)<.002&&Math.abs(AGE.sxT-1)<.002&&Math.abs(AGE.sxL-1)<.002;
+
+// ---- warped copies of the layer images ----
+let ageImg={};
+function ageWarp(id,src,tag){if(ageIdentity())return src;const slot=tag+id;let e=ageImg[slot];if(e&&e.key===AGE.key&&e.src===src)return e.c;
+  if(!e||e.c.width!==src.width||e.c.height!==src.height){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;e=ageImg[slot]={c}}
+  e.key=AGE.key;e.src=src;const c=e.c,x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const px=src.width/400,py=src.height/980;const step=AGE.moving?8:3;
+  for(let y=0;y<980;y+=step){const y1=Math.min(980,y+step);const k2=AGE.g*ageSx(y+step/2);const Y0=wp(200,y)[1],Y1=wp(200,y1)[1];if(Y1-Y0<=0)continue;
+    x.drawImage(src,0,y*py,src.width,(y1-y)*py,(200-200*k2)*px,Y0*py,400*k2*px,(Y1-Y0)*py+.8)}
+  return c}
+const ageWarpD=d=>d.replace(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g,(m,a,b)=>{const [X,Y]=wp(+a,+b);return X.toFixed(1)+' '+Y.toFixed(1)});
+let agePaths={};
+function agePath(k){if(ageIdentity())return PATHS[k];const kk=k+AGE.key;if(agePaths[kk])return agePaths[kk];const o=DATA.outlines[k];if(!o||!o.d)return null;return agePaths[kk]=new Path2D(ageWarpD(o.d))}
+
+// how strongly to draw a layer at this age
+function ageAlpha(id){const a=AGE.age;
+  if(id==='reproductive')return a<9?.3:a<16?.3+.7*(a-9)/7:1;
+  if(id==='skeletal'||id==='muscular')return a>50?1-.3*Math.min(1,(a-50)/35):1;
+  return 1}
+
+function ageApply(a){AGE.age=a;ageCalc(a);agePaths={};haloCache={};
+  if(typeof DATA!=='undefined'&&DATA){for(const [k,p] of Object.entries(DATA.routes))ROUTES[k]=resample(p.map(([x,y])=>wp(x,y)));for(const P of PARTS)P.R=ROUTES[P.r]}
+  if(!st.scn){V.hr.b=AGE.v.hr;V.br.b=AGE.v.br;V.wa.b=AGE.v.wa}
+  ageUI()}
+function ageBase(){return {hr:AGE.v.hr,br:AGE.v.br,wa:AGE.v.wa}}
+function ageSet(a,instant){AGE.target=Math.max(0,Math.min(90,a));AGE.settle=true;if(instant){ageApply(AGE.target)}try{localStorage.setItem('bkAge',String(AGE.target))}catch(e){}}
+function ageStep(dt){const d=AGE.target-AGE.age;if(Math.abs(d)>.005){AGE.moving=true;const k=1-Math.pow(.004,dt);ageApply(Math.abs(d)<.02?AGE.target:AGE.age+d*k)}
+  else if(AGE.settle){AGE.settle=false;AGE.moving=false;ageApply(AGE.target);AGE.lastTxt='';ageUI();if(!st.scn&&!st.quest&&!st.web)fit()}}
+
+// ---- labels and card ----
+const ageTxt=a=>a<1?(Math.round(a*12)<=0?'Newborn':Math.round(a*12)+' months'):Math.floor(a)+(Math.floor(a)===1?' year':' years');
+const ageStage=a=>AGE_STAGES.find(s=>a<s.to);
+function ageHeight(cm){const inch=Math.round(cm/2.54);return `${Math.round(cm)} cm · ${Math.floor(inch/12)} ft ${inch%12} in`}
+function ageTeeth(a){return a<.5?'0 (forming)':a<1?'about 4':a<3?'up to 20 baby':a<6?'20 baby':a<12?'baby + adult':a<18?'28 adult':'28 to 32'}
+function ageBones(a){return a<1?'about 300':a<18?'fusing toward 206':'206'}
+function ageCard(){const a=AGE.age,s=ageStage(a),v=AGE.v,c=S[s.sys]?.c||'#7fe3ff';
+  const row=(l,b,p)=>`<div class="st"><span>${l}</span><b>${b}</b><u style="--p:${Math.round(Math.max(.04,Math.min(1,p))*100)}%"></u></div>`;
+  return `<div class="tag" style="--c:${c}"><i></i><span class="hd">Age · ${ageTxt(a)}</span></div><h2>${s.n}</h2>
+  <div class="stats" style="--c:${c}">${row('Height',ageHeight(v.hcm),v.hcm/175)}${row('Heart beats',Math.round(v.hr)+' a minute',v.hr/140)}${row('Breaths',Math.round(v.br)+' a minute',v.br/42)}${row('Brain',`about ${Math.round(v.brain/10)*10} g`,v.brain/1400)}${row('Body water',Math.round(v.wa)+'%',v.wa/80)}</div>
+  <div class="st" style="grid-template-columns:1fr auto"><span>Bones</span><b style="font-size:14px">${ageBones(a)}</b></div><div class="st" style="grid-template-columns:1fr auto"><span>Teeth</span><b style="font-size:14px">${ageTeeth(a)}</b></div>
+  <ul class="agefacts">${s.facts.map(f=>`<li>${f}</li>`).join('')}</ul>
+  <div class="src">Averages; every body grows at its own pace. Sources: CDC growth charts, OpenStax Anatomy and Physiology 2e.</div>`}
+function ageUI(){const a=AGE.age;const t=ageTxt(a);const el=document.getElementById('ageV');if(!el)return;
+  el.textContent=t;document.getElementById('ageH').textContent=ageHeight(AGE.v.hcm);document.getElementById('ageS').textContent=ageStage(a).n;
+  const r=document.getElementById('ageR');if(document.activeElement!==r)r.value=posFromAge(AGE.target);r.setAttribute('aria-valuetext',t+', '+ageStage(a).n);
+  document.querySelectorAll('#age [data-age]').forEach(b=>b.setAttribute('aria-pressed',ageStage(+b.dataset.age)===ageStage(AGE.target)));
+  const sub=document.querySelector('#top .brand small');if(sub)sub.textContent=`Subject: sample body, ${a<1?(t==='Newborn'?'newborn':'age '+t):'age '+Math.floor(a)} · Explorer level`;
+  if(st.ageCard&&!st.sel&&!st.focus&&!st.web&&AGE.lastTxt!==t){AGE.lastTxt=t;renderDossier()}}
+function ageInit(){
+  let a=13;try{const s=parseFloat(localStorage.getItem('bkAge'));if(s>=0&&s<=90)a=s}catch(e){}
+  const bar=document.getElementById('age');
+  bar.innerHTML=`<div class="agetop"><span class="hd">Age</span><b id="ageV"></b><span id="ageS" class="ages"></span><span id="ageH" class="ageh"></span><button id="ageI" class="agei" aria-label="What changes at this age">?</button></div>
+  <input id="ageR" type="range" min="0" max="100" step="0.1" aria-label="Age of the body">
+  <div class="ageticks">${AGE_TICKS.map(([n,v])=>`<button data-age="${v}" style="left:${posFromAge(v)}%">${n}</button>`).join('')}</div>`;
+  const r=document.getElementById('ageR');
+  const open=(show)=>{st.ageCard=true;AGE.lastTxt='';if(show){st.ageOpen=true;st.sel=null;if(st.focus)setFocus(null);document.body.classList.add('dos-open')}renderDossier()};
+  r.addEventListener('input',()=>{ageSet(ageFromPos(+r.value));if(!st.ageCard)open(false)});
+  bar.addEventListener('click',e=>{const b=e.target.closest('[data-age]');if(b){ageSet(+b.dataset.age);open(true);return}if(e.target.closest('#ageI'))open(true)});
+  ageSet(a,true);AGE.settle=false;}
+
+// ---- extra drawing: height ruler, growth plates, soft spots ----
+function ageMarks(ctx,cam,P,dark){const a=AGE.age,F=AGE_ADULT.feet,top=wp(200,AGE_ADULT.top)[1];
+  // growth plates (children and teens)
+  if(st.vis.has('skeletal')&&a<18){const al=a<14?1:(18-a)/4;const col=dark?'#7fe3ff':'#1f55d6';ctx.save();ctx.globalCompositeOperation=dark?'lighter':'source-over';
+    for(const [x,y,w] of AGE_PLATES){const [X,Y]=wp(x,y);const ww=w*AGE.g*ageSx(y);ctx.globalAlpha=al*(.55+.25*Math.sin(st.t*2.4+x));ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(X,Y,ww/2,Math.max(1.2,2.4*AGE.g),0,0,7);ctx.fill()}ctx.restore()}
+  // soft spots on a baby's skull
+  if(st.vis.has('skeletal')&&a<1.6){const al=a<1?1:(1.6-a)/.6;const [X,Y]=wp(200,22);const s=9*AGE.g*AGE.sxH;ctx.save();ctx.globalAlpha=al*(.6+.3*Math.sin(st.t*3));ctx.strokeStyle=dark?'#ffd36b':'#b06a00';ctx.lineWidth=1.4/cam.s;ctx.beginPath();ctx.moveTo(X,Y-s);ctx.lineTo(X+s*.8,Y);ctx.lineTo(X,Y+s*1.2);ctx.lineTo(X-s*.8,Y);ctx.closePath();ctx.stroke();ctx.restore()}
+  // height ruler beside the body
+  const rx=200+(186*AGE.g*Math.max(AGE.sxT,AGE.sxL))+14;const upc=(F-AGE_ADULT.top)/170;ctx.save();ctx.strokeStyle=P.ink;ctx.fillStyle=P.ink;ctx.globalAlpha=.45;ctx.lineWidth=1/cam.s;ctx.beginPath();ctx.moveTo(rx,F);ctx.lineTo(rx,top);
+  for(let cm=0;cm<=AGE.v.hcm+.01;cm+=10){const y=F-cm*upc;const L=cm%50===0?8:4;ctx.moveTo(rx,y);ctx.lineTo(rx+L/cam.s,y)}
+  ctx.moveTo(rx-4/cam.s,top);ctx.lineTo(rx+10/cam.s,top);ctx.stroke();
+  const fs=11/cam.s;ctx.globalAlpha=.75;ctx.font=`600 ${fs}px ${getComputedStyle(root).getPropertyValue('--f-num')||'sans-serif'}`;ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillText(Math.round(AGE.v.hcm)+' cm',rx+14/cam.s,top);
+  ctx.globalAlpha=.4;for(let cm=50;cm<AGE.v.hcm-12;cm+=50)ctx.fillText(cm,rx+10/cam.s,F-cm*upc);ctx.restore()}
+
 // ================= POINTER =================
 const tip=$('#tip');let drag=null,pts=new Map(),pinch=null,moved=0;
-function pick(sx,sy){const [wx,wy]=s2w(sx,sy);if(wx<0||wx>400||wy<0||wy>980)return null;ctx.setTransform(1,0,0,1,0,0);
+function pick(sx,sy){const [wx,wy]=iwp(...s2w(sx,sy));if(wx<0||wx>400||wy<0||wy>980)return null;ctx.setTransform(1,0,0,1,0,0);
   const cands=Object.entries(DATA.outlines).filter(([k,o])=>PATHS[k]&&st.vis.has(Object.keys(S).find(i=>S[i].layer===o.g)||'x')&&(!st.focus||o.g===S[st.focus].layer||o.g==='integumentary')).sort((a,b)=>a[1].area-b[1].area);
   for(const [k,o] of cands){if(o.g==='integumentary'&&cands.length>1&&st.focus&&st.focus!=='integumentary')continue;if(ctx.isPointInPath(PATHS[k],wx,wy))return k}return null}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;if(pts.size===1)drag={x:e.clientX,y:e.clientY,cx:tgt.x,cy:tgt.y};if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:tgt.s}}cv.classList.add('drag')});
