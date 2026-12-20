@@ -9,7 +9,7 @@ An interactive, game-style map of the human body. Switch 13 body systems on and 
 - **Explore 13 systems**: the 11 in the Texas grade 7 science standards (TEKS 7.13A), plus lymphatic and sensory.
 - **Show connections** to see how the systems trade oxygen, food, signals and hormones.
 - **Missions** follow the body through one event, stop by stop: Eat pizza, Sprint, Catch a cold, Drink water, Fall asleep, Cut a finger, Candy rush, Get scared, Hold your breath, Break a bone and Growth spurt.
-- **Ask the body anything**: type what happens ("I get stung by a bee") and an AI builds a mission for it on the map. This needs the small server in [`worker/`](worker/README.md). Without it, the Ask bar uses the built-in missions.
+- **Ask the body anything**: type what happens ("I get stung by a bee") and an AI builds a mission for it on the map. To try it on your own computer with your Claude subscription, run `node local/serve.mjs` (see [`local/`](local/README.md)). For the public site, it needs the small server in [`worker/`](worker/README.md). Without either one, the Ask bar uses the built-in missions.
 - **Organ quest**: 10 questions, click the answer on the body, and build a streak.
 - **Three looks**, each in light and dark: Nebula (sci-fi star map), Atlas (engraved anatomical atlas) and Vital (clinical scanner).
 
