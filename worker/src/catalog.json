@@ -1,0 +1,648 @@
+{
+"systems": [
+{
+"id": "circulatory",
+"name": "Circulatory",
+"covers": "Heart, arteries, veins"
+},
+{
+"id": "respiratory",
+"name": "Respiratory",
+"covers": "Lungs, trachea, diaphragm"
+},
+{
+"id": "digestive",
+"name": "Digestive",
+"covers": "Stomach, liver, intestines"
+},
+{
+"id": "nervous",
+"name": "Nervous",
+"covers": "Brain, spinal cord, nerves"
+},
+{
+"id": "sensory",
+"name": "Sensory",
+"covers": "Eyes, tongue, touch"
+},
+{
+"id": "endocrine",
+"name": "Endocrine",
+"covers": "Pituitary, adrenals, pancreas"
+},
+{
+"id": "immune",
+"name": "Immune",
+"covers": "Spleen, thymus, white cells"
+},
+{
+"id": "lymphatic",
+"name": "Lymphatic",
+"covers": "Lymph nodes and ducts"
+},
+{
+"id": "urinary",
+"name": "Urinary",
+"covers": "Kidneys, ureters, bladder"
+},
+{
+"id": "skeletal",
+"name": "Skeletal",
+"covers": "206 bones, marrow"
+},
+{
+"id": "muscular",
+"name": "Muscular",
+"covers": "600+ muscles"
+},
+{
+"id": "integumentary",
+"name": "Integumentary",
+"covers": "Skin, hair, nails"
+},
+{
+"id": "reproductive",
+"name": "Reproductive",
+"covers": "Reproductive organs, hormones"
+}
+],
+"organs": {
+"skin": {
+"label": "Skin",
+"system": "integumentary"
+},
+"skull": {
+"label": "Skull",
+"system": "skeletal"
+},
+"mandible": {
+"label": "Jaw (Mandible)",
+"system": "skeletal"
+},
+"teeth": {
+"label": "Teeth & Gums",
+"system": "skeletal"
+},
+"spine_cervical": {
+"label": "Cervical Spine (Neck)",
+"system": "skeletal"
+},
+"spine_thoracic": {
+"label": "Thoracic Spine",
+"system": "skeletal"
+},
+"spine_lumbar": {
+"label": "Lumbar Spine (Lower Back)",
+"system": "skeletal"
+},
+"clavicle_l": {
+"label": "Collarbone (L)",
+"system": "skeletal"
+},
+"clavicle_r": {
+"label": "Collarbone (R)",
+"system": "skeletal"
+},
+"scapula_l": {
+"label": "Shoulder Blade (L)",
+"system": "skeletal"
+},
+"scapula_r": {
+"label": "Shoulder Blade (R)",
+"system": "skeletal"
+},
+"sternum": {
+"label": "Sternum",
+"system": "skeletal"
+},
+"ribs_l": {
+"label": "Ribs (L)",
+"system": "skeletal"
+},
+"ribs_r": {
+"label": "Ribs (R)",
+"system": "skeletal"
+},
+"humerus_l": {
+"label": "Upper Arm Bone (L)",
+"system": "skeletal"
+},
+"humerus_r": {
+"label": "Upper Arm Bone (R)",
+"system": "skeletal"
+},
+"forearm_l": {
+"label": "Forearm Bones (L)",
+"system": "skeletal"
+},
+"forearm_r": {
+"label": "Forearm Bones (R)",
+"system": "skeletal"
+},
+"hand_l": {
+"label": "Hand (L)",
+"system": "skeletal"
+},
+"hand_r": {
+"label": "Hand (R)",
+"system": "skeletal"
+},
+"pelvis": {
+"label": "Pelvis & Sacrum",
+"system": "skeletal"
+},
+"femur_l": {
+"label": "Thigh Bone (Femur) (L)",
+"system": "skeletal"
+},
+"femur_r": {
+"label": "Thigh Bone (Femur) (R)",
+"system": "skeletal"
+},
+"patella_l": {
+"label": "Kneecap (L)",
+"system": "skeletal"
+},
+"patella_r": {
+"label": "Kneecap (R)",
+"system": "skeletal"
+},
+"lower_leg_l": {
+"label": "Shin Bones (L)",
+"system": "skeletal"
+},
+"lower_leg_r": {
+"label": "Shin Bones (R)",
+"system": "skeletal"
+},
+"foot_l": {
+"label": "Foot (L)",
+"system": "skeletal"
+},
+"foot_r": {
+"label": "Foot (R)",
+"system": "skeletal"
+},
+"abdominal_muscles": {
+"label": "Abdominal Wall Muscles",
+"system": "muscular"
+},
+"adductors_l": {
+"label": "Inner Thigh (Adductors) (L)",
+"system": "muscular"
+},
+"adductors_r": {
+"label": "Inner Thigh (Adductors) (R)",
+"system": "muscular"
+},
+"calf_l": {
+"label": "Calf Muscles (L)",
+"system": "muscular"
+},
+"calf_r": {
+"label": "Calf Muscles (R)",
+"system": "muscular"
+},
+"chest_muscles_l": {
+"label": "Chest (Pectoral) Muscle (L)",
+"system": "muscular"
+},
+"chest_muscles_r": {
+"label": "Chest (Pectoral) Muscle (R)",
+"system": "muscular"
+},
+"deltoid_l": {
+"label": "Deltoid (Shoulder) (L)",
+"system": "muscular"
+},
+"deltoid_r": {
+"label": "Deltoid (Shoulder) (R)",
+"system": "muscular"
+},
+"foot_muscles_l": {
+"label": "Foot Muscles (L)",
+"system": "muscular"
+},
+"foot_muscles_r": {
+"label": "Foot Muscles (R)",
+"system": "muscular"
+},
+"forearm_muscles_l": {
+"label": "Forearm Muscles (L)",
+"system": "muscular"
+},
+"forearm_muscles_r": {
+"label": "Forearm Muscles (R)",
+"system": "muscular"
+},
+"gluteal_l": {
+"label": "Gluteal Muscles (L)",
+"system": "muscular"
+},
+"gluteal_r": {
+"label": "Gluteal Muscles (R)",
+"system": "muscular"
+},
+"hamstrings_l": {
+"label": "Hamstrings (Back Thigh) (L)",
+"system": "muscular"
+},
+"hamstrings_r": {
+"label": "Hamstrings (Back Thigh) (R)",
+"system": "muscular"
+},
+"hand_muscles_l": {
+"label": "Hand Muscles (L)",
+"system": "muscular"
+},
+"hand_muscles_r": {
+"label": "Hand Muscles (R)",
+"system": "muscular"
+},
+"iliopsoas_l": {
+"label": "Hip Flexor (Iliopsoas) (L)",
+"system": "muscular"
+},
+"iliopsoas_r": {
+"label": "Hip Flexor (Iliopsoas) (R)",
+"system": "muscular"
+},
+"neck_muscles_l": {
+"label": "Neck Muscles (L)",
+"system": "muscular"
+},
+"neck_muscles_r": {
+"label": "Neck Muscles (R)",
+"system": "muscular"
+},
+"quadriceps_l": {
+"label": "Quadriceps (Front Thigh) (L)",
+"system": "muscular"
+},
+"quadriceps_r": {
+"label": "Quadriceps (Front Thigh) (R)",
+"system": "muscular"
+},
+"rotator_cuff_l": {
+"label": "Rotator Cuff (L)",
+"system": "muscular"
+},
+"rotator_cuff_r": {
+"label": "Rotator Cuff (R)",
+"system": "muscular"
+},
+"shin_muscles_l": {
+"label": "Shin Muscles (L)",
+"system": "muscular"
+},
+"shin_muscles_r": {
+"label": "Shin Muscles (R)",
+"system": "muscular"
+},
+"shoulder_muscles_l": {
+"label": "Shoulder Girdle Muscles (L)",
+"system": "muscular"
+},
+"shoulder_muscles_r": {
+"label": "Shoulder Girdle Muscles (R)",
+"system": "muscular"
+},
+"trapezius_l": {
+"label": "Trapezius (L)",
+"system": "muscular"
+},
+"trapezius_r": {
+"label": "Trapezius (R)",
+"system": "muscular"
+},
+"upper_arm_muscles_l": {
+"label": "Upper Arm Muscles (L)",
+"system": "muscular"
+},
+"upper_arm_muscles_r": {
+"label": "Upper Arm Muscles (R)",
+"system": "muscular"
+},
+"back_muscles_l": {
+"label": "Back Muscles (L)",
+"system": "muscular"
+},
+"back_muscles_r": {
+"label": "Back Muscles (R)",
+"system": "muscular"
+},
+"pelvic_floor": {
+"label": "Pelvic Floor",
+"system": "muscular"
+},
+"brain": {
+"label": "Brain",
+"system": "nervous"
+},
+"brainstem": {
+"label": "Brainstem",
+"system": "nervous"
+},
+"cerebellum": {
+"label": "Cerebellum",
+"system": "nervous"
+},
+"spinal_cord": {
+"label": "Spinal Cord",
+"system": "nervous"
+},
+"cranial_nerves": {
+"label": "Cranial & Eye Nerves",
+"system": "nervous"
+},
+"eye_l": {
+"label": "Eye (L)",
+"system": "sensory"
+},
+"eye_r": {
+"label": "Eye (R)",
+"system": "sensory"
+},
+"tongue": {
+"label": "Tongue",
+"system": "sensory"
+},
+"heart": {
+"label": "Heart",
+"system": "circulatory"
+},
+"aorta": {
+"label": "Aorta",
+"system": "circulatory"
+},
+"arteries_abdomen": {
+"label": "Arteries \u2014 Abdomen",
+"system": "circulatory"
+},
+"arteries_thorax": {
+"label": "Arteries \u2014 Chest",
+"system": "circulatory"
+},
+"arteries_head": {
+"label": "Arteries \u2014 Head & Neck",
+"system": "circulatory"
+},
+"arteries_arm_l": {
+"label": "Arteries \u2014 Left Arm",
+"system": "circulatory"
+},
+"arteries_arm_r": {
+"label": "Arteries \u2014 Right Arm",
+"system": "circulatory"
+},
+"arteries_leg_l": {
+"label": "Arteries \u2014 Left Leg",
+"system": "circulatory"
+},
+"arteries_leg_r": {
+"label": "Arteries \u2014 Right Leg",
+"system": "circulatory"
+},
+"arteries_pelvis": {
+"label": "Arteries \u2014 Pelvis",
+"system": "circulatory"
+},
+"carotid_l": {
+"label": "Carotid Artery (L)",
+"system": "circulatory"
+},
+"carotid_r": {
+"label": "Carotid Artery (R)",
+"system": "circulatory"
+},
+"coronary_arteries": {
+"label": "Coronary Arteries",
+"system": "circulatory"
+},
+"vena_cava_inferior": {
+"label": "Inferior Vena Cava",
+"system": "circulatory"
+},
+"vena_cava_superior": {
+"label": "Superior Vena Cava",
+"system": "circulatory"
+},
+"veins_abdomen": {
+"label": "Veins \u2014 Abdomen",
+"system": "circulatory"
+},
+"veins_thorax": {
+"label": "Veins \u2014 Chest",
+"system": "circulatory"
+},
+"veins_arm_l": {
+"label": "Veins \u2014 Left Arm",
+"system": "circulatory"
+},
+"veins_arm_r": {
+"label": "Veins \u2014 Right Arm",
+"system": "circulatory"
+},
+"veins_leg_l": {
+"label": "Veins \u2014 Left Leg",
+"system": "circulatory"
+},
+"veins_leg_r": {
+"label": "Veins \u2014 Right Leg",
+"system": "circulatory"
+},
+"veins_pelvis": {
+"label": "Veins \u2014 Pelvis",
+"system": "circulatory"
+},
+"pulmonary_vessels": {
+"label": "Pulmonary Vessels",
+"system": "circulatory"
+},
+"lung_l": {
+"label": "Lung (L)",
+"system": "respiratory"
+},
+"lung_r": {
+"label": "Lung (R)",
+"system": "respiratory"
+},
+"trachea": {
+"label": "Trachea",
+"system": "respiratory"
+},
+"bronchi": {
+"label": "Bronchi",
+"system": "respiratory"
+},
+"larynx": {
+"label": "Larynx (Voice Box)",
+"system": "respiratory"
+},
+"diaphragm": {
+"label": "Diaphragm",
+"system": "respiratory"
+},
+"esophagus": {
+"label": "Esophagus",
+"system": "digestive"
+},
+"stomach": {
+"label": "Stomach",
+"system": "digestive"
+},
+"liver": {
+"label": "Liver",
+"system": "digestive"
+},
+"gallbladder": {
+"label": "Gallbladder & Bile Ducts",
+"system": "digestive"
+},
+"small_intestine": {
+"label": "Small Intestine",
+"system": "digestive"
+},
+"colon": {
+"label": "Large Intestine (Colon)",
+"system": "digestive"
+},
+"appendix": {
+"label": "Appendix",
+"system": "digestive"
+},
+"salivary_glands": {
+"label": "Salivary Glands",
+"system": "digestive"
+},
+"pharynx": {
+"label": "Pharynx (Throat)",
+"system": "digestive"
+},
+"pancreas": {
+"label": "Pancreas",
+"system": "digestive"
+},
+"pituitary": {
+"label": "Pituitary Gland",
+"system": "endocrine"
+},
+"adrenal_l": {
+"label": "Adrenal Gland (L)",
+"system": "endocrine"
+},
+"adrenal_r": {
+"label": "Adrenal Gland (R)",
+"system": "endocrine"
+},
+"thymus": {
+"label": "Thymus",
+"system": "endocrine"
+},
+"spleen": {
+"label": "Spleen",
+"system": "immune"
+},
+"kidney_l": {
+"label": "Kidney (L)",
+"system": "urinary"
+},
+"kidney_r": {
+"label": "Kidney (R)",
+"system": "urinary"
+},
+"ureter_l": {
+"label": "Ureter (L)",
+"system": "urinary"
+},
+"ureter_r": {
+"label": "Ureter (R)",
+"system": "urinary"
+},
+"bladder": {
+"label": "Urinary Bladder",
+"system": "urinary"
+},
+"prostate": {
+"label": "Prostate",
+"system": "reproductive"
+},
+"reproductive": {
+"label": "Male Reproductive Organs",
+"system": "reproductive"
+}
+},
+"routes": [
+"air_br_l0",
+"air_br_l1",
+"air_br_l2",
+"air_br_l3",
+"air_br_l4",
+"air_br_l5",
+"air_br_l6",
+"air_br_l7",
+"air_br_r0",
+"air_br_r1",
+"air_br_r2",
+"air_br_r3",
+"air_br_r4",
+"air_br_r5",
+"air_br_r6",
+"air_br_r7",
+"air_bronchus_l",
+"air_bronchus_r",
+"air_lung_r",
+"air_trachea",
+"art_foot_l",
+"art_foot_r",
+"art_gut",
+"art_hand_l",
+"art_hand_r",
+"art_head_l",
+"art_head_r",
+"art_kidney_l",
+"art_kidney_r",
+"food_colon",
+"food_eso",
+"food_si",
+"food_stomach",
+"hrm_adrenal_l",
+"hrm_pancreas",
+"hrm_pituitary",
+"hrm_repro",
+"imm_spleen",
+"imm_thymus",
+"lym_arm_l",
+"lym_arm_r",
+"lym_duct",
+"lym_gut",
+"lym_leg_l",
+"lym_leg_r",
+"mar_femur_l",
+"mar_femur_r",
+"nrv_eye_l",
+"nrv_eye_r",
+"nrv_foot_l",
+"nrv_foot_r",
+"nrv_hand_l",
+"nrv_hand_r",
+"nrv_spine",
+"nrv_tongue",
+"nrv_vagus",
+"nutri_liver_ivc",
+"nutri_portal",
+"pul_l",
+"pul_r",
+"uri_l",
+"uri_r",
+"ven_foot_l",
+"ven_foot_r",
+"ven_gut",
+"ven_hand_l",
+"ven_hand_r",
+"ven_head_l",
+"ven_head_r",
+"ven_kidney_l",
+"ven_kidney_r"
+]
+}

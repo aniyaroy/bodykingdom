@@ -480,7 +480,7 @@ function renderDossier(){
 }
 $('#dos').addEventListener('click',e=>{if(e.target.closest('.dosX')){document.body.classList.remove('dos-open');return}const c=e.target.closest('[data-focus2]');if(c){if(st.web){webHot=c.dataset.focus2;renderDossier()}else setFocus(c.dataset.focus2)}const dp=e.target.closest('[data-depth]');if(dp){const i=+dp.dataset.depth;if(i===0){select(null);setFocus(null);fit()}if(i===1&&st.sel){const key=ALIAS[st.sel]||st.sel;const sid=INFO[key]?.s;select(null);if(sid)setFocus(sid)}}});
 const feedEl=$('#feed');
-function feed(sys,t,x){const e=document.createElement('div');e.className='ev pn';e.style.cssText=`position:relative;--c:${S[sys]?.c||'#fff'}`;e.innerHTML=`<b>${t}</b>${x}`;feedEl.prepend(e);while(feedEl.children.length>4)feedEl.lastChild.remove();setTimeout(()=>{e.style.transition='opacity .6s';e.style.opacity=0;setTimeout(()=>e.remove(),700)},7000)}
+function feed(sys,t,x){const e=document.createElement('div');e.className='ev pn';e.style.cssText=`position:relative;--c:${S[sys]?.c||'#fff'}`;const bb=document.createElement('b');bb.textContent=t;e.append(bb,document.createTextNode(x));feedEl.prepend(e);while(feedEl.children.length>4)feedEl.lastChild.remove();setTimeout(()=>{e.style.transition='opacity .6s';e.style.opacity=0;setTimeout(()=>e.remove(),700)},7000)}
 
 // ================= POINTER =================
 const tip=$('#tip');let drag=null,pts=new Map(),pinch=null,moved=0;
@@ -520,7 +520,24 @@ function step(d){const s=SCN[st.scn];if(!s)return;if(d>0&&st.step===s.steps.leng
   if(d<0)applyFx(s.steps[st.step].fx,-1);st.step=Math.max(0,Math.min(s.steps.length-1,st.step+d));showStep()}
 function armAuto(){clearTimeout(autoT);autoT=setTimeout(()=>{if(st.scn&&st.auto)step(1)},6500)}
 function endScn(silent){clearTimeout(autoT);feedEl.innerHTML='';st.scn=null;st.hl=[];bolus=null;burst=null;virus=0;flowMul=1;heatMul=1;st.scnSpd=0;$('#story').classList.remove('show');document.body.classList.remove('scn');document.querySelectorAll('.ms').forEach(b=>b.classList.remove('on'));if(!silent){resetVitals();st.focus=null;renderRail();renderDossier();fit()}}
-function ask(q){q=(q||'').toLowerCase();const m=[[/pizza|food|eat|lunch|digest|burger|meal/,'pizza'],[/run|sprint|exercise|sport|race|jog/,'sprint'],[/cold|sick|virus|flu|germ|fever|sneez/,'cold'],[/water|drink|thirst|pee|urine/,'water'],[/sleep|tired|dream|night|bed/,'sleep'],[/cut|bleed|scab|wound|scrape/,'cut'],[/candy|sugar|sweet|soda|chocolate|insulin/,'candy'],[/scare|afraid|fear|adrenaline|horror|panic/,'scared'],[/breath|hold|underwater|oxygen/,'breath'],[/break|broke|fractur|cast|bone/,'bone'],[/grow|tall|height|puberty/,'grow'],[/quiz|quest|game|test me/,'QUEST']].find(([r])=>r.test(q));
+// ================= ASK THE BODY (AI) =================
+const AI_URL=(document.querySelector('meta[name="bk-ai"]')?.content||'').trim();
+let aiBusy=false;
+function aiFocus(hl,burst){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
+  const fh=hl.filter(k=>DATA.outlines[k].area<20000);fh.forEach(k=>{const b=bbox(k);add(b[0],b[1]);add(b[2],b[3])});if(!fh.length)burst.forEach(r=>(DATA.routes[r]||[]).forEach(([x,y])=>add(x,y)));
+  if(x1<x0)return [200,470,1];return [(x0+x1)/2,(y0+y1)/2,Math.max(1,Math.min(3.4,985/(y1-y0+110),420/(x1-x0+110)))]}
+function buildAI(r){const sysOk=id=>S[id]?id:'circulatory';const steps=(r.steps||[]).slice(0,8).map(p=>{const hl=(p.hl||[]).filter(k=>DATA.outlines[k]).slice(0,5);const burst=(p.burst||[]).filter(k=>ROUTES[k]).slice(0,6);const fx={};for(const [k,v] of Object.entries(p.fx||{}))if(V[k]&&isFinite(v)&&v)fx[k]=Math.max(-120,Math.min(120,+v));
+  return {t:String(p.t||'').slice(0,40),time:String(p.time||'').slice(0,30),x:String(p.x||'').slice(0,400),sys:sysOk(p.sys),hl,burst:burst.length?burst:undefined,brev:!!p.rev,fx,f:aiFocus(hl,burst)}});
+  return {name:String(r.name||'Your question').slice(0,28),icon:sysOk(r.sys),sys:sysOk(r.sys),tokens:[],steps}}
+async function askAI(q){if(aiBusy)return true;aiBusy=true;const btn=$('#ask button');const old=btn.textContent;btn.textContent='…';btn.disabled=true;feed('nervous','Thinking…','The body is working out what happens.');
+  try{const res=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})});const r=await res.json();
+    if(!res.ok){feed('nervous','Hmm',r.error||'The AI could not answer. Trying the built-in missions.');return false}
+    if(!r.ok||!r.steps||!r.steps.length){feed('nervous','Try another question',r.reply||'Ask about something that happens in the body.');return true}
+    SCN.ai=buildAI(r);if(!SCN.ai.steps.length)return false;$('#q').value='';startScn('ai');if(r.reply)feed(SCN.ai.sys,SCN.ai.name,r.reply);return true}
+  catch(e){console.warn(e);return false}
+  finally{aiBusy=false;btn.textContent=old;btn.disabled=false}}
+function ask(q){if(AI_URL&&(q||'').trim()){const raw=q.trim();askAI(raw).then(done=>{if(!done)askLocal(raw)});return}askLocal(q)}
+function askLocal(q){q=(q||'').toLowerCase();const m=[[/pizza|food|eat|lunch|digest|burger|meal/,'pizza'],[/run|sprint|exercise|sport|race|jog/,'sprint'],[/cold|sick|virus|flu|germ|fever|sneez/,'cold'],[/water|drink|thirst|pee|urine/,'water'],[/sleep|tired|dream|night|bed/,'sleep'],[/cut|bleed|scab|wound|scrape/,'cut'],[/candy|sugar|sweet|soda|chocolate|insulin/,'candy'],[/scare|afraid|fear|adrenaline|horror|panic/,'scared'],[/breath|hold|underwater|oxygen/,'breath'],[/break|broke|fractur|cast|bone/,'bone'],[/grow|tall|height|puberty/,'grow'],[/quiz|quest|game|test me/,'QUEST']].find(([r])=>r.test(q));
   if(m){$('#q').value='';if(m[1]==='QUEST')startQuest();else startScn(m[1]);return}
   // organ name search
   const hit=Object.entries(INFO).find(([k,v])=>q&&q.includes(v.n.toLowerCase().split(' ')[0]));if(hit){const k=Object.keys(DATA.outlines).find(x=>(ALIAS[x]||x)===hit[0]);if(k){const o=DATA.outlines[k];setFocus(hit[1].s);select(k);focusOn(o.cx,o.cy,3);$('#q').value='';return}}

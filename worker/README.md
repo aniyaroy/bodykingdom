@@ -1,0 +1,40 @@
+# Ask the body: AI server
+
+This small server lets players type anything into the **Ask the body** bar ("I get stung by a bee", "how do I hear music?"). Claude turns the question into a mission of 3 to 7 stops that plays on the map, using only the organs and routes the map knows.
+
+The website can't hold an API key safely, because anyone could read it. So the key lives in this server, which runs free on Cloudflare Workers. Without it, the site still works and the Ask bar uses the built-in missions.
+
+## Set it up (about 15 minutes)
+
+You need:
+- An Anthropic API key from https://platform.claude.com (Settings → API keys). Set a **monthly spend limit** there too, because the site is public.
+- A free Cloudflare account from https://dash.cloudflare.com/sign-up.
+- Node.js 20 or newer.
+
+Then, in this `worker/` folder:
+
+```
+npm install
+npx wrangler login
+npx wrangler secret put ANTHROPIC_API_KEY     # paste the key when asked
+npx wrangler deploy
+```
+
+`deploy` prints an address like `https://body-kingdom-ask.<your-name>.workers.dev`. Put it in `index.html`:
+
+```html
+<meta name="bk-ai" content="https://body-kingdom-ask.<your-name>.workers.dev">
+```
+
+Commit and push, and the site uses it within a minute or two.
+
+## How it works
+
+- `src/catalog.json` lists every organ key, system and route on the map. It's built from `data.json`, so rebuild it if the map changes.
+- The server asks `claude-opus-5-5` (low effort, structured JSON output) for a mission that uses only those names. The page checks the answer again and drops anything it doesn't recognize.
+- The server only answers requests from `https://aniyaroy.github.io` and `http://localhost:8000`, limits each visitor to 6 questions a minute, and caps questions at 300 characters.
+- Questions that aren't about the body, or aren't suitable for kids, get a short, friendly redirect instead of a mission.
+
+## Cost
+
+Each question is one Claude request. The long list of organs is cached, so most of a request's input is billed at the cached rate. Check real costs on the Usage page of the Claude Console after a few days, and keep the spend limit on.
