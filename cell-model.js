@@ -196,9 +196,9 @@ export function buildCell(scene, lite = false) {
   inst('membrane', pg, skin({ rough: .35, bump: .03 }), prot, { cast: false });
   // faint outline of the half that was cut away
   const ghost = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 40), new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 1 } },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, premultipliedAlpha: true, uniforms: { k: { value: 1 } },
     vertexShader: 'varying vec3 n,v;varying float z;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-m.xyz);z=position.z;gl_Position=projectionMatrix*m;}',
-    fragmentShader: 'uniform float k;varying vec3 n,v;varying float z;void main(){float f=pow(1.-abs(dot(n,v)),3.);gl_FragColor=vec4(vec3(1.,.62,.45)*f*.35*k*smoothstep(.3,.5,z),1.);}'
+    fragmentShader: 'uniform float k;varying vec3 n,v;varying float z;void main(){float f=pow(1.-abs(dot(n,v)),3.);gl_FragColor=vec4(vec3(1.,.62,.45)*f*.35*k*smoothstep(.3,.5,z),0.);}'
   }));
   ghost.scale.copy(CELL_R).multiplyScalar(1.01); ghost.userData.pick = false; group.add(ghost);
 
@@ -345,9 +345,9 @@ export function buildCell(scene, lite = false) {
   for (let i = 0; i < NM; i++) { const p = inCell(.9); mp.set([p.x, p.y, p.z], i * 3); c.set(['#ffd27a', '#7fe3ff', '#ff9fb0', '#b8ff9a', '#ffffff'][i % 5]); mc.set([c.r, c.g, c.b], i * 3); ms[i] = rr(.5, 1.5); }
   const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(mp, 3)); mg.setAttribute('color', new THREE.BufferAttribute(mc, 3)); mg.setAttribute('sz', new THREE.BufferAttribute(ms, 1));
   const molMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, px: { value: 600 }, uHi: { value: 0 }, uDim: { value: 0 } },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, premultipliedAlpha: true, uniforms: { t: { value: 0 }, px: { value: 600 }, uHi: { value: 0 }, uDim: { value: 0 } },
     vertexShader: 'attribute vec3 color;attribute float sz;uniform float t,px,uHi;varying vec3 c;varying float a;void main(){c=color;vec3 p=position+.22*vec3(sin(t*.6*sz+position.y*3.),cos(t*.5*sz+position.x*3.),sin(t*.4+position.z*4.));vec4 m=modelViewMatrix*vec4(p,1.);a=.55+.45*sin(t*sz+position.x*9.);gl_PointSize=clamp(px*sz*.1*(1.+uHi)/-m.z,1.,14.);gl_Position=projectionMatrix*m;}',
-    fragmentShader: 'uniform float uHi,uDim;varying vec3 c;varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c*a*(.5+uHi)*(1.-.75*uDim)*smoothstep(1.,.1,d),1.);}'
+    fragmentShader: 'uniform float uHi,uDim;varying vec3 c;varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c*a*(.5+uHi)*(1.-.75*uDim)*smoothstep(1.,.1,d),0.);}'
   });
   molMat.userData.u = molMat.uniforms;
   const mol = new THREE.Points(mg, molMat); mol.frustumCulled = false; reg('cytoplasm', mol, { cast: false, pick: false });
