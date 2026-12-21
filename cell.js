@@ -25,7 +25,7 @@ function setupScene() {
   const tx = new THREE.CanvasTexture(c); tx.mapping = THREE.EquirectangularReflectionMapping; tx.colorSpace = THREE.SRGBColorSpace;
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(tx).texture; scene.environmentIntensity = .55; pm.dispose(); tx.dispose();
   const key = new THREE.DirectionalLight('#fff1e0', 2.7); key.position.set(-12, 17, 24); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
-  Object.assign(key.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 5, far: 60 }); key.shadow.bias = -.0006; key.shadow.normalBias = .05; key.shadow.radius = 4;
+  Object.assign(key.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 5, far: 60 }); key.shadow.bias = -.0006; key.shadow.normalBias = .05; key.shadow.radius = 4; key.shadow.intensity = .68;
   const rim = new THREE.DirectionalLight('#5f9dff', 1.5); rim.position.set(14, 4, -14);
   const fill = new THREE.PointLight('#ff9a70', 60, 30); fill.position.set(6, -7, 7);
   const nuc = new THREE.PointLight('#a78bff', 26, 9); nuc.position.copy(NUC).add(V(1, .6, 3.4));
