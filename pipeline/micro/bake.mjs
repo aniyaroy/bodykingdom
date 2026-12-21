@@ -21,7 +21,7 @@ page.setDefaultTimeout(0);
 for (const n of names) for (const close of [0, 1]) {
   const win = close ? [...SCENES[n].at, CLOSE] : [0, 0, 1];
   const s = SCENES[n], t0 = Date.now();
-  const frag = [common, `#define ASPECT ${ASPECT.toFixed(3)}\n#define STEP ${s.step || ".8"}\n#define FOG0 ${s.fog?.[0] ?? ".35"}\n#define FOG1 ${s.fog?.[1] ?? "1.6"}`,
+  const frag = [common, `#define ASPECT ${ASPECT.toFixed(3)}\n#define LIGHT ${s.light || "-.55,.75,.75"}\n#define STEP ${s.step || ".8"}\n#define FOG0 ${s.fog?.[0] ?? ".35"}\n#define FOG1 ${s.fog?.[1] ?? "1.6"}`,
     s.code, s.code.includes("float bump(") ? "" : "float bump(float id,vec3 p){return 0.;}", main].join("\n");
   const res = await page.evaluate(async ({ frag, size, win, wide }) => {
     const AA = 2, tile = 256, big = size * AA, c = document.createElement("canvas"); c.width = c.height = tile;

@@ -9,7 +9,7 @@ void main(){
  if(hit){vec3 p=ro+rd*t,n=nrm(p);
   {vec2 e=vec2(.002*(.25+.75*uWin.z),0);float b=bump(h.y,p);vec3 g=vec3(bump(h.y,p+e.xyy)-b,bump(h.y,p+e.yxy)-b,bump(h.y,p+e.yyx)-b)/e.x;n=normalize(n-(g-n*dot(g,n)));}
   vec4 m=mat(h.y,p);vec3 c=m.rgb;float em=m.a;
-  vec3 L=normalize(vec3(-.55,.75,.75)),B=normalize(vec3(.8,-.25,.15));
+  vec3 L=normalize(vec3(LIGHT)),B=normalize(vec3(.8,-.25,.15));
   float df=max(dot(n,L),0.),wr=max((dot(n,L)+.45)/1.45,0.);
   float sh=1.;{float s=.02;for(int i=0;i<18;i++){float d=map(p+n*.006+L*s).x;sh=min(sh,9.*d/s);s+=clamp(d,.015,.09);if(sh<.02||s>.9)break;}sh=clamp(sh,0.,1.);}
   float ao=0.,sc=1.;for(int i=1;i<6;i++){float d=.028*float(i);ao+=(d-map(p+n*d).x)*sc;sc*=.75;}ao=clamp(1.-3.4*ao,0.,1.);

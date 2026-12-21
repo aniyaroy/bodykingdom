@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body Kingdom: inside a cell</title>
+<meta name="claude:search" content="An interactive 3D human cell, cut open so you can look inside. You turn it, zoom in, click 16 parts such as the nucleus, mitochondria and Golgi apparatus for facts, follow missions such as making a protein or a virus attack, and take a quiz. It looks like a dark sci-fi strategy game and belongs to Body Kingdom.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="cell.css">
+</head>
+<body>
+<div id="load"><div><b>Inside a cell</b><small id="loadTxt">Growing organelles…</small></div></div>
+<canvas id="stage" tabindex="0" aria-label="3D model of a human cell. Drag to turn it, scroll to zoom, click a part for details. Every part is also in the list."></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<header id="top" class="pn">
+  <div class="brand"><b>Body Kingdom</b><small>A typical human cell, cut open</small></div>
+  <div class="stats3">
+    <div><em>20 µm</em><span>wide, about a quarter of a hair</span></div>
+    <div><em>2 m</em><span>of DNA in the nucleus</span></div>
+    <div><em>10 million</em><span>ribosomes, roughly</span></div>
+  </div>
+  <div class="ctl">
+    <button class="tg" id="lblBtn" aria-pressed="true">Labels</button>
+    <nav class="seg" aria-label="Part of Body Kingdom"><a href="index.html">Body</a><a href="cell.html" aria-current="page">Cell</a></nav>
+  </div>
+</header>
+
+<nav id="rail" class="pn" aria-label="Parts of the cell">
+  <div class="row"><span class="hd">Parts of the cell</span><button id="whole">Whole cell</button></div>
+  <ul id="list"></ul>
+  <div class="note">TX = in the Texas grade 8 list (TEKS 8.13A). Sizes are not to scale: tiny parts are drawn much bigger so you can see them.</div>
+</nav>
+
+<aside id="dos" class="pn" aria-live="polite"></aside>
+
+<section id="story" class="pn" aria-live="polite">
+  <div class="meta"><span class="hd" id="stMeta"></span><button class="btn" id="stClose">End</button></div>
+  <h3 id="stTitle"></h3>
+  <p id="stText"></p>
+  <div class="nav"><button class="btn" id="stBack">Back</button><div class="dots" id="stDots"></div><button class="btn pri" id="stNext">Next stop</button></div>
+</section>
+
+<section id="cmd" class="pn" aria-label="Missions"><div class="missions" id="missions"></div></section>
+
+<div id="zoom" class="pn">
+  <button id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
+  <button id="zfit" aria-label="Show the whole cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</div>
+<div id="tip"></div>
+<script type="module" src="cell.js"></script>
+</body>
+</html>
