@@ -1,9 +1,15 @@
 // The cell page: camera, clicking, labels, missions and quiz.
-import { THREE, V, buildCell, traveller, CELL_R, NUC } from './cell-model.js';
-import { PARTS, MISSIONS, QUEST } from './cell-data.js';
+import { THREE, V, buildCell, traveller } from './cell-model.js';
+import { PARTS, MISSIONS, QUEST, KINDS } from './cell-data.js';
 
 const $ = s => document.querySelector(s);
-const P = Object.fromEntries(PARTS.map(p => [p.id, p]));
+// the parts in the cell on screen, with the wording for that kind of cell
+let kind = 'animal', LIST = [], P = {};
+function setWords(k) {
+  kind = k; LIST = PARTS.filter(p => !p.only || p.only === k).map(p => k === 'plant' && p.plant ? { ...p, ...p.plant } : p);
+  P = Object.fromEntries(LIST.map(p => [p.id, p])); for (const p of LIST) p.to = p.to.filter(i => P[i]);
+}
+setWords('animal');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const st = { sel: null, hover: null, scn: null, step: 0, quest: null, hl: [], labels: true };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
@@ -28,15 +34,21 @@ function setupScene() {
   Object.assign(key.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 5, far: 60 }); key.shadow.bias = -.0006; key.shadow.normalBias = .05; key.shadow.radius = 4; key.shadow.intensity = .68;
   const rim = new THREE.DirectionalLight('#5f9dff', 1.5); rim.position.set(14, 4, -14);
   const fill = new THREE.PointLight('#ff9a70', 60, 30); fill.position.set(6, -7, 7);
-  const nuc = new THREE.PointLight('#a78bff', 26, 9); nuc.position.copy(NUC).add(V(1, .6, 3.4));
-  scene.add(key, rim, fill, nuc);
+  nucLight = new THREE.PointLight('#a78bff', 26, 9);
+  scene.add(key, rim, fill, nucLight);
   // stars and drifting specks outside the cell
   const n = 700, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const v = V(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize().multiplyScalar(28 + Math.random() * 40); p.set([v.x, v.y, v.z], i * 3); }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(p, 3));
   scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: '#8fb6e8', size: 1.6, sizeAttenuation: false, transparent: true, opacity: .5, depthWrite: false })));
-  cell = buildCell(scene, Math.min(innerWidth, innerHeight) < 600);
-  cell.animate(0);
-  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  renderer.shadowMap.autoUpdate = false;
+}
+let nucLight; const built = {};
+// each cell is built the first time it is shown, then kept
+function useCell(k) {
+  if (cell) cell.group.visible = false;
+  cell = built[k] ||= buildCell(scene, Math.min(innerWidth, innerHeight) < 600, k);
+  cell.group.visible = true; cell.animate(T); nucLight.position.copy(cell.at.nuc(V(1, .6, 3.4)));
+  renderer.shadowMap.needsUpdate = true; makeSpots();
 }
 
 // ================= CAMERA =================
@@ -47,16 +59,17 @@ let W = 1, H = 1, free = { x: 0, y: 0, w: 1, h: 1 };
 const box = s => { const e = $(s); if (!e || getComputedStyle(e).display === 'none') return null; const r = e.getBoundingClientRect(); return r.width ? r : null; };
 // the part of the screen that no panel covers
 function freeRect() {
-  const top = (box('#top')?.bottom ?? 0) + 10; let l = 12, r = W - 12, b = (box('#cmd')?.top ?? H) - 10;
+  let top = (box('#top')?.bottom ?? 0) + 10, l = 12, r = W - 12, b = (box('#cmd')?.top ?? H) - 10;
   const rail = box('#rail'), dos = box('#dos'), story = box('#story');
   if (W > 860) { if (rail) l = rail.right + 12; if (dos && dos.height > 60) r = dos.left - 12; }
   else { if (rail) b = rail.top - 6; if (dos) b = dos.top - 6; }
+  const pick = box('#kind'); if (pick) top = pick.bottom + 6;
   if (story) b = story.top - 10;
   return { x: l, y: top, w: Math.max(120, r - l), h: Math.max(120, b - top) };
 }
 const TAN = Math.tan(FOV / 2 * Math.PI / 180);
 const distFor = (hw, hh) => Math.max(hh / (TAN * free.h / H), hw / (TAN * free.w / H));
-const fitD = () => distFor(CELL_R.x * 1.03, CELL_R.y * 1.05) + 2;
+const fitD = () => distFor(cell.at.R.x * 1.03, cell.at.R.y * 1.05) + 2;
 function layout() {
   document.documentElement.style.setProperty('--top', (box('#top').bottom + 10) + 'px');
   document.documentElement.style.setProperty('--cmdh', (H - box('#cmd').top + 10) + 'px');
@@ -94,26 +107,32 @@ function placeCamera(dt, t) {
 }
 
 // Where to look for each part: centre, radius to show, and angle.
-let SPOT = {};
+let SPOT = {}; const PD = 6 / 18 * 2 * Math.PI + .12; // one of the tunnels in the wall
 function makeSpots() {
-  const { CEN, GC, SC, nucleolus, track, onCell, OPEN, MITO } = cell.at;
+  const { CEN, GC, SC, nucleolus, track, onCell, OPEN, MITO, LYS, PER, CHL, VAC, onWall, nuc: N, ns, gs, ss } = cell.at, plant = kind === 'plant';
   SPOT = {
     membrane: { p: onCell(OPEN, -.12, -.3), r: 2.6, az: -.35, el: .1, lab: onCell(OPEN, .72, -.2) },
-    nucleus: { p: NUC.clone().add(V(.6, .2, 1.2)), r: 4.6, az: .3, el: .14, lab: NUC.clone().add(V(-1.9, 2.0, 1.9)) },
-    dna: { p: NUC.clone().add(V(.3, .4, 1.2)), r: 2.6, az: .35, el: .2, lab: NUC.clone().add(V(-.7, 1.1, 1.4)) },
-    nucleolus: { p: nucleolus, r: 1.9, az: .4, el: .1, lab: nucleolus.clone().add(V(0, 0, 1)) },
-    pores: { p: NUC.clone().add(V(-2.0, .4, .2)), r: 2.0, az: .75, el: .12, lab: NUC.clone().add(V(-2.6, -.3, .4)) },
-    'rough-er': { p: NUC.clone().add(V(.5, -4.7, .8)), r: 3.2, az: .15, el: .1, lab: NUC.clone().add(V(-1.6, -5.2, 1.4)) },
-    ribosomes: { p: NUC.clone().add(V(1.6, -5.0, 1.4)), r: 1.3, az: .1, el: .15, lab: NUC.clone().add(V(2.2, -4.1, 1.9)) },
-    'smooth-er': { p: SC, r: 2.9, az: .15, el: 0, lab: SC.clone().add(V(.7, -.6, .8)) },
-    golgi: { p: GC, r: 3.1, az: -.1, el: .25, lab: GC.clone().add(V(.4, .8, 1.2)) },
-    vesicles: { p: GC.clone().add(V(1.6, 2.2, .3)), r: 2.0, az: 0, el: .1, lab: GC.clone().add(V(2.6, -1.6, .4)) },
+    nucleus: { p: N(V(.6, .2, 1.2)), r: 4.6 * ns, az: .3, el: .14, lab: N(V(-1.9, 2.0, 1.9)) },
+    dna: { p: N(V(.3, .4, 1.2)), r: 2.6 * ns, az: .35, el: .2, lab: N(V(-.7, 1.1, 1.4)) },
+    nucleolus: { p: nucleolus, r: 1.9 * ns, az: .4, el: .1, lab: nucleolus.clone().add(V(0, 0, 1)) },
+    pores: { p: N(V(-2.0, .4, .2)), r: 2.0 * ns, az: .75, el: .12, lab: N(V(-2.6, -.3, .4)) },
+    'rough-er': { p: N(V(.5, -4.7, .8)), r: 3.2 * ns, az: .15, el: .1, lab: N(V(-1.6, -5.2, 1.4)) },
+    ribosomes: { p: N(V(1.6, -5.0, 1.4)), r: 1.3 * ns, az: .1, el: .15, lab: N(V(2.2, -4.1, 1.9)) },
+    'smooth-er': { p: SC, r: 2.9 * ss, az: .15, el: 0, lab: SC.clone().add(V(.7, -.6, .8).multiplyScalar(ss)) },
+    golgi: { p: GC, r: 3.1 * gs, az: -.1, el: .25, lab: GC.clone().add(V(.4, .8, 1.2).multiplyScalar(gs)) },
+    vesicles: { p: GC.clone().add(V(1.6, 2.2, .3).multiplyScalar(gs)), r: 2.0, az: 0, el: .1, lab: GC.clone().add(V(2.6, -1.6, .4).multiplyScalar(gs)) },
     mitochondria: { p: MITO[0][0], r: 2.4, az: .12, el: .08, lab: MITO[0][0].clone().add(V(.5, .1, .4)) },
-    lysosomes: { p: V(2.3, 3.5, 1.1), r: 1.5, az: 0, el: .1, lab: V(2.3, 3.6, 1.4) },
-    peroxisomes: { p: V(2.7, -2.3, 1.5), r: 1.2, az: 0, el: .1, lab: V(2.8, -2.4, 1.7) },
+    peroxisomes: { p: PER[0][0], r: 1.2, az: 0, el: .1, lab: PER[0][0].clone().add(V(.1, -.1, .2)) },
+    ...(plant ? {} : { lysosomes: { p: LYS[0][0], r: 1.5, az: 0, el: .1, lab: LYS[0][0].clone().add(V(0, .1, .3)) } }),
     centrioles: { p: CEN, r: 1.6, az: .25, el: .3, lab: CEN.clone().add(V(.1, -.42, .4)) },
-    cytoskeleton: { p: V(4.6, -.4, -.6), r: 5.2, az: -.15, el: .1, lab: track },
-    cytoplasm: { p: V(0, 0, 0), r: 9.6, az: -.2, el: .1, lab: V(-6.4, 3.4, -1.5) },
+    cytoskeleton: { p: plant ? track : V(4.6, -.4, -.6), r: plant ? 3.4 : 5.2, az: -.15, el: .1, lab: track },
+    cytoplasm: { p: V(0, 0, 0), r: 9.6, az: -.2, el: .1, lab: plant ? V(-2.6, -4.2, 1.2) : V(-6.4, 3.4, -1.5) },
+    ...(plant && {
+      wall: { p: onWall(.5, -.4), r: 3.2, az: -.25, el: -.15, lab: onWall(.62, -.4) },
+      chloroplasts: { p: CHL[0][0], r: 2.5, az: .1, el: .05, lab: CHL[0][0].clone().add(V(.72, .13, .1)) },
+      vacuole: { p: VAC, r: 6.4, az: .1, el: .1, lab: VAC.clone().add(V(1.6, .6, 3.6)) },
+      plasmodesmata: { p: onWall(PD, -.4), r: 1.9, az: .15, el: .2, lab: onWall(PD, -.1).add(V(0, 0, .42)) },
+    }),
   };
 }
 
@@ -137,14 +156,14 @@ function hitAt(x, y) {
   const h = ray.intersectObjects(cell.group.children.filter(o => o.userData.pick), false)[0]; if (!h) return null;
   let id = h.object.userData.id;
   if (id === 'membrane' && !h.object.isInstancedMesh) { // the inside of the bowl counts as cytoplasm
-    const e = h.point.clone().divide(CELL_R), facing = ray.ray.direction.dot(h.point); if (facing > 0 && e.z < .4) id = 'cytoplasm';
+    const e = h.point.clone().divide(cell.at.R), facing = ray.ray.direction.dot(h.point); if (facing > 0 && e.z < .4) id = 'cytoplasm';
   }
   return { id, point: h.point };
 }
 // on touch and in the quiz, near misses count: look in rings around the tap
 function hitNear(x, y, want, reach) {
-  const h = hitAt(x, y); if (h && (want ? want.includes(h.id) : !['cytoplasm', 'membrane'].includes(h.id))) return h;
-  for (const r of reach) for (let a = 0; a < 8; a++) { const q = hitAt(x + r * Math.cos(a * .785), y + r * Math.sin(a * .785)); if (q && (want ? want.includes(q.id) : !['cytoplasm', 'membrane', 'cytoskeleton'].includes(q.id))) return q; }
+  const h = hitAt(x, y); if (h && (want ? want.includes(h.id) : !['cytoplasm', 'membrane', 'wall', 'vacuole'].includes(h.id))) return h;
+  for (const r of reach) for (let a = 0; a < 8; a++) { const q = hitAt(x + r * Math.cos(a * .785), y + r * Math.sin(a * .785)); if (q && (want ? want.includes(q.id) : !['cytoplasm', 'membrane', 'cytoskeleton', 'wall', 'vacuole'].includes(q.id))) return q; }
   return h;
 }
 
@@ -193,11 +212,14 @@ addEventListener('keydown', e => {
 
 // ================= LABELS =================
 const LB = $('#labels'), NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); LB.append(svg);
-const ORDER = ['nucleus', 'mitochondria', 'golgi', 'rough-er', 'membrane', 'smooth-er', 'nucleolus', 'lysosomes', 'ribosomes', 'centrioles', 'dna', 'peroxisomes', 'vesicles', 'cytoskeleton', 'pores', 'cytoplasm'];
-const LAB = {}; const tmp = V(0, 0, 0);
+let ORDER = [];
+const RANK = ['wall', 'chloroplasts', 'vacuole', 'nucleus', 'mitochondria', 'golgi', 'rough-er', 'membrane', 'plasmodesmata', 'smooth-er', 'nucleolus', 'lysosomes', 'ribosomes', 'centrioles', 'dna', 'peroxisomes', 'vesicles', 'cytoskeleton', 'pores', 'cytoplasm'];
+let LAB = {}; const tmp = V(0, 0, 0);
 function makeLabels() {
+  for (const id in LAB) { LAB[id].e.remove(); LAB[id].l.remove(); }
+  LAB = {}; ORDER = RANK.filter(id => P[id]);
   for (const id of ORDER) { const e = document.createElement('div'); e.className = 'lbl'; e.style.setProperty('--c', P[id].c); e.append(document.createElement('i'), P[id].n); LB.append(e); const l = document.createElementNS(NS, 'line'); svg.append(l); LAB[id] = { e, l, w: 0, h: 0, on: null }; }
-  measure(); document.fonts?.ready.then(measure);
+  measure();
 }
 function measure() { for (const id in LAB) { const L = LAB[id]; L.e.style.display = ''; L.on = null; L.w = L.e.offsetWidth; L.h = L.e.offsetHeight; } }
 function drawLabels() {
@@ -230,56 +252,75 @@ $('#lblBtn').onclick = e => { st.labels = !st.labels; e.currentTarget.setAttribu
 // ================= PANELS =================
 const chips = ids => `<div class="chips">${ids.map(i => `<button class="chip" data-go="${i}" style="--c:${P[i].c}"><i></i>${P[i].n}</button>`).join('')}</div>`;
 function dossier() {
-  const p = P[st.sel];
+  const p = P[st.sel], K = KINDS[kind];
   $('#dos').innerHTML = p ? `<button id="dosX" aria-label="Close"></button><div class="tag" style="--c:${p.c}"><i></i><span class="hd">${p.job}</span></div><h2>${p.n}</h2><p>${p.does}</p><p class="like" style="--c:${p.c}"><b>Think of it as:</b> ${p.like}</p>${p.st.map(([a, b]) => `<div class="st"><span>${a}</span><b>${b}</b></div>`).join('')}<details><summary>Go deeper</summary><p>${p.deep}</p></details><div class="hd">Works with</div>${chips(p.to)}`
-    : `<div class="tag" style="--c:var(--accent)"><i></i><span class="hd">Inside a cell</span></div><h2>One tiny city</h2><p>Your body is built from trillions of cells. Each one is alive and busy, and its small working parts are called <b>organelles</b>.</p><p>Drag to turn the cell, scroll to zoom, and click any part. Then try a mission below.</p><div class="hd">Good places to start</div>${chips(['nucleus', 'mitochondria', 'membrane', 'golgi'])}`;
+    : `<div class="tag" style="--c:var(--accent)"><i></i><span class="hd">Inside a cell</span></div><h2>${K.title}</h2><p>${K.intro}</p><p>Drag to turn the cell, scroll to zoom, and click any part. Then try a mission below.</p><div class="hd">Good places to start</div>${chips(K.start)}`;
   $('#dos').scrollTop = 0;
   document.querySelectorAll('.pt').forEach(b => { const on = b.dataset.go === st.sel; b.setAttribute('aria-current', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
   document.body.classList.toggle('dos-open', !!p);
+}
+// addresses: #mitochondria, #plant, #plant-mitochondria, #chloroplasts
+const hashNow = () => { const plant = kind === 'plant'; return st.sel ? '#' + (plant && !P[st.sel].only ? 'plant-' : '') + st.sel : plant ? '#plant' : ''; };
+function readHash() {
+  let id = location.hash.slice(1), k = 'animal'; if (id === 'plant') return ['plant', null];
+  if (id.startsWith('plant-')) { k = 'plant'; id = id.slice(6); }
+  const p = PARTS.find(p => p.id === id); return [p?.only || k, p && (!p.only || p.only === k || k === 'animal') ? id : null];
+}
+function lists() {
+  const K = KINDS[kind];
+  $('#sub').textContent = K.sub; $('#stats').innerHTML = K.stats.map(([a, b]) => `<div><em>${a}</em><span>${b}</span></div>`).join('');
+  $('#list').innerHTML = LIST.map(p => `<li><button class="pt" data-go="${p.id}" style="--c:${p.c}" aria-label="${p.n}: ${p.job}"><span class="ic">${p.ic}</span><span><b>${p.n.replace(' and vacuoles', '')}${p.tx ? '<span class="flag">TX</span>' : ''}</b><small>${p.job}</small></span></button></li>`).join('');
+  $('#missions').innerHTML = (renderer ? `<button class="ms quest" data-ms="quest">Organelle quest</button>` : '') + Object.entries(MISSIONS).filter(([, m]) => m.kind === kind).map(([k, m]) => `<button class="ms" data-ms="${k}">${m.n}</button>`).join('');
+  document.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === kind));
+}
+function setKind(k, id = null) {
+  if (st.scn) endScn(); if (st.quest) endQuest();
+  if (k !== kind) { st.sel = st.hover = null; view = null; setWords(k); lists(); if (renderer) { useCell(k); makeLabels(); sharpness(); } }
+  select(id);
 }
 function select(id, point) {
   st.sel = P[id] ? id : null; st.hl = []; dossier();
   if (st.sel) {
     const s = SPOT[id]; view = s && { ...s };
     // clicking one of many (a mitochondrion, a lysosome) goes to that one
-    if (view && point && ['mitochondria', 'lysosomes', 'peroxisomes', 'vesicles', 'ribosomes', 'membrane'].includes(id)) { view.p = point.clone(); if (id === 'membrane') { view.az = Math.max(-.5, Math.min(.5, -point.x * .04)); view.el = Math.max(-.4, Math.min(.4, -point.y * .04)); } }
+    if (view && point && ['mitochondria', 'lysosomes', 'peroxisomes', 'vesicles', 'ribosomes', 'membrane', 'chloroplasts', 'wall', 'plasmodesmata'].includes(id)) { view.p = point.clone(); if (id === 'membrane' || id === 'wall') { view.az = Math.max(-.5, Math.min(.5, -point.x * .04)); view.el = Math.max(-.4, Math.min(.4, -point.y * .04)); } }
   } else view = null;
   reframe();
-  try { history.replaceState(null, '', st.sel ? '#' + st.sel : location.pathname + location.search); } catch { /* not allowed in some frames */ }
+  try { history.replaceState(null, '', hashNow() || location.pathname + location.search); } catch { /* not allowed in some frames */ }
 }
 document.addEventListener('click', e => {
   if (e.target.id === 'dosX') { select(null); return; }
   const go = e.target.closest('[data-go]'); if (go) { if (st.scn) endScn(); select(go.dataset.go); return; }
+  const kd = e.target.closest('[data-kind]'); if (kd) { if (kd.dataset.kind !== kind) setKind(kd.dataset.kind, PARTS.some(p => p.id === st.sel && !p.only) ? st.sel : null); return; }
   const ms = e.target.closest('[data-ms]'); if (ms) { ms.dataset.ms === 'quest' ? startQuest() : startScn(ms.dataset.ms); }
 });
-addEventListener('hashchange', () => { const id = location.hash.slice(1); if (st.scn) endScn(); if (st.quest) endQuest(); select(P[id] ? id : null); });
-$('#list').innerHTML = PARTS.map(p => `<li><button class="pt" data-go="${p.id}" style="--c:${p.c}" aria-label="${p.n}: ${p.job}"><span class="ic">${p.ic}</span><span><b>${p.n.replace(' and vacuoles', '')}${p.tx ? '<span class="flag">TX</span>' : ''}</b><small>${p.job}</small></span></button></li>`).join('');
-$('#missions').innerHTML = `<button class="ms quest" data-ms="quest">Organelle quest</button>` + Object.entries(MISSIONS).map(([k, m]) => `<button class="ms" data-ms="${k}">${m.n}</button>`).join('');
+addEventListener('hashchange', () => setKind(...readHash()));
 const mark = k => document.querySelectorAll('.ms').forEach(b => b.classList.toggle('on', b.dataset.ms === k));
 
 // ================= MISSIONS =================
 let movers = [];
 const curve = pts => new THREE.CatmullRomCurve3(pts);
-function clearMovers() { for (const m of movers) { scene.remove(m.o); m.o.geometry.dispose(); m.o.material.dispose(); } movers = []; }
+function clearMovers() { if (cell?.vac) cell.vac.want = 1; for (const m of movers) { scene.remove(m.o); m.o.geometry.dispose(); m.o.material.dispose(); } movers = []; }
 // n travellers of one kind along a path; grow makes them appear in place
 function send(kind, pts, n = 1, dur = 5, o = {}) { const c = curve(pts); for (let i = 0; i < n; i++) { const m = traveller(kind); scene.add(m); movers.push({ o: m, c, ph: i / n, dur, s: o.s || 1, from: o.from ?? 1, to: o.to ?? 1, hold: o.hold, spin: o.spin ?? .7 }); } }
 function scatter(kind, from, n, dist, dur, o) { for (let i = 0; i < n; i++) { const a = i * 2.4, q = dist * (.55 + .45 * ((i * 7 % n) / n)), e = V(from.x + Math.cos(a) * q, from.y + Math.sin(a) * q * .85, from.z + .8 + Math.sin(i * 1.7) * .8); e.x = Math.max(-9.6, Math.min(9.6, e.x)); e.y = Math.max(-7.4, Math.min(7.4, e.y)); send(kind, [from, from.clone().lerp(e, .5).add(V(0, 0, .8)), e], 1, dur, o); movers.at(-1).ph = i / n; } }
 // each scene: [camera view, what moves]
 function stage(key) {
-  const { GC, onCell, OPEN, MITO, nucleolus } = cell.at, N = (x, y, z) => NUC.clone().add(V(x, y, z));
+  const { GC, onCell, OPEN, MITO, nuc, gs, CHL, VAC, onWall } = cell.at, N = (x, y, z) => nuc(V(x, y, z)), G = (x, y, z) => GC.clone().add(V(x, y, z).multiplyScalar(gs)), A = (p, x, y, z) => p.clone().add(V(x, y, z));
   const gate = onCell(OPEN, .12, -.3), out = gate.clone().add(V(1.6, .5, 3)), port = onCell(OPEN, 2.65, -.3), pin = port.clone().add(V(1.7, -.7, 1.1)), M = MITO[0][0], lys = V(2.3, 3.5, 1.1);
   const S = {
+    ...(kind === 'plant' && plantStages({ C: CHL[0][0], MITO, VAC, GC, onCell, onWall, OPEN, A, CHL })),
     'mrna-made': [{ p: N(.3, .4, 1.2), r: 2.8, az: .3, el: .15 }, () => send('mrna', [N(-1, .9, 1.3), N(0, 1.1, 2.0), N(1.1, .5, 2.3)], 2, 6, { from: .1 })],
     'mrna-out': [{ p: N(1.6, -1.8, 1.6), r: 3.4, az: .3, el: 0 }, () => send('mrna', [N(.6, .2, 2.1), N(1.5, -1.2, 2.3), N(2.3, -2.6, 2.1), N(2.0, -3.9, 2.0)], 2, 6)],
     build: [{ p: N(1.7, -4.7, 1.6), r: 2.0, az: .1, el: .15 }, () => { send('mrna', [N(.4, -4.0, 2.3), N(1.7, -4.2, 2.4), N(3.1, -3.9, 2.2)], 2, 8); send('protein', [N(1.7, -4.2, 2.3), N(1.6, -4.7, 2.2), N(1.8, -5.2, 2.0)], 3, 5, { from: .15 }); }],
     'to-golgi': [{ p: V(3.2, -.9, 1), r: 4.6, az: 0, el: .08 }, () => { send('cargo', [N(3.2, -3.9, 1.8), V(2.4, -1.4, 2.3), V(3.4, .2, 2.1), GC.clone().add(V(-1.0, -.2, .9))], 4, 6, { from: .4 }); }],
-    'in-golgi': [{ p: GC, r: 3, az: -.1, el: .25 }, () => { send('protein', [GC.clone().add(V(-1.3, -.2, 1.5)), GC.clone().add(V(.1, .3, 1.75)), GC.clone().add(V(1.7, .7, 1.5))], 5, 7); }],
+    'in-golgi': [{ p: GC, r: 3 * gs, az: -.1, el: .25 }, () => { send('protein', [G(-1.3, -.2, 1.5), G(.1, .3, 1.75), G(1.7, .7, 1.5)], 5, 7, { s: gs }); }],
     export: [{ p: V(8.8, 1.3, 2.4), r: 4, az: -.2, el: .08 }, () => { send('cargo', [GC.clone().add(V(1.6, .6, 1.2)), V(8.4, 1.4, 2.6), gate.clone().add(V(-.5, 0, .1))], 3, 5, { to: 1.1 }); send('protein', [gate, gate.clone().add(V(.8, .2, 1.2)), out], 6, 4, { from: .6 }); }],
     'sugar-in': [{ p: gate, r: 3.4, az: -.25, el: .08 }, () => send('sugar', [out, gate.clone().add(V(.3, 0, 1)), gate.clone().add(V(-.7, .1, .3)), gate.clone().add(V(-2.4, .6, .2))], 7, 6)],
     split: [{ p: V(6.8, 3.3, 1.3), r: 3.0, az: 0, el: .1 }, () => { send('sugar', [V(8.9, 1.9, 2.4), V(7.9, 2.6, 2.4), V(7.1, 3.1, 2.3)], 3, 5); send('protein', [V(7.0, 3.1, 2.3), V(6.6, 3.9, 2.3), V(6.2, 4.6, 1.9)], 3, 5, { s: .7 }); send('protein', [V(7.0, 3.1, 2.3), V(6.2, 3.4, 2.5), V(5.6, 4.4, 2.0)], 3, 5, { s: .7 }); }],
     'mito-in': [{ p: M, r: 2.8, az: .1, el: .05 }, () => { send('protein', [M.clone().add(V(2.6, -1.4, 1.5)), M.clone().add(V(1.3, -.6, .9)), M.clone().add(V(.5, -.1, .2))], 4, 5, { s: .7, to: .5 }); send('oxygen', [M.clone().add(V(-1.8, 2.2, 1.8)), M.clone().add(V(-.9, 1, 1)), M.clone().add(V(-.3, .1, .2))], 6, 5, { to: .5 }); }],
     atp: [{ p: M, r: 2.2, az: .1, el: .05 }, () => { scatter('atp', M.clone().add(V(0, 0, .15)), 26, 2.4, 3.2); send('co2', [M, M.clone().add(V(.5, 1.3, 1)), M.clone().add(V(.9, 2.6, 1.6))], 4, 5); }],
-    'atp-out': [null, () => { for (const i of [0, 1, 3, 4]) scatter('atp', MITO[i][0].clone().add(V(0, 0, .3)), 16, 6, 6, { s: 1.3 }); }],
+    'atp-out': [null, () => { for (const i of kind === 'plant' ? [0, 1, 2, 3] : [0, 1, 3, 4]) scatter('atp', MITO[i][0].clone().add(V(0, 0, .3)), 16, 6, 6, { s: 1.3 }); }],
     'v-land': [{ p: port, r: 3.2, az: .3, el: -.05 }, () => send('virus', [port.clone().add(V(-2.4, 1.3, 4)), port.clone().add(V(-.9, .6, 1.6)), port.clone().add(V(0, 0, .5))], 3, 7, { s: 1.5 })],
     'v-in': [{ p: port.clone().lerp(pin, .5), r: 3, az: .3, el: -.05 }, () => { const p = [port.clone().add(V(0, 0, .5)), port.clone().add(V(.5, -.2, .6)), pin]; send('virus', p, 1, 6, { s: 1.1 }); send('bubble', p, 1, 6, { s: 1.4 }); }],
     'v-open': [{ p: pin, r: 2.6, az: .2, el: 0 }, () => { send('virus', [pin, pin.clone().add(V(.1, 0, 0))], 1, 5, { to: .1, s: 1.2 }); send('rna', [pin, pin.clone().add(V(.8, -.6, .8)), pin.clone().add(V(1.9, -1.6, .9))], 2, 5, { from: .4 }); }],
@@ -291,6 +332,23 @@ function stage(key) {
     reuse: [{ p: lys, r: 4, az: 0, el: .05 }, () => { scatter('bits', lys.clone().add(V(0, 0, .6)), 22, 4, 5); }],
   };
   return S[key];
+}
+function plantStages({ C, MITO, VAC, GC, onCell, onWall, OPEN, A, CHL }) {
+  const over = (f, d) => A(onWall(f, d), 0, 0, 1.4);
+  return {
+    'sun-in': [{ p: C, r: 2.6, az: .1, el: .05 }, () => { for (let i = 0; i < 9; i++) { const e = A(C, -1.1 + i * .28, i % 2 ? .15 : -.15, .1); send('photon', [A(e, -3.2, 3.9, 4.8), e], 1, 2.6, { spin: 0 }); movers.at(-1).ph = i * 4 % 9 / 9; } }],
+    'sun-mix': [{ p: C, r: 3.2, az: .1, el: .05 }, () => { send('water', [A(C, -3.4, -2.6, 2), A(C, -1.8, -1.4, 1.5), A(C, -.5, 0, .3)], 5, 5, { to: .5 }); send('co2', [A(C, 3, 3.4, 3), A(C, 1.8, 1.6, 1.8), A(C, .6, .1, .3)], 5, 5, { to: .5 }); }],
+    'sun-split': [{ p: C, r: 2.6, az: .1, el: .05 }, () => { send('water', [A(C, -2.6, -1.8, 1.6), A(C, -1, -.4, .5), A(C, -.5, 0, .3)], 4, 4, { to: .3 }); scatter('oxygen', A(C, .1, 0, .3), 14, 3, 4); }],
+    'sun-sugar': [{ p: C, r: 3, az: .1, el: .05 }, () => scatter('sugar', A(C, 0, 0, .25), 12, 3, 5, { from: .2 })],
+    'sun-use': [null, () => { for (const i of [0, 1, 3, 4, 6]) scatter('sugar', A(CHL[i][0], 0, 0, .4), 6, 5, 7, { s: 1.4 }); }],
+    dry: [null, () => { cell.vac.want = .72; }],
+    drink: [null, () => { cell.vac.want = 1; for (let i = 0; i < 20; i++) { const f = i / 20 * 2 * Math.PI, w = over(f, 1.2), m = A(onCell(OPEN, f, -.2), 0, 0, 1), e = m.clone().lerp(VAC, .55); e.z = 2.6; send('water', [w, m, e], 1, 5, { s: 1.6, to: .7 }); movers.at(-1).ph = i * 7 % 20 / 20; } }],
+    full: [null, () => { cell.vac.want = 1.035; }],
+    hold: [{ p: onWall(.5, -.4), r: 4, az: -.25, el: -.15 }, () => { cell.vac.want = 1.035; for (let i = 0; i < 6; i++) { const f = .1 + i * .16, a = A(onCell(OPEN, f, -1.6), 0, 0, 1.2), b = A(onCell(OPEN, f, -.1), 0, 0, 1); send('water', [a, b, a], 1, 4, { s: 1.2 }); movers.at(-1).ph = i / 6; } }],
+    'to-wall': [{ p: GC.clone().lerp(onWall(1.95, 0), .5), r: 3.2, az: .1, el: .1 }, () => { const b = onCell(OPEN, 1.95, -.2); send('cargo', [A(GC, .6, .4, 1.2), A(b, -.1, -.9, .6), A(b, 0, 0, .3)], 4, 5, { s: .9 }); send('protein', [A(b, 0, 0, .3), A(onWall(1.95, -.5), 0, 0, .4)], 4, 5, { s: .9 }); }],
+    spin: [{ p: onWall(1.1, -.4), r: 2.8, az: -.1, el: .2 }, () => { for (let r = 0; r < 3; r++) send('sugar', [0, 1, 2, 3, 4].map(k => A(onWall(.85 + k * .13, -.25 - r * .24), 0, 0, .3)), 9, 9, { s: .8, spin: 0 }); }],
+    tunnel: [{ p: onWall(PD, -.4), r: 2.4, az: .15, el: .2 }, () => { const a = A(onCell(OPEN, PD, -1), 0, 0, .5), b = A(onWall(PD, 1.6), 0, 0, .5); send('sugar', [a, a.clone().lerp(b, .5), b], 4, 5, { s: .8 }); send('protein', [b, b.clone().lerp(a, .5), a], 3, 6, { s: .8 }); }],
+  };
 }
 function moveAll(t) {
   for (const m of movers) {
@@ -313,8 +371,11 @@ function endScn() { clearMovers(); st.scn = null; st.hl = []; mark(null); docume
 function startQuest() {
   if (st.scn) endScn(); if (!cell) return;
   st.sel = null; dossier(); mark('quest'); document.body.classList.add('quest');
-  const order = QUEST.map((_, i) => i); for (let i = order.length - 1; i; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-  st.quest = { order: order.slice(0, 10), i: 0, res: [], tries: 0, done: false }; ask();
+  const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // ten questions, always with the ones that only fit this kind of cell
+  const own = [], any = []; QUEST.forEach((q, i) => { if (!q[2]) any.push(i); else if (q[2] === kind) own.push(i); });
+  const order = mix([...own, ...mix(any)].slice(0, 10));
+  st.quest = { order, i: 0, res: [], tries: 0, done: false }; ask();
 }
 function dots() { const q = st.quest; $('#stDots').innerHTML = q.order.map((_, j) => `<i class="${q.res[j] === 1 ? 'ok' : q.res[j] === 0 ? 'no' : j === q.i ? 'on' : ''}"></i>`).join(''); }
 function ask() {
@@ -354,11 +415,11 @@ function frame(now) {
 }
 function start() {
   if (!renderer) { // no 3D on this device: the list and the facts still work
-    document.body.classList.add('no3d'); $('#loadTxt').textContent = 'This device cannot show the 3D cell, but you can still read about every part in the list.'; $('[data-ms=quest]').remove(); resize(); dossier(); return;
+    document.body.classList.add('no3d'); $('#loadTxt').textContent = 'This device cannot show the 3D cell, but you can still read about every part in the list.'; lists(); $('#kind').remove(); resize(); dossier(); return;
   }
-  setupScene(); makeSpots(); makeLabels(); dossier(); resize(); addEventListener('resize', resize);
-  document.fonts?.ready.then(() => { layout(); reframe(); });
-  const id = location.hash.slice(1); if (P[id]) select(id); requestAnimationFrame(frame);
+  const [k, id] = readHash(); setWords(k); setupScene(); useCell(k); lists(); makeLabels(); dossier(); resize(); addEventListener('resize', resize);
+  document.fonts?.ready.then(() => { measure(); layout(); reframe(); });
+  if (id) select(id); requestAnimationFrame(frame);
   $('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 500);
 }
 setTimeout(start, 30); // let the loading text show first
