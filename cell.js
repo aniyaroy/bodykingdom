@@ -120,7 +120,7 @@ function makeSpots() {
     ribosomes: { p: N(V(1.6, -5.0, 1.4)), r: 1.3 * ns, az: .1, el: .15, lab: N(V(2.2, -4.1, 1.9)) },
     'smooth-er': { p: SC, r: 2.9 * ss, az: .15, el: 0, lab: SC.clone().add(V(.7, -.6, .8).multiplyScalar(ss)) },
     golgi: { p: GC, r: 3.1 * gs, az: -.1, el: .25, lab: GC.clone().add(V(.4, .8, 1.2).multiplyScalar(gs)) },
-    vesicles: { p: GC.clone().add(V(1.6, 2.2, .3).multiplyScalar(gs)), r: 2.0, az: 0, el: .1, lab: VES.clone().add(V(0, 0, .15)) },
+    vesicles: { p: VES.clone(), r: 2.0, az: 0, el: .1, lab: VES.clone().add(V(0, 0, .15)) },
     mitochondria: { p: MITO[0][0], r: 2.4, az: .12, el: .08, lab: MITO[0][0].clone().add(V(.5, .1, .4)) },
     peroxisomes: { p: PER[0][0], r: 1.2, az: 0, el: .1, lab: PER[0][0].clone().add(V(.1, -.1, .2)) },
     ...(plant ? {} : { lysosomes: { p: LYS[0][0], r: 1.5, az: 0, el: .1, lab: LYS[0][0].clone().add(V(0, .1, .3)) } }),
