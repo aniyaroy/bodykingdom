@@ -11,6 +11,7 @@ An interactive, game-style map of the human body. Switch 13 body systems on and 
 - **Missions** follow the body through one event, stop by stop: Eat pizza, Sprint, Catch a cold, Drink water, Fall asleep, Cut a finger, Candy rush, Get scared, Hold your breath, Break a bone and Growth spurt.
 - **Ask the body anything**: type what happens ("I get stung by a bee") and an AI builds a mission for it on the map. To try it on your own computer with your Claude subscription, run `node local/serve.mjs` (see [`local/`](local/README.md)). For the public site, it needs the small server in [`worker/`](worker/README.md). Without either one, the Ask bar uses the built-in missions.
 - **Age slider**: make the body younger or older, from newborn to 90. Proportions, height, heart rate and breathing change, growth plates glow in children, and a card explains what is different at each stage.
+- **Inside a cell** (`cell.html`): a 3D human cell, cut open. Turn it, zoom in, click 16 parts, follow missions (make a protein, turn sugar into energy, a cold virus breaks in, recycle a worn-out part) and play the Organelle quest. Link straight to a part with `cell.html#mitochondria`.
 - **Organ quest**: 10 questions, click the answer on the body, and build a streak.
 
 ## Run it locally
@@ -27,8 +28,12 @@ Then open http://localhost:8000.
 
 The organ shapes come from real 3D anatomy. They were projected to a 2D front view and rendered into one shaded layer per system. Clickable outlines and flow routes were then traced from those layers. The scripts are in [`pipeline/`](pipeline/).
 
+The cell is different: its shapes are generated in the browser by `cell-model.js`, so it needs no model files. It is drawn by hand from textbook descriptions and is not to scale.
+
 ## Credits and licenses
 
 - Anatomy: **BodyParts3D © The Database Center for Life Science (DBCLS)**, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Obtained via the [`open-anatomy-3d`](https://www.npmjs.com/package/open-anatomy-3d) package. The images in `img/` and the shapes in `data.json` are adapted from it and stay under CC BY 4.0.
 - Facts are based on OpenStax *Anatomy and Physiology 2e*.
+- 3D drawing: [three.js](https://threejs.org) r184, MIT License, bundled in `vendor/three/`.
+- Cell counts and sizes: OpenStax chapter 3 and the [BioNumbers](https://bionumbers.hms.harvard.edu) database.
 - Code: MIT License (see `LICENSE`).
