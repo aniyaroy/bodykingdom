@@ -11,6 +11,7 @@ An interactive, game-style map of the human body. Switch 13 body systems on and 
 - **Missions** follow the body through one event, stop by stop: Eat pizza, Sprint, Catch a cold, Drink water, Fall asleep, Cut a finger, Candy rush, Get scared, Hold your breath, Break a bone and Growth spurt.
 - **Ask the body anything**: type what happens ("I get stung by a bee") and an AI builds a mission for it on the map. To try it on your own computer with your Claude subscription, run `node local/serve.mjs` (see [`local/`](local/README.md)). For the public site, it needs the small server in [`worker/`](worker/README.md). Without either one, the Ask bar uses the built-in missions.
 - **Age slider**: make the body younger or older, from newborn to 90. Proportions, height, heart rate and breathing change, growth plates glow in children, and a card explains what is different at each stage.
+- **Cartoon look**: the Cartoon button in the top bar swaps the realistic body for a friendly character with bold, simplified organs. Clicking, missions, the quest and the age slider all work in both looks, and the browser remembers your choice.
 - **Inside a cell** (`cell.html`): a 3D human cell, cut open. Turn it, zoom in, click 16 parts, follow missions (make a protein, turn sugar into energy, a cold virus breaks in, recycle a worn-out part) and play the Organelle quest. Link straight to a part with `cell.html#mitochondria`.
 - **Organ quest**: 10 questions, click the answer on the body, and build a streak.
 
@@ -27,6 +28,8 @@ Then open http://localhost:8000.
 ## How the anatomy was made
 
 The organ shapes come from real 3D anatomy. They were projected to a 2D front view and rendered into one shaded layer per system. Clickable outlines and flow routes were then traced from those layers. The scripts are in [`pipeline/`](pipeline/).
+
+The cartoon body is hand-placed in `toon.js` on the same map, so its organs sit roughly where the real ones do. Sizes and proportions are simplified.
 
 The cell is different: its shapes are generated in the browser by `cell-model.js`, so it needs no model files. It is drawn by hand from textbook descriptions and is not to scale.
 

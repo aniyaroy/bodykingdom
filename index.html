@@ -81,6 +81,10 @@ html[data-skin=atlas] .seg button{font-size:15px;font-style:italic}
 .seg button svg{width:14px;height:14px;vertical-align:-2px}
 .clock{font:600 15px/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink);padding:0 6px;min-width:94px;text-align:right}
 
+#toonBtn{display:flex;align-items:center;gap:7px;height:34px;padding:0 11px;border:1px solid var(--line);background:transparent;border-radius:var(--r);font:600 12px/1 var(--f-head);text-transform:var(--head-case);letter-spacing:.06em;color:var(--mute)}
+#toonBtn:hover{color:var(--ink)}#toonBtn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#toonBtn svg{width:16px;height:16px}
+
 /* rail */
 #rail{top:var(--top,86px);left:12px;bottom:12px;width:230px;display:flex;flex-direction:column;padding:12px 10px;gap:8px}
 #rail .row{display:flex;justify-content:space-between;align-items:center;padding:0 4px}
@@ -202,7 +206,7 @@ body.scn #feed,body.web #feed{display:none}
 @media (max-width:860px){
 #top{left:8px;right:8px;top:8px;height:50px;padding:6px 8px 6px 12px;gap:8px}
 .brand b{font-size:16px}.brand small,.vitals,.clock{display:none}
-.ctl{margin-left:auto;gap:5px}.seg a{padding:0 9px;height:30px;font-size:11px}.seg button{padding:0 7px;height:30px;min-width:30px;font-size:10.5px}
+#toonBtn{height:32px;padding:0 7px}#toonBtn span{display:none}.ctl{margin-left:auto;gap:5px}.seg a{padding:0 9px;height:30px;font-size:11px}.seg button{padding:0 7px;height:30px;min-width:30px;font-size:10.5px}
 #rail{left:8px;right:8px;top:auto;bottom:calc(var(--cmdh,130px) - 8px);width:auto;max-height:none;flex-direction:row;align-items:center;padding:5px;gap:6px}
 #sys{flex-direction:row;overflow-x:auto;scrollbar-width:none}#sys::-webkit-scrollbar{display:none}
 .sy{grid-template-columns:34px}.sy .nm,.sy .eye,.sy .flag,#rail .row,.note{display:none}
@@ -261,6 +265,7 @@ html[data-skin=atlas] #age .ageticks button{font-size:12px;font-style:italic;let
   <div class="vitals" id="vitals"></div>
   <div class="ctl">
     <nav class="seg place" aria-label="Part of Body Kingdom"><a href="index.html" aria-current="page">Body</a><a href="cell.html">Cell</a></nav>
+    <button id="toonBtn" aria-pressed="false" aria-label="Cartoon look" title="Switch between the real body and a cartoon body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.4 3 4 3s3-1 4-3M9 9v1M15 9v1"/></svg><span>Cartoon</span></button>
     <div class="seg" role="group" aria-label="Time speed">
       <button data-speed="0" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg></button>
       <button data-speed="1" aria-pressed="true">1×</button>
@@ -302,6 +307,7 @@ html[data-skin=atlas] #age .ageticks button{font-size:12px;font-style:italic;let
 </div>
 <canvas id="mini" aria-label="Mini map: click to jump"></canvas>
 <div id="tip"></div>
+<script src="toon.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
