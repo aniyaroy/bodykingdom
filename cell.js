@@ -46,7 +46,7 @@ let nucLight; const built = {};
 // each cell is built the first time it is shown, then kept
 function useCell(k) {
   if (cell) cell.group.visible = false;
-  cell = built[k] ||= buildCell(scene, Math.min(innerWidth, innerHeight) < 600, k);
+  cell = built[k] ||= buildCell(scene, k);
   cell.group.visible = true; cell.animate(T); nucLight.position.copy(cell.at.nuc(V(1, .6, 3.4)));
   renderer.shadowMap.needsUpdate = true; makeSpots();
 }
@@ -107,9 +107,9 @@ function placeCamera(dt, t) {
 }
 
 // Where to look for each part: centre, radius to show, and angle.
-let SPOT = {}; const PD = 6 / 18 * 2 * Math.PI + .12; // one of the tunnels in the wall
+let SPOT = {}; const PD = 4 / 12 * 2 * Math.PI + .12; // one of the tunnels in the wall
 function makeSpots() {
-  const { CEN, GC, SC, nucleolus, track, onCell, OPEN, MITO, LYS, PER, CHL, VAC, onWall, nuc: N, ns, gs, ss } = cell.at, plant = kind === 'plant';
+  const { CEN, GC, SC, nucleolus, track, onCell, OPEN, MITO, LYS, PER, VES, CHL, VAC, onWall, nuc: N, ns, gs, ss } = cell.at, plant = kind === 'plant';
   SPOT = {
     membrane: { p: onCell(OPEN, -.12, -.3), r: 2.6, az: -.35, el: .1, lab: onCell(OPEN, .72, -.2) },
     nucleus: { p: N(V(.6, .2, 1.2)), r: 4.6 * ns, az: .3, el: .14, lab: N(V(-1.9, 2.0, 1.9)) },
@@ -120,7 +120,7 @@ function makeSpots() {
     ribosomes: { p: N(V(1.6, -5.0, 1.4)), r: 1.3 * ns, az: .1, el: .15, lab: N(V(2.2, -4.1, 1.9)) },
     'smooth-er': { p: SC, r: 2.9 * ss, az: .15, el: 0, lab: SC.clone().add(V(.7, -.6, .8).multiplyScalar(ss)) },
     golgi: { p: GC, r: 3.1 * gs, az: -.1, el: .25, lab: GC.clone().add(V(.4, .8, 1.2).multiplyScalar(gs)) },
-    vesicles: { p: GC.clone().add(V(1.6, 2.2, .3).multiplyScalar(gs)), r: 2.0, az: 0, el: .1, lab: GC.clone().add(V(2.6, -1.6, .4).multiplyScalar(gs)) },
+    vesicles: { p: GC.clone().add(V(1.6, 2.2, .3).multiplyScalar(gs)), r: 2.0, az: 0, el: .1, lab: VES.clone().add(V(0, 0, .15)) },
     mitochondria: { p: MITO[0][0], r: 2.4, az: .12, el: .08, lab: MITO[0][0].clone().add(V(.5, .1, .4)) },
     peroxisomes: { p: PER[0][0], r: 1.2, az: 0, el: .1, lab: PER[0][0].clone().add(V(.1, -.1, .2)) },
     ...(plant ? {} : { lysosomes: { p: LYS[0][0], r: 1.5, az: 0, el: .1, lab: LYS[0][0].clone().add(V(0, .1, .3)) } }),
@@ -253,7 +253,7 @@ $('#lblBtn').onclick = e => { st.labels = !st.labels; e.currentTarget.setAttribu
 const chips = ids => `<div class="chips">${ids.map(i => `<button class="chip" data-go="${i}" style="--c:${P[i].c}"><i></i>${P[i].n}</button>`).join('')}</div>`;
 function dossier() {
   const p = P[st.sel], K = KINDS[kind];
-  $('#dos').innerHTML = p ? `<button id="dosX" aria-label="Close"></button><div class="tag" style="--c:${p.c}"><i></i><span class="hd">${p.job}</span></div><h2>${p.n}</h2><p>${p.does}</p><p class="like" style="--c:${p.c}"><b>Think of it as:</b> ${p.like}</p>${p.st.map(([a, b]) => `<div class="st"><span>${a}</span><b>${b}</b></div>`).join('')}<details><summary>Go deeper</summary><p>${p.deep}</p></details><div class="hd">Works with</div>${chips(p.to)}`
+  $('#dos').innerHTML = p ? `<button id="dosX" aria-label="Close"></button><div class="tag" style="--c:${p.c}"><i></i><span class="hd">${p.job}</span></div><h2>${p.n}</h2><p>${p.does}</p><div class="spot" style="--c:${p.c}"><div class="hd">How to spot it</div><ul>${p.spot.map(x => `<li>${x.replace(/^(Mix-up|Clue words):/, '<b>$1:</b>')}</li>`).join('')}</ul></div><p class="like" style="--c:${p.c}"><b>Think of it as:</b> ${p.like}</p>${p.st.map(([a, b]) => `<div class="st"><span>${a}</span><b>${b}</b></div>`).join('')}<details><summary>Go deeper</summary><p>${p.deep}</p></details><div class="hd">Works with</div>${chips(p.to)}`
     : `<div class="tag" style="--c:var(--accent)"><i></i><span class="hd">Inside a cell</span></div><h2>${K.title}</h2><p>${K.intro}</p><p>Drag to turn the cell, scroll to zoom, and click any part. Then try a mission below.</p><div class="hd">Good places to start</div>${chips(K.start)}`;
   $('#dos').scrollTop = 0;
   document.querySelectorAll('.pt').forEach(b => { const on = b.dataset.go === st.sel; b.setAttribute('aria-current', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
@@ -387,7 +387,7 @@ function answer(h) {
   const q = st.quest; if (q.done || q.i >= q.order.length || !h) return; const want = QUEST[q.order[q.i]][1];
   if (want.includes(h.id)) { settle(q.tries ? 0 : 1, `${q.tries ? 'Found it' : 'Yes'}. ${P[want[0]].n}: ${P[want[0]].does}`, want[0], h.point); return; }
   q.tries++; if (q.tries >= 3) settle(0, `It was here. ${P[want[0]].n}: ${P[want[0]].does}`, want[0]);
-  else $('#stText').textContent = `That is ${h.id === 'cytoplasm' ? 'the cytoplasm' : P[h.id].n}. Try again.`;
+  else $('#stText').textContent = `That is ${h.id === 'cytoplasm' ? 'the cytoplasm' : P[h.id].n}. Look for this: ${P[want[0]].spot[0]}`;
 }
 function settle(ok, text, id, point) {
   const q = st.quest; q.done = true; q.res[q.i] = ok; dots(); st.hl = [id]; $('#stText').textContent = text; $('#stNext').textContent = q.i === q.order.length - 1 ? 'See score' : 'Next question';
