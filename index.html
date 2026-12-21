@@ -76,6 +76,8 @@ html[data-skin=vital] .vt em{font-size:16px;font-weight:500}
 .seg button{background:transparent;border:0;padding:0 10px;height:32px;min-width:34px;font:600 12px/1 var(--f-head);text-transform:var(--head-case);letter-spacing:.06em;color:var(--mute)}
 html[data-skin=atlas] .seg button{font-size:15px;font-style:italic}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.seg a{display:grid;place-items:center;padding:0 12px;height:32px;font:600 12px/1 var(--f-head);text-transform:var(--head-case);letter-spacing:.06em;color:var(--mute);text-decoration:none}
+.seg a:hover{color:var(--ink)}.seg a[aria-current]{background:var(--accent);color:var(--accent-ink)}
 .seg button svg{width:14px;height:14px;vertical-align:-2px}
 .clock{font:600 15px/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink);padding:0 6px;min-width:94px;text-align:right}
 
@@ -200,7 +202,7 @@ body.scn #feed,body.web #feed{display:none}
 @media (max-width:860px){
 #top{left:8px;right:8px;top:8px;height:50px;padding:6px 8px 6px 12px;gap:8px}
 .brand b{font-size:16px}.brand small,.vitals,.clock{display:none}
-.ctl{margin-left:auto;gap:5px}.seg button{padding:0 7px;height:30px;min-width:30px;font-size:10.5px}
+.ctl{margin-left:auto;gap:5px}.seg a{padding:0 9px;height:30px;font-size:11px}.seg button{padding:0 7px;height:30px;min-width:30px;font-size:10.5px}
 #rail{left:8px;right:8px;top:auto;bottom:calc(var(--cmdh,130px) - 8px);width:auto;max-height:none;flex-direction:row;align-items:center;padding:5px;gap:6px}
 #sys{flex-direction:row;overflow-x:auto;scrollbar-width:none}#sys::-webkit-scrollbar{display:none}
 .sy{grid-template-columns:34px}.sy .nm,.sy .eye,.sy .flag,#rail .row,.note{display:none}
@@ -258,6 +260,7 @@ html[data-skin=atlas] #age .ageticks button{font-size:12px;font-style:italic;let
   <div class="brand"><b>Body Kingdom</b><small>Subject: sample body, age 13 · Explorer level</small></div>
   <div class="vitals" id="vitals"></div>
   <div class="ctl">
+    <nav class="seg place" aria-label="Part of Body Kingdom"><a href="index.html" aria-current="page">Body</a><a href="cell.html">Cell</a></nav>
     <div class="seg" role="group" aria-label="Time speed">
       <button data-speed="0" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg></button>
       <button data-speed="1" aria-pressed="true">1×</button>
