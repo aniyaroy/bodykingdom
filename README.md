@@ -7,7 +7,7 @@ An interactive, game-style map of the human body. Switch 13 body systems on and 
 ## What you can do
 
 - **Explore 13 systems**: the 11 in the Texas grade 7 science standards (TEKS 7.13A), plus lymphatic and sensory.
-- **Cartoon look**: the Cartoon button in the top bar swaps the realistic body for a friendly character with bold, simplified organs. Clicking, missions, the quest and the age slider all work in both looks, and the browser remembers your choice.
+- **Simple look**: the Simple button in the top bar swaps the detailed 3D body for a clean, flat diagram that is easier to read. Clicking, missions, the quest, the age slider and the zoom into tissues work in both looks, and the browser remembers your choice.
 - **Show connections** to see how the systems trade oxygen, food, signals and hormones.
 - **Missions** follow the body through one event, stop by stop: Eat pizza, Sprint, Catch a cold, Drink water, Fall asleep, Cut a finger, Candy rush, Get scared, Hold your breath, Break a bone and Growth spurt.
 - **Ask the body anything**: type what happens ("I get stung by a bee") and an AI builds a mission for it on the map. To try it on your own computer with your Claude subscription, run `node local/serve.mjs` (see [`local/`](local/README.md)). For the public site, it needs the small server in [`worker/`](worker/README.md). Without either one, the Ask bar uses the built-in missions.
@@ -30,7 +30,7 @@ Then open http://localhost:8000.
 
 The organ shapes come from real 3D anatomy. They were projected to a 2D front view and rendered into one shaded layer per system. Clickable outlines and flow routes were then traced from those layers. The scripts are in [`pipeline/`](pipeline/).
 
-The cartoon body is hand-placed in `toon.js` on the same map, so its organs sit roughly where the real ones do. Sizes and proportions are simplified.
+The simple body is hand-placed in `simple.js` on the same map, so its organs sit roughly where the real ones do. Shapes and sizes are simplified.
 
 The cell is different: its shapes are generated in the browser by `cell-model.js`, so it needs no model files. It is drawn by hand from textbook descriptions and is not to scale.
 

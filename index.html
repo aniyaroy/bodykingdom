@@ -81,9 +81,9 @@ html[data-skin=atlas] .seg button{font-size:15px;font-style:italic}
 .seg button svg{width:14px;height:14px;vertical-align:-2px}
 .clock{font:600 15px/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink);padding:0 6px;min-width:94px;text-align:right}
 
-#toonBtn{display:flex;align-items:center;gap:7px;height:34px;padding:0 11px;border:1px solid var(--line);background:transparent;border-radius:var(--r);font:600 12px/1 var(--f-head);text-transform:var(--head-case);letter-spacing:.06em;color:var(--mute)}
-#toonBtn:hover{color:var(--ink)}#toonBtn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-#toonBtn svg{width:16px;height:16px}
+#simpleBtn{display:flex;align-items:center;gap:7px;height:34px;padding:0 11px;border:1px solid var(--line);background:transparent;border-radius:var(--r);font:600 12px/1 var(--f-head);text-transform:var(--head-case);letter-spacing:.06em;color:var(--mute)}
+#simpleBtn:hover{color:var(--ink)}#simpleBtn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#simpleBtn svg{width:16px;height:16px}
 
 /* rail */
 #rail{top:var(--top,86px);left:12px;bottom:12px;width:230px;display:flex;flex-direction:column;padding:12px 10px;gap:8px}
@@ -138,7 +138,7 @@ html[data-skin=nebula] .st u::after{box-shadow:0 0 8px var(--c)}
 .fact{border-top:1px solid var(--line);padding-top:10px;font-size:13px;color:var(--mute)}
 .fact b{color:var(--ink);font-weight:600}
 .src{font-size:11px;color:var(--mute)}
-html[data-toon] .src::after{content:' · Cartoon shapes are simplified.'}
+html[data-simple] .src::after{content:' · Shapes are simplified in this look.'}
 
 /* command bar */
 #cmd{left:50%;bottom:12px;transform:translateX(-50%);width:min(760px,calc(100% - 520px));padding:10px;display:flex;flex-direction:column;gap:8px}
@@ -207,7 +207,7 @@ body.scn #feed,body.web #feed{display:none}
 @media (max-width:860px){
 #top{left:8px;right:8px;top:8px;height:50px;padding:6px 8px 6px 12px;gap:8px}
 .brand b{font-size:16px}.brand small,.vitals,.clock{display:none}
-#toonBtn{height:32px;padding:0 7px}#toonBtn span{display:none}.ctl{margin-left:auto;gap:5px}.seg a{padding:0 9px;height:30px;font-size:11px}.seg button{padding:0 7px;height:30px;min-width:30px;font-size:10.5px}
+#simpleBtn{height:32px;padding:0 7px}#simpleBtn span{display:none}.ctl{margin-left:auto;gap:5px}.seg a{padding:0 9px;height:30px;font-size:11px}.seg button{padding:0 7px;height:30px;min-width:30px;font-size:10.5px}
 #rail{left:8px;right:8px;top:auto;bottom:calc(var(--cmdh,130px) - 8px);width:auto;max-height:none;flex-direction:row;align-items:center;padding:5px;gap:6px}
 #sys{flex-direction:row;overflow-x:auto;scrollbar-width:none}#sys::-webkit-scrollbar{display:none}
 .sy{grid-template-columns:34px}.sy .nm,.sy .eye,.sy .flag,#rail .row,.note{display:none}
@@ -281,7 +281,7 @@ body.mic #micbar{display:flex}body.mic #age,body.mic #feed,body.mic #mini,body.m
   <div class="vitals" id="vitals"></div>
   <div class="ctl">
     <nav class="seg place" aria-label="Part of Body Kingdom"><a href="index.html" aria-current="page">Body</a><a href="cell.html">Cell</a></nav>
-    <button id="toonBtn" aria-pressed="false" aria-label="Cartoon look" title="Switch between the real body and a cartoon body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.4 3 4 3s3-1 4-3M9 9v1M15 9v1"/></svg><span>Cartoon</span></button>
+    <button id="simpleBtn" aria-pressed="false" aria-label="Simple look" title="Switch between the detailed body and a simpler one"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="5" r="2.6"/><path d="M12 9.5v6M6.5 11.5h11M12 15.5l-3.5 6M12 15.5l3.5 6"/></svg><span>Simple</span></button>
     <div class="seg" role="group" aria-label="Time speed">
       <button data-speed="0" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg></button>
       <button data-speed="1" aria-pressed="true">1×</button>
@@ -325,7 +325,7 @@ body.mic #micbar{display:flex}body.mic #age,body.mic #feed,body.mic #mini,body.m
 </div>
 <canvas id="mini" aria-label="Mini map: click to jump"></canvas>
 <div id="tip"></div>
-<script src="toon.js"></script>
+<script src="simple.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
