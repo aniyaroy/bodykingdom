@@ -13,7 +13,7 @@ An interactive, game-style map of the human body. Switch 13 body systems on and 
 - **Ask the body anything**: type what happens ("I get stung by a bee") and an AI builds a mission for it on the map. To try it on your own computer with your Claude subscription, run `node local/serve.mjs` (see [`local/`](local/README.md)). For the public site, it needs the small server in [`worker/`](worker/README.md). Without either one, the Ask bar uses the built-in missions.
 - **Age slider**: make the body younger or older, from newborn to 90. Proportions, height, heart rate and breathing change, growth plates glow in children, and a card explains what is different at each stage.
 - **Zoom to tissues and cells**: point at any organ and keep zooming in. The map opens the organ's tissue, then its cells, with labels, facts and a scale bar. There are 19 kinds of tissue, from villi to rods and cones.
-- **Inside a cell** (`cell.html`): a 3D animal cell and plant cell, cut open, with a switch between them. Turn it, zoom in, click the parts, read how to spot each one in a quiz, follow four missions for each kind (make a protein, a cold virus breaks in, make sugar from sunlight, wilt and recover and more) and play the Organelle quest. Link straight to a cell or a part with `cell.html#mitochondria`, `cell.html#plant` or `cell.html#plant-mitochondria`.
+- **Inside a cell** (`cell.html`): a 3D animal cell, plant cell and cancer cell, cut open, with a switch between them. The cancer cell also shows the tumor cells, blood vessel and killer T cell around it. Turn it, zoom in, click the parts, read how to spot each one in a quiz, follow four missions for each kind (make a protein, how cancer starts, a cold virus breaks in, make sugar from sunlight, wilt and recover and more) and play the Organelle quest. Link straight to a cell or a part with `cell.html#mitochondria`, `cell.html#plant`, `cell.html#cancer` or `cell.html#plant-mitochondria`.
 - **Organ quest**: 10 questions, click the answer on the body, and build a streak.
 
 ## Run it locally
@@ -40,5 +40,6 @@ The cell is different: its shapes are generated in the browser by `cell-model.js
 - Tissue and cell close-ups in `img/micro/` are original illustrations, rendered from the scenes in `pipeline/micro/`. Colors are added and sizes are approximate.
 - Facts are based on OpenStax *Anatomy and Physiology 2e*.
 - 3D drawing: [three.js](https://threejs.org) r184, MIT License, bundled in `vendor/three/`.
+- Cancer cell facts: the [National Cancer Institute](https://www.cancer.gov/about-cancer/understanding/what-is-cancer) and the [American Cancer Society](https://www.cancer.org/cancer/understanding-cancer.html).
 - Cell counts and sizes: OpenStax chapter 3 and the [BioNumbers](https://bionumbers.hms.harvard.edu) database.
 - Code: MIT License (see `LICENSE`).

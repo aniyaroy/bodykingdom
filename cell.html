@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Body Kingdom: inside a cell</title>
-<meta name="claude:search" content="An interactive 3D animal cell and plant cell, cut open so you can look inside. You switch between them, turn and zoom, click parts such as the nucleus, mitochondria, chloroplasts and cell wall for facts, follow missions such as making a protein or making sugar from sunlight, and take a quiz. It looks like a dark sci-fi strategy game and belongs to Body Kingdom.">
+<meta name="claude:search" content="An interactive 3D animal cell, plant cell and cancer cell, cut open so you can look inside. You switch between them, turn and zoom, click parts such as the nucleus, mitochondria, chloroplasts and cell wall for facts, follow missions such as making a protein or making sugar from sunlight, and take a quiz. It looks like a dark sci-fi strategy game and belongs to Body Kingdom.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="cell.css">
@@ -23,12 +23,12 @@
   </div>
 </header>
 
-<div id="kind" class="pn" role="group" aria-label="Kind of cell"><button data-kind="animal" aria-pressed="true">Animal cell</button><button data-kind="plant" aria-pressed="false">Plant cell</button></div>
+<div id="kind" class="pn" role="group" aria-label="Kind of cell"><button data-kind="animal" aria-pressed="true">Animal cell</button><button data-kind="plant" aria-pressed="false">Plant cell</button><button data-kind="cancer" aria-pressed="false">Cancer cell</button></div>
 
 <nav id="rail" class="pn" aria-label="Parts of the cell">
   <div class="row"><span class="hd">Parts of the cell</span><button id="whole">Whole cell</button></div>
   <ul id="list"></ul>
-  <div class="note">TX = in the Texas grade 8 list (TEKS 8.13A). Sizes are not to scale: tiny parts are drawn much bigger so you can see them.</div>
+  <div class="note" id="note"></div>
 </nav>
 
 <aside id="dos" class="pn" aria-live="polite"></aside>
