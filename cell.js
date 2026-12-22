@@ -254,10 +254,10 @@ const chips = ids => `<div class="chips">${ids.map(i => `<button class="chip" da
 function dossier() {
   const p = P[st.sel], K = KINDS[kind];
   $('#dos').innerHTML = p ? `<button id="dosX" aria-label="Close"></button><div class="tag" style="--c:${p.c}"><i></i><span class="hd">${p.job}</span></div><h2>${p.n}</h2><p>${p.does}</p><div class="spot" style="--c:${p.c}"><div class="hd">How to spot it</div><ul>${p.spot.map(x => `<li>${x.replace(/^(Mix-up|Clue words):/, '<b>$1:</b>')}</li>`).join('')}</ul></div><p class="like" style="--c:${p.c}"><b>Think of it as:</b> ${p.like}</p>${p.st.map(([a, b]) => `<div class="st"><span>${a}</span><b>${b}</b></div>`).join('')}<details><summary>Go deeper</summary><p>${p.deep}</p></details><div class="hd">Works with</div>${chips(p.to)}`
-    : `<div class="tag" style="--c:var(--accent)"><i></i><span class="hd">Inside a cell</span></div><h2>${K.title}</h2><p>${K.intro}</p><p>Drag to turn the cell, scroll to zoom, and click any part. Then try a mission below.</p><div class="hd">Good places to start</div>${chips(K.start)}`;
+    : '';
   $('#dos').scrollTop = 0;
   document.querySelectorAll('.pt').forEach(b => { const on = b.dataset.go === st.sel; b.setAttribute('aria-current', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
-  document.body.classList.toggle('dos-open', !!p);
+  document.body.classList.toggle('dos-open', !!p); document.body.classList.toggle('dos-none', !p);
 }
 // addresses: #mitochondria, #plant, #plant-mitochondria, #chloroplasts
 const hashNow = () => { const plant = kind === 'plant'; return st.sel ? '#' + (plant && !P[st.sel].only ? 'plant-' : '') + st.sel : plant ? '#plant' : ''; };
