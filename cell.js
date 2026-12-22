@@ -5,8 +5,9 @@ import { PARTS, MISSIONS, QUEST, KINDS } from './cell-data.js';
 const $ = s => document.querySelector(s);
 // the parts in the cell on screen, with the wording for that kind of cell
 let kind = 'animal', LIST = [], P = {};
+const fits = (p, k) => !p.only || [].concat(p.only).includes(k); // is this part in that kind of cell?
 function setWords(k) {
-  kind = k; LIST = PARTS.filter(p => !p.only || p.only === k).map(p => k === 'plant' && p.plant ? { ...p, ...p.plant } : p);
+  kind = k; LIST = PARTS.filter(p => fits(p, k)).map(p => p[k] ? { ...p, ...p[k] } : p);
   P = Object.fromEntries(LIST.map(p => [p.id, p])); for (const p of LIST) p.to = p.to.filter(i => P[i]);
 }
 setWords('animal');
@@ -69,7 +70,7 @@ function freeRect() {
 }
 const TAN = Math.tan(FOV / 2 * Math.PI / 180);
 const distFor = (hw, hh) => Math.max(hh / (TAN * free.h / H), hw / (TAN * free.w / H));
-const fitD = () => distFor(cell.at.R.x * 1.03, cell.at.R.y * 1.05) + 2;
+const fitD = () => { const r = cell.at.fit || cell.at.R; return distFor(r.x * 1.03, r.y * 1.05) + 2; };
 function layout() {
   document.documentElement.style.setProperty('--top', (box('#top').bottom + 10) + 'px');
   document.documentElement.style.setProperty('--cmdh', (H - box('#cmd').top + 10) + 'px');
@@ -109,7 +110,7 @@ function placeCamera(dt, t) {
 // Where to look for each part: centre, radius to show, and angle.
 let SPOT = {}; const PD = 4 / 12 * 2 * Math.PI + .12; // one of the tunnels in the wall
 function makeSpots() {
-  const { CEN, GC, SC, nucleolus, track, onCell, OPEN, MITO, LYS, PER, VES, CHL, VAC, onWall, nuc: N, ns, gs, ss } = cell.at, plant = kind === 'plant';
+  const { CEN, GC, SC, nucleolus, track, onCell, OPEN, MITO, LYS, PER, VES, CHL, VAC, onWall, nuc: N, ns, gs, ss, MUT, ARMS, main, branch, TC, NEI } = cell.at, plant = kind === 'plant', cancer = kind === 'cancer';
   SPOT = {
     membrane: { p: onCell(OPEN, -.12, -.3), r: 2.6, az: -.35, el: .1, lab: onCell(OPEN, .72, -.2) },
     nucleus: { p: N(V(.6, .2, 1.2)), r: 4.6 * ns, az: .3, el: .14, lab: N(V(-1.9, 2.0, 1.9)) },
@@ -126,7 +127,15 @@ function makeSpots() {
     ...(plant ? {} : { lysosomes: { p: LYS[0][0], r: 1.5, az: 0, el: .1, lab: LYS[0][0].clone().add(V(0, .1, .3)) } }),
     centrioles: { p: CEN, r: 1.6, az: .25, el: .3, lab: CEN.clone().add(V(.1, -.42, .4)) },
     cytoskeleton: { p: plant ? track : V(4.6, -.4, -.6), r: plant ? 3.4 : 5.2, az: -.15, el: .1, lab: track },
-    cytoplasm: { p: V(0, 0, 0), r: 9.6, az: -.2, el: .1, lab: plant ? V(-2.6, -4.2, 1.2) : V(-6.4, 3.4, -1.5) },
+    cytoplasm: { p: V(0, 0, 0), r: 9.6, az: -.2, el: .1, lab: plant ? V(-2.6, -4.2, 1.2) : cancer ? V(-.6, -6.3, 1.2) : V(-6.4, 3.4, -1.5) },
+    ...(cancer && {
+      mutations: { p: MUT[4], r: 2.9, az: .3, el: .12, lab: MUT[1] },
+      receptors: { p: onCell(OPEN + .1, 1.25, .4), r: 2.6, az: -.1, el: -.3, lab: onCell(OPEN + .05, 9.5 / 44 * 2 * Math.PI, .3) },
+      arms: { p: ARMS[0][2], r: 3.6, az: -.1, el: .1, lab: ARMS[0][2] },
+      vessel: { p: branch.getPoint(.3), r: 5.4, az: -.25, el: .05, lab: main.getPoint(.53).add(V(0, 0, 1.3)) },
+      tcell: { p: TC.clone().add(V(.8, -.3, -.6)), r: 3.4, az: .1, el: .1, lab: TC.clone().add(V(0, 0, 1.9)) },
+      neighbors: { p: NEI.clone(), r: 6.2, az: .25, el: .05, lab: NEI.clone().add(V(-.6, .6, 3.6)) },
+    }),
     ...(plant && {
       wall: { p: onWall(.5, -.4), r: 3.2, az: -.25, el: -.15, lab: onWall(.62, -.4) },
       chloroplasts: { p: CHL[0][0], r: 2.5, az: .1, el: .05, lab: CHL[0][0].clone().add(V(.72, .13, .1)) },
@@ -139,7 +148,7 @@ function makeSpots() {
 // ================= HIGHLIGHT =================
 function hot() { return st.hl.length ? st.hl : st.sel ? [st.sel] : []; }
 // parts drawn inside or on another part stay lit with it
-const WITH = { nucleus: ['pores', 'dna', 'nucleolus'], 'rough-er': ['ribosomes'], cytoplasm: PARTS.map(p => p.id) };
+const WITH = { nucleus: ['pores', 'dna', 'nucleolus', 'mutations'], dna: ['mutations'], mutations: ['dna'], 'rough-er': ['ribosomes'], cytoplasm: PARTS.map(p => p.id) };
 function lights(dt) {
   const on = hot(), lit = new Set(on.flatMap(i => [i, ...(WITH[i] || [])])), k = 1 - Math.pow(.01, dt);
   for (const id in cell.parts) for (const m of cell.parts[id]) {
@@ -213,7 +222,7 @@ addEventListener('keydown', e => {
 // ================= LABELS =================
 const LB = $('#labels'), NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); LB.append(svg);
 let ORDER = [];
-const RANK = ['wall', 'chloroplasts', 'vacuole', 'nucleus', 'mitochondria', 'golgi', 'rough-er', 'membrane', 'plasmodesmata', 'smooth-er', 'nucleolus', 'lysosomes', 'ribosomes', 'centrioles', 'dna', 'peroxisomes', 'vesicles', 'cytoskeleton', 'pores', 'cytoplasm'];
+const RANK = ['arms', 'tcell', 'vessel', 'receptors', 'mutations', 'neighbors', 'wall', 'chloroplasts', 'vacuole', 'nucleus', 'mitochondria', 'golgi', 'rough-er', 'membrane', 'plasmodesmata', 'smooth-er', 'nucleolus', 'lysosomes', 'ribosomes', 'centrioles', 'dna', 'peroxisomes', 'vesicles', 'cytoskeleton', 'pores', 'cytoplasm'];
 let LAB = {}; const tmp = V(0, 0, 0);
 function makeLabels() {
   for (const id in LAB) { LAB[id].e.remove(); LAB[id].l.remove(); }
@@ -226,7 +235,7 @@ function drawLabels() {
   const on = hot(), used = [], cx = free.x + free.w / 2, cy = free.y + free.h / 2, small = W < 860;
   const order = on.length ? ORDER.filter(i => on.includes(i) || WITH[on[0]]?.includes(i) && on[0] !== 'cytoplasm') : cam.d > fitD() * .8 ? ORDER.slice(0, small ? 6 : 9) : ORDER;
   for (const id of ORDER) {
-    const L = LAB[id]; let show = st.labels && !st.quest && order.includes(id), bx = 0, by = 0, x = 0, y = 0;
+    const L = LAB[id]; let show = st.labels && !st.quest && order.includes(id) && !(id === 'neighbors' && cell.crowd?.want < 1), bx = 0, by = 0, x = 0, y = 0;
     if (show) {
       tmp.copy(id === st.sel && view && ['membrane', 'vesicles'].includes(id) ? view.p : SPOT[id].lab).project(camera); x = (tmp.x + 1) / 2 * W; y = (1 - tmp.y) / 2 * H;
       show = tmp.z < 1 && x > free.x && x < free.x + free.w && y > free.y && y < free.y + free.h;
@@ -252,23 +261,24 @@ $('#lblBtn').onclick = e => { st.labels = !st.labels; e.currentTarget.setAttribu
 // ================= PANELS =================
 const chips = ids => `<div class="chips">${ids.map(i => `<button class="chip" data-go="${i}" style="--c:${P[i].c}"><i></i>${P[i].n}</button>`).join('')}</div>`;
 function dossier() {
-  const p = P[st.sel], K = KINDS[kind];
+  const p = P[st.sel];
   $('#dos').innerHTML = p ? `<button id="dosX" aria-label="Close"></button><div class="tag" style="--c:${p.c}"><i></i><span class="hd">${p.job}</span></div><h2>${p.n}</h2><p>${p.does}</p><div class="spot" style="--c:${p.c}"><div class="hd">How to spot it</div><ul>${p.spot.map(x => `<li>${x.replace(/^(Mix-up|Clue words):/, '<b>$1:</b>')}</li>`).join('')}</ul></div><p class="like" style="--c:${p.c}"><b>Think of it as:</b> ${p.like}</p>${p.st.map(([a, b]) => `<div class="st"><span>${a}</span><b>${b}</b></div>`).join('')}<details><summary>Go deeper</summary><p>${p.deep}</p></details><div class="hd">Works with</div>${chips(p.to)}`
     : '';
   $('#dos').scrollTop = 0;
   document.querySelectorAll('.pt').forEach(b => { const on = b.dataset.go === st.sel; b.setAttribute('aria-current', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
   document.body.classList.toggle('dos-open', !!p); document.body.classList.toggle('dos-none', !p);
 }
-// addresses: #mitochondria, #plant, #plant-mitochondria, #chloroplasts
-const hashNow = () => { const plant = kind === 'plant'; return st.sel ? '#' + (plant && !P[st.sel].only ? 'plant-' : '') + st.sel : plant ? '#plant' : ''; };
+// addresses: #mitochondria, #plant, #plant-mitochondria, #chloroplasts, #cancer, #cancer-nucleus
+const home = p => p.only ? [].concat(p.only)[0] : 'animal'; // the kind a bare #part opens
+const hashNow = () => st.sel ? '#' + (home(P[st.sel]) === kind ? '' : kind + '-') + st.sel : kind === 'animal' ? '' : '#' + kind;
 function readHash() {
-  let id = location.hash.slice(1), k = 'animal'; if (id === 'plant') return ['plant', null];
-  if (id.startsWith('plant-')) { k = 'plant'; id = id.slice(6); }
-  const p = PARTS.find(p => p.id === id); return [p?.only || k, p && (!p.only || p.only === k || k === 'animal') ? id : null];
+  const [, k, id] = location.hash.match(/^#(?:(plant|cancer|animal)(?:-|$))?(.*)$/) || [], p = PARTS.find(p => p.id === id);
+  if (!p) return [k || 'animal', null];
+  return k && fits(p, k) ? [k, id] : [home(p), id];
 }
 function lists() {
   const K = KINDS[kind];
-  $('#sub').textContent = K.sub; $('#stats').innerHTML = K.stats.map(([a, b]) => `<div><em>${a}</em><span>${b}</span></div>`).join('');
+  $('#sub').textContent = K.sub; $('#note').textContent = K.note; $('#stats').innerHTML = K.stats.map(([a, b]) => `<div><em>${a}</em><span>${b}</span></div>`).join('');
   $('#list').innerHTML = LIST.map(p => `<li><button class="pt" data-go="${p.id}" style="--c:${p.c}" aria-label="${p.n}: ${p.job}"><span class="ic">${p.ic}</span><span><b>${p.n.replace(' and vacuoles', '')}${p.tx ? '<span class="flag">TX</span>' : ''}</b><small>${p.job}</small></span></button></li>`).join('');
   $('#missions').innerHTML = (renderer ? `<button class="ms quest" data-ms="quest">Organelle quest</button>` : '') + Object.entries(MISSIONS).filter(([, m]) => m.kind === kind).map(([k, m]) => `<button class="ms" data-ms="${k}">${m.n}</button>`).join('');
   document.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === kind));
@@ -283,7 +293,7 @@ function select(id, point) {
   if (st.sel) {
     const s = SPOT[id]; view = s && { ...s };
     // clicking one of many (a mitochondrion, a lysosome) goes to that one
-    if (view && point && ['mitochondria', 'lysosomes', 'peroxisomes', 'vesicles', 'ribosomes', 'membrane', 'chloroplasts', 'wall', 'plasmodesmata'].includes(id)) { view.p = point.clone(); if (id === 'membrane' || id === 'wall') { view.az = Math.max(-.5, Math.min(.5, -point.x * .04)); view.el = Math.max(-.4, Math.min(.4, -point.y * .04)); } }
+    if (view && point && ['mitochondria', 'lysosomes', 'peroxisomes', 'vesicles', 'ribosomes', 'membrane', 'chloroplasts', 'wall', 'plasmodesmata', 'receptors', 'arms', 'mutations', 'neighbors'].includes(id)) { view.p = point.clone(); if (id === 'membrane' || id === 'wall') { view.az = Math.max(-.5, Math.min(.5, -point.x * .04)); view.el = Math.max(-.4, Math.min(.4, -point.y * .04)); } }
   } else view = null;
   reframe();
   try { history.replaceState(null, '', hashNow() || location.pathname + location.search); } catch { /* not allowed in some frames */ }
@@ -291,7 +301,7 @@ function select(id, point) {
 document.addEventListener('click', e => {
   if (e.target.id === 'dosX') { select(null); return; }
   const go = e.target.closest('[data-go]'); if (go) { if (st.scn) endScn(); select(go.dataset.go); return; }
-  const kd = e.target.closest('[data-kind]'); if (kd) { if (kd.dataset.kind !== kind) setKind(kd.dataset.kind, PARTS.some(p => p.id === st.sel && !p.only) ? st.sel : null); return; }
+  const kd = e.target.closest('[data-kind]'); if (kd) { if (kd.dataset.kind !== kind) setKind(kd.dataset.kind, PARTS.some(p => p.id === st.sel && fits(p, kd.dataset.kind)) ? st.sel : null); return; }
   const ms = e.target.closest('[data-ms]'); if (ms) { ms.dataset.ms === 'quest' ? startQuest() : startScn(ms.dataset.ms); }
 });
 addEventListener('hashchange', () => setKind(...readHash()));
@@ -300,7 +310,7 @@ const mark = k => document.querySelectorAll('.ms').forEach(b => b.classList.togg
 // ================= MISSIONS =================
 let movers = [];
 const curve = pts => new THREE.CatmullRomCurve3(pts);
-function clearMovers() { if (cell?.vac) cell.vac.want = 1; for (const m of movers) { scene.remove(m.o); m.o.geometry.dispose(); m.o.material.dispose(); } movers = []; }
+function clearMovers() { if (cell?.vac) cell.vac.want = 1; if (cell?.crowd) cell.crowd.want = 9; for (const m of movers) { scene.remove(m.o); m.o.geometry.dispose(); m.o.material.dispose(); } movers = []; }
 // n travellers of one kind along a path; grow makes them appear in place
 function send(kind, pts, n = 1, dur = 5, o = {}) { const c = curve(pts); for (let i = 0; i < n; i++) { const m = traveller(kind); scene.add(m); movers.push({ o: m, c, ph: i / n, dur, s: o.s || 1, from: o.from ?? 1, to: o.to ?? 1, hold: o.hold, spin: o.spin ?? .7 }); } }
 function scatter(kind, from, n, dist, dur, o) { for (let i = 0; i < n; i++) { const a = i * 2.4, q = dist * (.55 + .45 * ((i * 7 % n) / n)), e = V(from.x + Math.cos(a) * q, from.y + Math.sin(a) * q * .85, from.z + .8 + Math.sin(i * 1.7) * .8); e.x = Math.max(-9.6, Math.min(9.6, e.x)); e.y = Math.max(-7.4, Math.min(7.4, e.y)); send(kind, [from, from.clone().lerp(e, .5).add(V(0, 0, .8)), e], 1, dur, o); movers.at(-1).ph = i / n; } }
@@ -310,6 +320,7 @@ function stage(key) {
   const gate = onCell(OPEN, .12, -.3), out = gate.clone().add(V(1.6, .5, 3)), port = onCell(OPEN, 2.65, -.3), pin = port.clone().add(V(1.7, -.7, 1.1)), M = MITO[0][0], lys = V(2.3, 3.5, 1.1);
   const S = {
     ...(kind === 'plant' && plantStages({ C: CHL[0][0], MITO, VAC, GC, onCell, onWall, OPEN, A, CHL })),
+    ...(kind === 'cancer' && cancerStages({ ...cell.at, N, A })),
     'mrna-made': [{ p: N(.3, .4, 1.2), r: 2.8, az: .3, el: .15 }, () => send('mrna', [N(-1, .9, 1.3), N(0, 1.1, 2.0), N(1.1, .5, 2.3)], 2, 6, { from: .1 })],
     'mrna-out': [{ p: N(1.6, -1.8, 1.6), r: 3.4, az: .3, el: 0 }, () => send('mrna', [N(.6, .2, 2.1), N(1.5, -1.2, 2.3), N(2.3, -2.6, 2.1), N(2.0, -3.9, 2.0)], 2, 6)],
     build: [{ p: N(1.7, -4.7, 1.6), r: 2.0, az: .1, el: .15 }, () => { send('mrna', [N(.4, -4.0, 2.3), N(1.7, -4.2, 2.4), N(3.1, -3.9, 2.2)], 2, 8); send('protein', [N(1.7, -4.2, 2.3), N(1.6, -4.7, 2.2), N(1.8, -5.2, 2.0)], 3, 5, { from: .15 }); }],
@@ -350,6 +361,33 @@ function plantStages({ C, MITO, VAC, GC, onCell, onWall, OPEN, A, CHL }) {
     tunnel: [{ p: onWall(PD, -.4), r: 2.4, az: .15, el: .2 }, () => { const a = A(onCell(OPEN, PD, -1), 0, 0, .5), b = A(onWall(PD, 1.6), 0, 0, .5); send('sugar', [a, a.clone().lerp(b, .5), b], 4, 5, { s: .8 }); send('protein', [b, b.clone().lerp(a, .5), a], 3, 6, { s: .8 }); }],
   };
 }
+function cancerStages({ MUT, ARMS, BR, branch, main, TC, onCell, OPEN, N, A }) {
+  const few = n => { cell.crowd.want = n; }, along = (c, a, b) => [0, .25, .5, .75, 1].map(k => A(c.getPoint(a + (b - a) * k), 0, 0, 1.2));
+  const rec = i => onCell(OPEN + .05, (i + .5) / 44 * 2 * Math.PI, 1), dnaView = { p: MUT[4], r: 3.3, az: .3, el: .12 }, meet = onCell(OPEN, 2.62, -.2);
+  const lone = go => () => { few(0); go(); };
+  return {
+    slip: [dnaView, lone(() => { for (const [i, p] of MUT.entries()) { send('photon', [A(p, -2.6, 3.4, 5), A(p, 0, 0, .2)], 1, 3.4, { spin: 0 }); movers.at(-1).ph = i / 5; } })],
+    repair: [dnaView, lone(() => { for (const [i, p] of MUT.entries()) { send('protein', [A(p, 2.2, -1.6, 1.8), A(p, .3, .1, .7), A(p, -.3, .1, .7), A(p, -2, -1.2, 1.8)], 2, 6, { s: 1.3 }); movers.at(-1).ph += i / 9; } })],
+    gas: [{ p: onCell(OPEN, 1.25, .2), r: 3.4, az: -.1, el: -.2 }, lone(() => { for (let i = 5; i < 12; i++) { const e = rec(i); send('signal', [A(e, 1 - i * .1, 3.6, 2.6), A(e, .2, 1.4, .8), e], 2, 4); movers.at(-1).ph += i * .13 % .5; } })],
+    brake: [{ p: N(.6, .3, 1.2), r: 5.4, az: .25, el: .1 }, lone(() => { for (const [i, p] of MUT.entries()) { send('signal', [A(p, 0, 0, .3), A(p, 1.5, 1, 1.6), A(p, 3, 1.4, 1.2)], 1, 5, { to: .1 }); movers.at(-1).ph = i / 5; } })],
+    years: [null, () => few(0)],
+    alone: [null, () => few(0)],
+    pile: [null, () => few(4)],
+    tumor: [null, () => few(9)],
+    feed: [{ p: A(BR, 1, -1.6, 0), r: 5.4, az: -.15, el: .05 }, () => { for (let i = 0; i < 3; i++) { const a = onCell(OPEN, .3 + i * .16, .3); send('signal', [a, A(a, 1.2, .3, 1.4), A(main.getPoint(.5 + i * .04), -1.2, 0, 1.2)], 3, 5); } send('oxygen', [...along(branch, 0, 1), A(onCell(OPEN, .55, -1.2), 0, 0, .8)], 5, 6); send('sugar', [...along(branch, 0, 1), A(onCell(OPEN, .42, -1.4), 0, 0, .8)], 4, 7); }],
+    benign: [null, () => few(9)],
+    push: [{ p: ARMS[0][1], r: 4.6, az: -.1, el: .1 }, () => { for (const p of ARMS.slice(0, 3)) scatter('bits', A(p[3], 0, 0, .3), 7, 1.8, 3.5, { s: .7 }); }],
+    enter: [{ p: main.getPoint(.36), r: 5.6, az: -.3, el: .05 }, () => { const a = A(ARMS[0][3], 0, 0, 1.2); send('tumorcell', [a, A(a, 1.6, -.2, 1.4), A(main.getPoint(.36), -.3, 0, 1.5), A(main.getPoint(.42), 0, 0, .3)], 2, 8, { s: .9, from: .5, spin: .3 }); }],
+    travel: [{ p: main.getPoint(.5), r: 7.5, az: -.35, el: .05 }, () => { send('tumorcell', along(main, .2, .85).map(p => p.add(V(0, 0, -.9))), 2, 11, { s: .85, to: .3, spin: .5 }); }],
+    settle: [null, () => { send('tumorcell', along(main, .3, .95), 3, 10, { s: .9, spin: .4 }); }],
+    early: [null, () => few(2)],
+    find: [{ p: A(TC, 1, -.4, -1), r: 4.2, az: .1, el: .1 }, () => { for (let i = 0; i < 6; i++) { const a = onCell(OPEN, 2.3 + i * .13, .2); send('protein', [A(a, 0, 0, .3), A(a, -.5, .3, 1.1), A(a, 0, 0, .3)], 1, 6, { s: .9 }); movers.at(-1).ph = i / 6; } }],
+    kill: [{ p: A(TC, 1.2, -.6, -1.2), r: 3.6, az: .1, el: .1 }, () => { for (let i = 0; i < 9; i++) { const a = A(TC, 1.1, -.6 + (i % 3) * .3, 1.4); send('protein', [a, A(meet, 0, .2 * (i % 3), 1.2), A(meet, 1.6, -1.2 + i * .2, .7)], 1, 3.6, { s: .8 }); movers.at(-1).ph = i * 4 % 9 / 9; } }],
+    unhide: [{ p: A(TC, 1, -.4, -1), r: 4, az: .1, el: .1 }, () => { for (let i = 0; i < 10; i++) { const a = onCell(OPEN, 2.25 + i * .09, .4); send('drug', [A(a, -2.6, 2.2 - i * .3, 5), A(a, -.4, .3, 1.8), A(a, 0, 0, .5)], 1, 5, { s: 1.1 }); movers.at(-1).ph = i * 3 % 10 / 10; } }],
+    chemo: [null, () => { few(4); send('drug', [...along(branch, 0, 1), V(7, 4, 3), N(1.2, .6, 3.2), N(.3, .4, 2)], 9, 8, { s: 1.6 }); }],
+    hope: [null, () => few(0)],
+  };
+}
 function moveAll(t) {
   for (const m of movers) {
     const u = ((t / m.dur + m.ph) % 1), e = u * u * (3 - 2 * u) * .35 + u * .65; m.c.getPoint(e, m.o.position);
@@ -373,7 +411,7 @@ function startQuest() {
   st.sel = null; dossier(); mark('quest'); document.body.classList.add('quest');
   const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // ten questions, always with the ones that only fit this kind of cell
-  const own = [], any = []; QUEST.forEach((q, i) => { if (!q[2]) any.push(i); else if (q[2] === kind) own.push(i); });
+  const own = [], any = []; QUEST.forEach((q, i) => { if (!q[2]) any.push(i); else if (q[2] === kind) own.push(i); else if (q[2].includes(kind)) any.push(i); });
   const order = mix([...own, ...mix(any)].slice(0, 10));
   st.quest = { order, i: 0, res: [], tries: 0, done: false }; ask();
 }

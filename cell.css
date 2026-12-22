@@ -112,10 +112,10 @@ body.scn #dos{display:none}
 body.no3d #load{position:static;padding-top:100px;height:60%;background:none}
 
 @media (max-width:1240px){.stats3 div:nth-child(3){display:none}}
-@media (max-width:1100px){#kind{left:calc(50% - 18px)}.stats3{display:none}#dos{width:280px}#cmd,#story{left:calc(50% + 100px);width:calc(100% - 340px);max-width:none}}
+@media (max-width:1100px){#kind button{padding:0 11px}#kind{left:calc(50% - 18px)}.stats3{display:none}#dos{width:280px}#cmd,#story{left:calc(50% + 100px);width:calc(100% - 340px);max-width:none}}
 @media (max-width:1100px) and (min-width:861px){#cmd{width:auto;max-width:calc(100% - 340px)}}
 @media (max-width:860px){
-#kind{left:50%}
+#kind{left:50%}#kind button{padding:0 11px;font-size:13px;letter-spacing:.05em}
 #top{left:8px;right:8px;top:8px;height:52px;padding:6px 8px 6px 12px}
 .brand{flex:1 1 auto;overflow:hidden}.brand b{font-size:16px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand small{display:none}
 .seg a,.tg{padding:0 10px;height:36px}
