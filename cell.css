@@ -12,6 +12,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #labels line{stroke:rgba(200,225,255,.6);stroke-width:1}
 .lbl{position:absolute;left:0;top:0;white-space:nowrap;font:600 12px/1 var(--f-head);text-transform:uppercase;letter-spacing:.12em;padding:5px 8px;background:var(--panel-solid);border:1px solid var(--line2)}
 .lbl i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--c)}
+.vs{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font:700 15px/1 var(--f-head);text-transform:uppercase;letter-spacing:.1em;padding:7px 11px;background:var(--panel-solid);border:1px solid #7fd6a0;color:#a9eec0}
+.vs.bad{border-color:#ff86a8;color:#ffb3c8}
+.vs[hidden]{display:none}
 
 .pn{position:fixed;background:var(--panel);border:1px solid var(--line);box-shadow:var(--glow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
 .pn::before{content:"";position:absolute;left:var(--cut);right:0;top:0;height:1px;background:linear-gradient(90deg,var(--accent),transparent 70%);opacity:.7}
@@ -33,6 +36,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg a[aria-current]{background:var(--accent);color:var(--accent-ink)}
 .tg{border:1px solid var(--line);background:transparent}
 .tg[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#simpleBtn{display:flex;align-items:center;gap:7px;height:34px;padding:0 11px;border:1px solid var(--line);background:transparent;font:600 12px/1 var(--f-head);text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+#simpleBtn:hover{color:var(--ink)}
+#simpleBtn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#simpleBtn svg{width:16px;height:16px}
+.flatnote{display:none}
+html[data-simple] .flatnote{display:block;font-size:11px;color:var(--mute)}
 
 #kind{top:var(--top);left:calc(50% - 38px);transform:translateX(-50%);display:flex;padding:5px;gap:4px}
 #kind button{height:36px;padding:0 18px;border:0;background:transparent;font:600 14px/1 var(--f-head);text-transform:uppercase;letter-spacing:.08em;color:var(--mute);white-space:nowrap}
@@ -119,6 +128,8 @@ body.no3d #load{position:static;padding-top:100px;height:60%;background:none}
 #top{left:8px;right:8px;top:8px;height:52px;padding:6px 8px 6px 12px}
 .brand{flex:1 1 auto;overflow:hidden}.brand b{font-size:16px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand small{display:none}
 .seg a,.tg{padding:0 10px;height:36px}
+#simpleBtn{height:36px;padding:0 9px}
+#simpleBtn span{display:none}
 #rail{left:8px;right:8px;top:auto;bottom:calc(var(--cmdh) - 6px);width:auto;padding:5px}
 #rail .row,.note,.pt b,.pt small{display:none}
 #list{flex-direction:row;overflow-x:auto;scrollbar-width:none}#list::-webkit-scrollbar{display:none}#list li{flex:none}
@@ -132,7 +143,7 @@ body.dos-open:not(.scn):not(.quest) #dos{display:flex}#dosX{display:block}
 .btn{height:42px}
 body.scn #rail{display:none}
 #zoom,#tip{display:none!important}
-.lbl{font-size:10px;padding:4px 6px;letter-spacing:.06em}
+.lbl{font-size:10px;padding:4px 6px;letter-spacing:.06em}.vs{font-size:12px;padding:5px 8px}
 }
 
 body.dos-none #dos{display:none!important}

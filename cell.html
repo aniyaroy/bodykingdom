@@ -13,6 +13,7 @@
 <div id="load"><div><b>Inside a cell</b><small id="loadTxt">Growing organelles…</small></div></div>
 <canvas id="stage" tabindex="0" aria-label="3D model of a cell. Drag to turn it, scroll to zoom, click a part for details. Every part is also in the list."></canvas>
 <div id="labels" aria-hidden="true"></div>
+<div class="vs" id="vsA" hidden>Normal cell</div><div class="vs bad" id="vsB" hidden>Cancer cell</div>
 
 <header id="top" class="pn">
   <div class="brand"><b>Body Kingdom</b><small id="sub">A typical human cell, cut open</small></div>
@@ -20,6 +21,7 @@
   <div class="ctl">
     <button class="tg" id="lblBtn" aria-pressed="true">Labels</button>
     <nav class="seg" aria-label="Part of Body Kingdom"><a href="index.html">Body</a><a href="cell.html" aria-current="page">Cell</a></nav>
+    <button id="simpleBtn" aria-pressed="false" aria-label="Simple look" title="Switch between the detailed cell and a simpler one"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9.5" ry="8"/><circle cx="10" cy="12" r="3"/><path d="M16 9.5v5"/></svg><span>Simple</span></button>
   </div>
 </header>
 

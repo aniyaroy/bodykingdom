@@ -7,13 +7,13 @@ An interactive, game-style map of the human body. Switch 13 body systems on and 
 ## What you can do
 
 - **Explore 13 systems**: the 11 in the Texas grade 7 science standards (TEKS 7.13A), plus lymphatic and sensory.
-- **Simple look**: the Simple button in the top bar swaps the detailed 3D body for a clean, flat diagram that is easier to read. Clicking, missions, the quest, the age slider and the zoom into tissues work in both looks, and the browser remembers your choice.
+- **Simple look**: the Simple button in the top bar swaps the detailed 3D body for a clean, flat diagram that is easier to read. Clicking, missions, the quest, the age slider and the zoom into tissues work in both looks, and the browser remembers your choice. The cell page has the same button, with flat versions of all three cells.
 - **Show connections** to see how the systems trade oxygen, food, signals and hormones.
 - **Missions** follow the body through one event, stop by stop: Eat pizza, Sprint, Catch a cold, Drink water, Fall asleep, Cut a finger, Candy rush, Get scared, Hold your breath, Break a bone and Growth spurt.
 - **Ask the body anything**: type what happens ("I get stung by a bee") and an AI builds a mission for it on the map. To try it on your own computer with your Claude subscription, run `node local/serve.mjs` (see [`local/`](local/README.md)). For the public site, it needs the small server in [`worker/`](worker/README.md). Without either one, the Ask bar uses the built-in missions.
 - **Age slider**: make the body younger or older, from newborn to 90. Proportions, height, heart rate and breathing change, growth plates glow in children, and a card explains what is different at each stage.
 - **Zoom to tissues and cells**: point at any organ and keep zooming in. The map opens the organ's tissue, then its cells, with labels, facts and a scale bar. There are 19 kinds of tissue, from villi to rods and cones.
-- **Inside a cell** (`cell.html`): a 3D animal cell, plant cell and cancer cell, cut open, with a switch between them. The cancer cell also shows the tumor cells, blood vessel and killer T cell around it. Turn it, zoom in, click the parts, read how to spot each one in a quiz, follow four missions for each kind (make a protein, how cancer starts, a cold virus breaks in, make sugar from sunlight, wilt and recover and more) and play the Organelle quest. Link straight to a cell or a part with `cell.html#mitochondria`, `cell.html#plant`, `cell.html#cancer` or `cell.html#plant-mitochondria`.
+- **Inside a cell** (`cell.html`): a 3D animal cell, plant cell and cancer cell, cut open, with a switch between them. The cancer cell also shows the tumor cells, blood vessel and killer T cell around it. Turn it, zoom in, click the parts, read how to spot each one in a quiz, follow four missions for each kind (make a protein, how cancer starts, a cold virus breaks in, make sugar from sunlight, wilt and recover and more) and play the Organelle quest. Link straight to a cell or a part with `cell.html#mitochondria`, `cell.html#plant`, `cell.html#cancer` or `cell.html#plant-mitochondria`. "Normal vs cancer cell" puts a healthy cell next to the cancer cell and walks through the differences.
 - **Organ quest**: 10 questions, click the answer on the body, and build a streak.
 
 ## Run it locally
@@ -30,7 +30,7 @@ Then open http://localhost:8000.
 
 The organ shapes come from real 3D anatomy. They were projected to a 2D front view and rendered into one shaded layer per system. Clickable outlines and flow routes were then traced from those layers. The scripts are in [`pipeline/`](pipeline/).
 
-The simple body is hand-placed in `simple.js` on the same map, so its organs sit roughly where the real ones do. Shapes and sizes are simplified.
+The simple cells are in `cell-simple.js`. The simple body is hand-placed in `simple.js` on the same map, so its organs sit roughly where the real ones do. Shapes and sizes are simplified.
 
 The cell is different: its shapes are generated in the browser by `cell-model.js`, so it needs no model files. It is drawn by hand from textbook descriptions and is not to scale.
 

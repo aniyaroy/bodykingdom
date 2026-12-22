@@ -163,6 +163,15 @@ export const MISSIONS = {
     ['Into the power plant', 'Enzymes in the cytoplasm split the sugar. The pieces enter a mitochondrion along with oxygen.', ['mitochondria'], 'mito-in'],
     ['Make ATP', 'The mitochondrion releases the energy as ATP, just as yours do. Plants run on mitochondria in the daytime as well.', ['mitochondria'], 'atp'],
     ['Growing in the dark', 'ATP powers repairs and new building through the night, until the sun comes up.', ['cytoplasm', 'mitochondria'], 'atp-out'] ] },
+  versus: { kind: 'cancer', n: 'Normal vs cancer cell', steps: [
+    ['Side by side', 'Both cells came from the same body and have the same organelles. The cancer cell has changed DNA, and that changes how it looks and acts.', [], 'vs-meet'],
+    ['Outside shape', 'Normal cell: a neat, regular outline, much like the cells around it. Cancer cell: often uneven, and it can push out arms.', ['membrane', 'arms'], 'vs-shape'],
+    ['Nucleus', 'Normal cell: one round nucleus of the usual size. Cancer cell: often larger, darker and uneven. Doctors look for this under a microscope.', ['nucleus'], 'vs-nucleus'],
+    ['DNA', 'Normal cell: most copying mistakes get repaired. Cancer cell: changes have piled up in genes that control growth. They are the red breaks here.', ['dna', 'mutations'], 'vs-dna'],
+    ['When to grow', 'Normal cell: divides only when signals tell it to. Cancer cell: can grow without those signals, or act as if it hears them all the time.', ['membrane', 'receptors'], 'vs-grow'],
+    ['When to stop', 'Normal cell: stops when told, and takes itself apart when it is old or damaged. Cancer cell: ignores those signals, so the cells pile up.', ['neighbors'], 'vs-stop'],
+    ['Staying put', 'Normal cell: most stay where they belong. Cancer cell: can push into tissue nearby and travel to other parts of the body.', ['arms'], 'vs-stay'],
+    ['Why it matters', 'These differences help doctors find cancer, and many medicines are made to aim at them. One odd-looking cell is not always cancer, so doctors run several tests.', [], 'vs-why'] ] },
   start: { kind: 'cancer', n: 'How cancer starts', steps: [
     ['A copying mistake', 'Before a cell divides, it copies all of its DNA. Sometimes a letter comes out wrong. Strong sunlight and tobacco smoke cause extra mistakes.', ['mutations'], 'slip'],
     ['The repair crew', 'Repair proteins check the DNA and fix nearly every mistake. One that stays is called a mutation. Most mutations do no harm.', ['mutations'], 'repair'],

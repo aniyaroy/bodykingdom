@@ -1,5 +1,6 @@
 // The cell page: camera, clicking, labels, missions and quiz.
 import { THREE, V, buildCell, traveller } from './cell-model.js';
+import { buildSimple, flatten } from './cell-simple.js';
 import { PARTS, MISSIONS, QUEST, KINDS } from './cell-data.js';
 
 const $ = s => document.querySelector(s);
@@ -16,6 +17,16 @@ const st = { sel: null, hover: null, scn: null, step: 0, quest: null, hl: [], la
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 
 // ================= SCENE =================
+// the Simple button: the choice is shared with the body map
+let simple = store.get('bkLook') === 'simple';
+function showLook() { document.documentElement.toggleAttribute('data-simple', simple); $('#simpleBtn').setAttribute('aria-pressed', simple); }
+function setSimple(on) {
+  simple = on; store.set('bkLook', on ? 'simple' : 'real'); showLook(); if (!cell) return;
+  clearMovers(); st.hover = null; useCell(kind); sharpness();
+  if (st.scn) showStep(st.step); else if (st.quest) { if (st.hl.length) view = { ...SPOT[st.hl[0]] }; else view = null; reframe(true); } else { view = st.sel ? { ...SPOT[st.sel] } : null; reframe(true); }
+}
+$('#simpleBtn').onclick = () => setSimple(!simple);
+
 const cv = $('#stage');
 let renderer = null, cell = null;
 const scene = new THREE.Scene(), FOV = 30;
@@ -47,9 +58,29 @@ let nucLight; const built = {};
 // each cell is built the first time it is shown, then kept
 function useCell(k) {
   if (cell) cell.group.visible = false;
-  cell = built[k] ||= buildCell(scene, k);
+  cell = built[k + (simple ? '-simple' : '')] ||= (simple ? buildSimple : buildCell)(scene, k);
   cell.group.visible = true; cell.animate(T); nucLight.position.copy(cell.at.nuc(V(1, .6, 3.4)));
-  renderer.shadowMap.needsUpdate = true; makeSpots();
+  renderer.shadowMap.needsUpdate = true; if (cell.flat) SPOT = cell.SPOT; else makeSpots();
+}
+
+// A second, normal cell next to the cancer cell, for comparing them. Side by side on a wide
+// screen, one above the other on a tall one.
+let twin = null;
+function showTwin() {
+  twin = built['animal' + (simple ? '-simple' : '')] ||= (simple ? buildSimple : buildCell)(scene, 'animal');
+  extras(false); twin.group.visible = true; twin.molMat.uniforms.px.value = cell.molMat.uniforms.px.value; placeTwin(); renderer.shadowMap.needsUpdate = true; $('#vsA').hidden = $('#vsB').hidden = false;
+}
+// the vessel and the T cell are left out while comparing
+const extras = on => { for (const id of ['vessel', 'tcell']) for (const m of cell.parts[id] || []) m.visible = on; };
+function hideTwin() { if (!twin) return; extras(true); twin.group.visible = twin === cell; twin.group.position.set(0, 0, 0); twin = null; $('#vsA').hidden = $('#vsB').hidden = true; }
+function placeTwin() {
+  const tall = free.h > free.w; twin.group.position.set(tall ? 0 : -28.5, tall ? 25 : 0, 0); twin.group.updateMatrixWorld();
+  view = tall ? { p: V(1, 12.2, 0), w: 14, h: 24.5, r: 24 } : { p: V(-12.5, 0, 0), w: 28.5, h: 13, r: 28 };
+}
+// name tags over the two cells
+function drawTwin() {
+  if (!twin) return;
+  for (const [e, c] of [['#vsA', twin], ['#vsB', cell]]) { tmp.set(0, c.at.R.y + (c === cell ? 1.6 : .9), 0).add(c.group.position).project(camera); $(e).style.transform = `translate(${((tmp.x + 1) / 2 * W).toFixed(1)}px,${((1 - tmp.y) / 2 * H).toFixed(1)}px) translate(-50%,-100%)`; }
 }
 
 // ================= CAMERA =================
@@ -91,19 +122,21 @@ let slow = 0, seen = 0;
 function pace(ms) { if (ms > 400 || quality <= .5) return; seen++; if (ms > 30) slow++; if (seen === 60) { if (slow > 40) { quality -= .17; sharpness(); } seen = slow = 0; } }
 let view = null; // what the camera is framing: {p, r, az, el} or null for the whole cell
 function reframe(now) {
-  free = freeRect();
-  if (view) Object.assign(tgt, { x: view.p.x, y: view.p.y, z: view.p.z, az: view.az ?? HOME.az, el: view.el ?? HOME.el, d: distFor(view.r, view.r) });
+  free = freeRect(); if (twin) placeTwin();
+  if (view) Object.assign(tgt, { x: view.p.x, y: view.p.y, z: view.p.z, az: view.az ?? HOME.az, el: view.el ?? HOME.el, d: distFor(view.w || view.r, view.h || view.r) });
   else Object.assign(tgt, { x: 0, y: 0, z: 0, ...HOME, d: fitD() });
+  if (cell.flat) tgt.az = tgt.el = 0; // a flat drawing is always seen straight on
   if (now) Object.assign(cam, tgt);
 }
 const off = { x: 0, y: 0 };
 function placeCamera(dt, t) {
   const k = calm ? 1 : 1 - Math.pow(.012, dt);
   for (const a in cam) cam[a] += (tgt[a] - cam[a]) * k;
-  const sway = calm || view || st.quest ? 0 : .05, az = cam.az + Math.sin(t * .22) * sway, el = cam.el + Math.cos(t * .17) * sway * .5;
+  const sway = calm || view || st.quest || cell.flat ? 0 : .05, az = cam.az + Math.sin(t * .22) * sway, el = cam.el + Math.cos(t * .17) * sway * .5;
   camera.position.set(cam.x + cam.d * Math.sin(az) * Math.cos(el), cam.y + cam.d * Math.sin(el), cam.z + cam.d * Math.cos(az) * Math.cos(el));
   camera.lookAt(cam.x, cam.y, cam.z);
   off.x += (W / 2 - (free.x + free.w / 2) - off.x) * k; off.y += (H / 2 - (free.y + free.h / 2) - off.y) * k;
+  camera.near = cell.flat ? cam.d * .5 : .3; // flat shapes sit very close together in depth
   camera.setViewOffset(W, H, off.x, off.y, W, H); camera.updateMatrixWorld();
 }
 
@@ -151,7 +184,7 @@ function hot() { return st.hl.length ? st.hl : st.sel ? [st.sel] : []; }
 const WITH = { nucleus: ['pores', 'dna', 'nucleolus', 'mutations'], dna: ['mutations'], mutations: ['dna'], 'rough-er': ['ribosomes'], cytoplasm: PARTS.map(p => p.id) };
 function lights(dt) {
   const on = hot(), lit = new Set(on.flatMap(i => [i, ...(WITH[i] || [])])), k = 1 - Math.pow(.01, dt);
-  for (const id in cell.parts) for (const m of cell.parts[id]) {
+  for (const c of twin ? [cell, twin] : [cell]) for (const id in c.parts) for (const m of c.parts[id]) {
     const u = m.material.userData.u, dim = on.length && !lit.has(id) ? 1 : 0, hi = on.includes(id) && id !== 'cytoplasm' ? .4 : id === 'cytoplasm' && on.includes(id) ? 1 : !st.quest && st.hover === id ? .5 : st.quest && st.hover === id ? .35 : 0;
     u.uDim.value += (dim * (st.scn ? .72 : .86) - u.uDim.value) * k; u.uHi.value += (hi - u.uHi.value) * k;
   }
@@ -164,7 +197,7 @@ function hitAt(x, y) {
   nd.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(nd, camera);
   const h = ray.intersectObjects(cell.group.children.filter(o => o.userData.pick), false)[0]; if (!h) return null;
   let id = h.object.userData.id;
-  if (id === 'membrane' && !h.object.isInstancedMesh) { // the inside of the bowl counts as cytoplasm
+  if (id === 'membrane' && !cell.flat && !h.object.isInstancedMesh) { // the inside of the bowl counts as cytoplasm
     const e = h.point.clone().divide(cell.at.R), facing = ray.ray.direction.dot(h.point); if (facing > 0 && e.z < .4) id = 'cytoplasm';
   }
   return { id, point: h.point };
@@ -202,9 +235,15 @@ const lift = e => {
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
 cv.addEventListener('pointerleave', () => { st.hover = null; tip.style.display = 'none'; });
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomBy(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .0032), e.clientX, e.clientY); }, { passive: false });
-function turn(a, b) { tgt.az = Math.max(-1.25, Math.min(1.25, tgt.az + a)); tgt.el = Math.max(-1.0, Math.min(1.0, tgt.el + b)); }
+function turn(a, b) {
+  if (cell.flat) { // the flat drawing slides instead of turning, as far as the zoom allows
+    const px = 2 * TAN * cam.d / H / .006, k = Math.max(0, 1 - tgt.d / fitD()), R = cell.at.fit || cell.at.R;
+    tgt.x = Math.max(-R.x * k, Math.min(R.x * k, tgt.x + a * px)); tgt.y = Math.max(-R.y * k, Math.min(R.y * k, tgt.y + b * px)); return;
+  }
+  tgt.az = Math.max(-1.25, Math.min(1.25, tgt.az + a)); tgt.el = Math.max(-1.0, Math.min(1.0, tgt.el + b));
+}
 function zoomBy(f, x, y) {
-  const max = fitD(), d = Math.max(3.2, Math.min(max, tgt.d * f)), k = d / tgt.d;
+  const max = twin ? distFor(view.w, view.h) : fitD(), d = Math.max(3.2, Math.min(max, tgt.d * f)), k = d / tgt.d;
   if (k < 1) { const h = x === undefined ? null : hitAt(x, y); if (h) for (const a of 'xyz') tgt[a] += (h.point[a] - tgt[a]) * (1 - k); }
   else { const u = Math.min(1, (d - tgt.d) / Math.max(.01, max - tgt.d)); for (const a of 'xyz') tgt[a] *= 1 - u; }
   tgt.d = d;
@@ -233,7 +272,7 @@ function makeLabels() {
 function measure() { for (const id in LAB) { const L = LAB[id]; L.e.style.display = ''; L.on = null; L.w = L.e.offsetWidth; L.h = L.e.offsetHeight; } }
 function drawLabels() {
   const on = hot(), used = [], cx = free.x + free.w / 2, cy = free.y + free.h / 2, small = W < 860;
-  const order = on.length ? ORDER.filter(i => on.includes(i) || WITH[on[0]]?.includes(i) && on[0] !== 'cytoplasm') : cam.d > fitD() * .8 ? ORDER.slice(0, small ? 6 : 9) : ORDER;
+  const order = twin ? ORDER.filter(i => on.includes(i)) : on.length ? ORDER.filter(i => on.includes(i) || WITH[on[0]]?.includes(i) && on[0] !== 'cytoplasm') : cam.d > fitD() * .8 ? ORDER.slice(0, small ? 6 : 9) : ORDER;
   for (const id of ORDER) {
     const L = LAB[id]; let show = st.labels && !st.quest && order.includes(id) && !(id === 'neighbors' && cell.crowd?.want < 1), bx = 0, by = 0, x = 0, y = 0;
     if (show) {
@@ -262,7 +301,7 @@ $('#lblBtn').onclick = e => { st.labels = !st.labels; e.currentTarget.setAttribu
 const chips = ids => `<div class="chips">${ids.map(i => `<button class="chip" data-go="${i}" style="--c:${P[i].c}"><i></i>${P[i].n}</button>`).join('')}</div>`;
 function dossier() {
   const p = P[st.sel];
-  $('#dos').innerHTML = p ? `<button id="dosX" aria-label="Close"></button><div class="tag" style="--c:${p.c}"><i></i><span class="hd">${p.job}</span></div><h2>${p.n}</h2><p>${p.does}</p><div class="spot" style="--c:${p.c}"><div class="hd">How to spot it</div><ul>${p.spot.map(x => `<li>${x.replace(/^(Mix-up|Clue words):/, '<b>$1:</b>')}</li>`).join('')}</ul></div><p class="like" style="--c:${p.c}"><b>Think of it as:</b> ${p.like}</p>${p.st.map(([a, b]) => `<div class="st"><span>${a}</span><b>${b}</b></div>`).join('')}<details><summary>Go deeper</summary><p>${p.deep}</p></details><div class="hd">Works with</div>${chips(p.to)}`
+  $('#dos').innerHTML = p ? `<button id="dosX" aria-label="Close"></button><div class="tag" style="--c:${p.c}"><i></i><span class="hd">${p.job}</span></div><h2>${p.n}</h2><p>${p.does}</p><div class="spot" style="--c:${p.c}"><div class="hd">How to spot it</div><ul>${p.spot.map(x => `<li>${x.replace(/^(Mix-up|Clue words):/, '<b>$1:</b>')}</li>`).join('')}</ul></div><p class="like" style="--c:${p.c}"><b>Think of it as:</b> ${p.like}</p>${p.st.map(([a, b]) => `<div class="st"><span>${a}</span><b>${b}</b></div>`).join('')}<details><summary>Go deeper</summary><p>${p.deep}</p></details><div class="hd">Works with</div>${chips(p.to)}<p class="flatnote">Shapes are simplified in this look.</p>`
     : '';
   $('#dos').scrollTop = 0;
   document.querySelectorAll('.pt').forEach(b => { const on = b.dataset.go === st.sel; b.setAttribute('aria-current', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
@@ -310,9 +349,9 @@ const mark = k => document.querySelectorAll('.ms').forEach(b => b.classList.togg
 // ================= MISSIONS =================
 let movers = [];
 const curve = pts => new THREE.CatmullRomCurve3(pts);
-function clearMovers() { if (cell?.vac) cell.vac.want = 1; if (cell?.crowd) cell.crowd.want = 9; for (const m of movers) { scene.remove(m.o); m.o.geometry.dispose(); m.o.material.dispose(); } movers = []; }
+function clearMovers() { hideTwin(); if (cell?.vac) cell.vac.want = 1; if (cell?.crowd) cell.crowd.want = 9; for (const m of movers) { scene.remove(m.o); m.o.geometry.dispose(); m.o.material.dispose(); } movers = []; }
 // n travellers of one kind along a path; grow makes them appear in place
-function send(kind, pts, n = 1, dur = 5, o = {}) { const c = curve(pts); for (let i = 0; i < n; i++) { const m = traveller(kind); scene.add(m); movers.push({ o: m, c, ph: i / n, dur, s: o.s || 1, from: o.from ?? 1, to: o.to ?? 1, hold: o.hold, spin: o.spin ?? .7 }); } }
+function send(kind, pts, n = 1, dur = 5, o = {}) { const c = curve(pts); for (let i = 0; i < n; i++) { const m = cell.flat ? flatten(traveller(kind)) : traveller(kind); scene.add(m); movers.push({ o: m, c, ph: i / n, dur, s: o.s || 1, from: o.from ?? 1, to: o.to ?? 1, hold: o.hold, spin: o.spin ?? .7 }); } }
 function scatter(kind, from, n, dist, dur, o) { for (let i = 0; i < n; i++) { const a = i * 2.4, q = dist * (.55 + .45 * ((i * 7 % n) / n)), e = V(from.x + Math.cos(a) * q, from.y + Math.sin(a) * q * .85, from.z + .8 + Math.sin(i * 1.7) * .8); e.x = Math.max(-9.6, Math.min(9.6, e.x)); e.y = Math.max(-7.4, Math.min(7.4, e.y)); send(kind, [from, from.clone().lerp(e, .5).add(V(0, 0, .8)), e], 1, dur, o); movers.at(-1).ph = i / n; } }
 // each scene: [camera view, what moves]
 function stage(key) {
@@ -363,9 +402,21 @@ function plantStages({ C, MITO, VAC, GC, onCell, onWall, OPEN, A, CHL }) {
 }
 function cancerStages({ MUT, ARMS, BR, branch, main, TC, onCell, OPEN, N, A }) {
   const few = n => { cell.crowd.want = n; }, along = (c, a, b) => [0, .25, .5, .75, 1].map(k => A(c.getPoint(a + (b - a) * k), 0, 0, 1.2));
-  const rec = i => onCell(OPEN + .05, (i + .5) / 44 * 2 * Math.PI, 1), dnaView = { p: MUT[4], r: 3.3, az: .3, el: .12 }, meet = onCell(OPEN, 2.62, -.2);
+  const rec = i => onCell(OPEN + .05, ((cell.flat ? i & ~1 : i) + .5) / 44 * 2 * Math.PI, 1), dnaView = { p: MUT[4], r: 3.3, az: .3, el: .12 }, meet = onCell(OPEN, 2.62, -.2);
   const lone = go => () => { few(0); go(); };
+  // the comparison: n tumor cells around, plus whatever moves. T is a point on the normal cell.
+  const pair = (n, go) => [null, () => { few(n); if (!n) cell.crowd.now = 0; showTwin(); go?.(p => p.clone().add(twin.group.position), twin.at); }];
   return {
+    'vs-meet': pair(0), 'vs-shape': pair(0), 'vs-nucleus': pair(0), 'vs-why': pair(0),
+    'vs-dna': pair(0, (T, B) => { // a repair crew at work in the normal nucleus
+      for (let i = 0; i < 3; i++) { const p = T(B.nuc(V(-1.2 + i * 1.1, 1.2 - i * .9, 1.6))); send('protein', [A(p, 2.4, 1.6, 1.4), A(p, .2, .1, .4), A(p, -.3, 0, .4), A(p, -2.2, 1.2, 1.4)], 1, 6, { s: 2 }); movers.at(-1).ph = i / 3; }
+    }),
+    'vs-grow': pair(0, (T, B) => {
+      const g = T(B.onCell(B.OPEN, 1.25, .2)); send('signal', [A(g, 1, 4, 2), A(g, .2, 1.6, 1), g], 1, 7, { s: 2 });
+      for (let i = 5; i < 12; i += 2) { const e = rec(i); send('signal', [A(e, 1 - i * .1, 3.6, 2.6), A(e, .2, 1.4, .8), e], 2, 4, { s: 1.6 }); movers.at(-1).ph += i * .13 % .5; }
+    }),
+    'vs-stop': pair(4),
+    'vs-stay': pair(0, () => { for (const p of ARMS.slice(0, 3)) scatter('bits', A(p[3], 0, 0, .3), 6, 1.8, 3.5, { s: 1.1 }); }),
     slip: [dnaView, lone(() => { for (const [i, p] of MUT.entries()) { send('photon', [A(p, -2.6, 3.4, 5), A(p, 0, 0, .2)], 1, 3.4, { spin: 0 }); movers.at(-1).ph = i / 5; } })],
     repair: [dnaView, lone(() => { for (const [i, p] of MUT.entries()) { send('protein', [A(p, 2.2, -1.6, 1.8), A(p, .3, .1, .7), A(p, -.3, .1, .7), A(p, -2, -1.2, 1.8)], 2, 6, { s: 1.3 }); movers.at(-1).ph += i / 9; } })],
     gas: [{ p: onCell(OPEN, 1.25, .2), r: 3.4, az: -.1, el: -.2 }, lone(() => { for (let i = 5; i < 12; i++) { const e = rec(i); send('signal', [A(e, 1 - i * .1, 3.6, 2.6), A(e, .2, 1.4, .8), e], 2, 4); movers.at(-1).ph += i * .13 % .5; } })],
@@ -390,7 +441,7 @@ function cancerStages({ MUT, ARMS, BR, branch, main, TC, onCell, OPEN, N, A }) {
 }
 function moveAll(t) {
   for (const m of movers) {
-    const u = ((t / m.dur + m.ph) % 1), e = u * u * (3 - 2 * u) * .35 + u * .65; m.c.getPoint(e, m.o.position);
+    const u = ((t / m.dur + m.ph) % 1), e = u * u * (3 - 2 * u) * .35 + u * .65; m.c.getPoint(e, m.o.position); if (cell.flat) m.o.position.z = 1.2;
     const fade = m.hold ? 1 : Math.min(1, u / .07, (1 - u) / .07); m.o.scale.setScalar(Math.max(.001, m.s * fade * (m.from + (m.to - m.from) * Math.min(1, u * 1.25))));
     m.o.rotation.set(Math.sin(t * m.spin + m.ph * 9) * .5, Math.sin(t * m.spin * .8 + m.ph * 5) * .6, Math.sin(t * m.spin * .5 + m.ph * 7) * .5);
   }
@@ -401,7 +452,7 @@ function showStep(i) {
   $('#stMeta').textContent = `${m.n} · stop ${i + 1} of ${m.steps.length}`; $('#stTitle').textContent = h; $('#stText').textContent = x;
   $('#stDots').innerHTML = m.steps.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('');
   $('#stBack').disabled = !i; $('#stNext').textContent = i === m.steps.length - 1 ? 'Finish' : 'Next stop';
-  if (cell) { clearMovers(); const [v, go] = stage(key); go(); view = v; reframe(); }
+  if (cell) { clearMovers(); const [v, go] = stage(key); view = v; go(); reframe(); }
 }
 function endScn() { clearMovers(); st.scn = null; st.hl = []; mark(null); document.body.classList.remove('scn'); view = null; reframe(); }
 
@@ -418,7 +469,7 @@ function startQuest() {
 function dots() { const q = st.quest; $('#stDots').innerHTML = q.order.map((_, j) => `<i class="${q.res[j] === 1 ? 'ok' : q.res[j] === 0 ? 'no' : j === q.i ? 'on' : ''}"></i>`).join(''); }
 function ask() {
   const q = st.quest; q.tries = 0; q.done = false; st.hl = []; dots();
-  $('#stMeta').textContent = `Organelle quest · question ${q.i + 1} of ${q.order.length}`; $('#stTitle').textContent = QUEST[q.order[q.i]][0]; $('#stText').textContent = 'Click the answer on the cell. You can turn it and zoom in.'; $('#stNext').textContent = 'Skip';
+  $('#stMeta').textContent = `Organelle quest · question ${q.i + 1} of ${q.order.length}`; $('#stTitle').textContent = QUEST[q.order[q.i]][0]; $('#stText').textContent = `Click the answer on the cell. You can ${cell.flat ? 'zoom in and drag it around' : 'turn it and zoom in'}.`; $('#stNext').textContent = 'Skip';
   view = null; reframe();
 }
 function answer(h) {
@@ -447,13 +498,14 @@ let last = 0, T = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   pace(now - last); const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; T += dt;
-  if (!calm) cell.animate(T); moveAll(T); placeCamera(dt, T); lights(dt);
-  cell.ghost.material.uniforms.k.value = Math.max(0, Math.min(1, (cam.d - 22) / 12));
-  renderer.render(scene, camera); drawLabels();
+  if (!calm) { cell.animate(T); twin?.animate(T); } moveAll(T); placeCamera(dt, T); lights(dt);
+  for (const c of [cell, twin]) if (c?.ghost) c.ghost.material.uniforms.k.value = Math.max(0, Math.min(1, (cam.d - 22) / 12));
+  renderer.render(scene, camera); drawTwin(); drawLabels();
 }
 function start() {
+  showLook();
   if (!renderer) { // no 3D on this device: the list and the facts still work
-    document.body.classList.add('no3d'); $('#loadTxt').textContent = 'This device cannot show the 3D cell, but you can still read about every part in the list.'; lists(); $('#kind').remove(); resize(); dossier(); return;
+    document.body.classList.add('no3d'); $('#loadTxt').textContent = 'This device cannot show the 3D cell, but you can still read about every part in the list.'; lists(); $('#kind').remove(); $('#simpleBtn').remove(); resize(); dossier(); return;
   }
   const [k, id] = readHash(); setWords(k); setupScene(); useCell(k); lists(); makeLabels(); dossier(); resize(); addEventListener('resize', resize);
   document.fonts?.ready.then(() => { measure(); layout(); reframe(); });
