@@ -297,7 +297,7 @@ function toonLayer(id,z){const plain=id==='integumentary'&&toonOpt().plainFace,k
 function drawToon(dim){const sharp=cam.s*DPR>2.2&&!AGE.moving;
   for(const o of BodyToon.ORDER){const id=o[0];if(!st.vis.has(id))continue;const a=dim(id)*ageAlpha(id);if(a<=0)continue;ctx.globalAlpha=a;
     if(sharp&&a>=1){ctx.save();BodyToon.draw(ctx,o,toonWarp(),toonOpt());ctx.restore()}else ctx.drawImage(toonLayer(id,o[1]),0,-TOON_TOP,400,980+TOON_TOP)}}
-function toonSwap(){if(st.toon&&!TOON)TOON={outlines:BodyToon.outlines(REAL.outlines),routes:BodyToon.routes(REAL.routes),heat:BodyToon.heat()};
+function toonSwap(){root.toggleAttribute('data-toon',st.toon);if(st.toon&&!TOON)TOON={outlines:BodyToon.outlines(REAL.outlines),routes:BodyToon.routes(REAL.routes),heat:BodyToon.heat()};
   Object.assign(DATA,st.toon?TOON:REAL);for(const k in PATHS)delete PATHS[k];for(const k in BB)delete BB[k];
   for(const [k,o] of Object.entries(DATA.outlines))if(o.d)PATHS[k]=new Path2D(o.d);
   for(const [k,p] of Object.entries(DATA.routes))ROUTES[k]=resample(p)}
@@ -509,7 +509,6 @@ function renderDossier(){
     h=`<div class="tag" style="--c:${s.c}"><i></i><span class="hd">System${s.tx?' · Texas grade 7':' · High school extra'}</span></div><h2>${s.name}</h2><p>${s.job}</p>${depthRow(1)}${linkChips(s.id)}<div class="fact"><b>Did you know?</b> ${s.fact}</div>`}
   else if(st.ageCard){h=ageCard()}
   else{h=`<span class="hd">Whole body</span><h2>Your kingdom</h2><p>Thirteen systems keep you alive, trading oxygen, food, signals and hormones along thousands of routes. Switch them on and off at the left, click any organ, or start a mission below.</p>${depthRow(0)}<div class="fact"><b>Try this:</b> start <b>Eat pizza</b> and follow one bite from mouth to muscle.</div>`}
-  if(st.toon)h=h.replace('anatomy shape from BodyParts3D','simplified cartoon shape');
   d.innerHTML='<button class="dosX" aria-label="Close card">×</button>'+h;document.body.classList.toggle('dos-open',!!(st.sel||st.focus||st.web||st.ageOpen));
 }
 $('#dos').addEventListener('click',e=>{if(e.target.closest('.dosX')){st.ageOpen=false;document.body.classList.remove('dos-open');return}const c=e.target.closest('[data-focus2]');if(c){if(st.web){webHot=c.dataset.focus2;renderDossier()}else setFocus(c.dataset.focus2)}const dp=e.target.closest('[data-depth]');if(dp){const i=+dp.dataset.depth;if(i===0){select(null);setFocus(null);fit()}if(i===1&&st.sel){const key=ALIAS[st.sel]||st.sel;const sid=INFO[key]?.s;select(null);if(sid)setFocus(sid)}}});

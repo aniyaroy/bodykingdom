@@ -170,7 +170,7 @@ both('eye',(k,m)=>{blob(k,'sensory','#ffffff',m(oval(222,82,11.5,13)),{flat:1});
 both('glint',(k,m)=>{const x=k==='glint_l'?218:178;blob(null,'sensory','#ffffff',oval(x,79.5,2.2,2.6),{bare:1})});
 blob(null,'sensory','#5a1f3a',[[185,105],[188,104],[200,106],[212,104],[215,105],[211,113],[200,118],[189,113]],{flat:1});
 blob('tongue','sensory','#ff7f93',[[192,113],[200,110.5],[208,113],[205,116],[200,117.2],[195,116]],{flat:1});
-both('brow',(k,m)=>tube(null,'sensory','#1d4f66',3.2,m([[214,65],[224,62],[234,66]]),{bare:1}));
+both('brow',(k,m)=>tube(null,'sensory','#1d4f66',3.2,m([[215,61.5],[225,61],[235,67]]),{bare:1}));
 
 // Simple dots and a smile, shown when the Sensory layer is hidden.
 const PLAIN=[{t:[[179,83],[179,84]],w:11},{t:[[221,83],[221,84]],w:11},{t:[[187,106],[200,112],[213,106]],w:3.5}];
