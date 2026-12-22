@@ -6,7 +6,7 @@
 <title>Body Kingdom</title>
 <!-- Address of the "Ask the body" AI server (see worker/README.md). Leave empty to use only the built-in missions. -->
 <meta name="bk-ai" content="">
-<meta name="claude:search" content="Body Kingdom is an interactive strategy-game style map of the human body built from real 3D anatomy data. You switch 13 body systems on and off, watch blood, air, food, nerve signals and hormones flow between organs, click any organ for facts, and play scenarios such as following a slice of pizza through the body. It comes in three looks, a sci-fi star map, an engraved anatomical atlas and a clinical scanner, each in light and dark.">
+<meta name="claude:search" content="Body Kingdom is an interactive strategy-game style map of the human body built from real 3D anatomy data. You switch 13 body systems on and off, watch blood, air, food, nerve signals and hormones flow between organs, click any organ for facts, and play scenarios such as following a slice of pizza through the body. It looks like a dark sci-fi star map. Zoom into any organ to see its tissue and then its cells, and switch at the top to a page about the inside of a cell.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
@@ -249,6 +249,21 @@ html[data-skin=atlas] #age .ageticks button{font-size:12px;font-style:italic;let
 .agefacts b{color:var(--ink)}
 @media (max-width:1180px){#age{left:calc(50% - 25px);width:min(520px,calc(100% - 580px))}}
 @media (max-width:860px){#age{left:8px;right:8px;width:auto;transform:none;padding:6px 10px 2px}#age .agetop b{font-size:17px}#age .ageh{font-size:11px}#age .ageticks button{font-size:9px;letter-spacing:.02em}}
+
+/* ---------- tissue and cell zoom ---------- */
+#micbar{display:none;top:var(--top,86px);left:calc(50% - 45px);transform:translateX(-50%);width:min(600px,calc(100% - 620px));padding:9px 12px;align-items:center;gap:12px}
+body.mic #micbar{display:flex}body.mic #age,body.mic #feed,body.mic #mini,body.mic .credit{display:none}
+.micn{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.micn>span,.micn small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.micn b{font:700 19px/1.05 var(--f-head);text-transform:var(--head-case);letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#micbar .agei{width:26px;height:26px;flex:none;border:1px solid var(--line2);background:transparent;border-radius:50%;font:700 13px/1 var(--f-body);color:var(--mute);padding:0}
+#micbar .btn{flex:none;padding:0 11px}
+.incell{display:flex;flex:none;align-items:center;justify-content:center;text-decoration:none}
+.mics{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;width:120px}
+.mics i{display:block;height:6px;border:1.5px solid var(--accent);border-top:0}
+.mics span{font:600 12px/1 var(--f-num);letter-spacing:.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:1180px){#micbar{left:calc(50% - 25px);width:calc(100% - 570px);gap:8px}#micbar .agei{display:none}}
+@media (max-width:860px){#micbar{left:8px;right:8px;width:auto;transform:none;padding:7px 9px;gap:8px}#micbar .agei{display:block}.micn b{font-size:15px}.mics{width:76px}.mics span{font-size:11px}#micbar .btn{font-size:11px;padding:0 8px}}
 </style>
 </head>
 <body>
@@ -278,6 +293,8 @@ html[data-skin=atlas] #age .ageticks button{font-size:12px;font-style:italic;let
 </nav>
 
 <section id="age" class="pn" aria-label="Age of the body"></section>
+
+<section id="micbar" class="pn" aria-label="Tissue and cell view"></section>
 
 <aside id="dos" class="pn" aria-live="polite"></aside>
 <div id="feed" aria-live="polite"></div>

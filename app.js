@@ -335,10 +335,15 @@ function drawGrid(){ // world-anchored grid
 
 // ================= FRAME =================
 let last=performance.now(),flowMul=1,heatMul=1,virus=0,burst=null,bolus=null;
+// Moves the camera toward its target. Long zooms run at a steady speed, and the target
+// point travels in a straight line on the screen.
+function camStep(k,dt){const lr=Math.log(tgt.s/cam.s);const e=Math.abs(lr)>.001?Math.min(k,3*dt/Math.abs(lr)):k;const s=Math.abs(lr)<.5?cam.s+(tgt.s-cam.s)*e:cam.s*Math.exp(lr*e);
+  const ex=(tgt.x-cam.x)*cam.s*(1-e),ey=(tgt.y-cam.y)*cam.s*(1-e);cam.s=s;cam.x=tgt.x-ex/s;cam.y=tgt.y-ey/s}
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;ageStep(dt);const sp=st.speed;st.t+=dt*sp;
   // camera ease
-  const k=1-Math.pow(.0015,dt);cam.x+=(tgt.x-cam.x)*k;cam.y+=(tgt.y-cam.y)*k;cam.s+=(tgt.s-cam.s)*k;
+  const k=1-Math.pow(.0015,dt);camStep(k,dt);micStep();micScale();
+  if(micReady()&&mic.t1>=1){ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';drawMicro(now);drawLabels();hud(dt*sp);requestAnimationFrame(frame);return}
   drawBg();
   ctx.setTransform(DPR*cam.s,0,0,DPR*cam.s,DPR*(W/2-cam.x*cam.s),DPR*(H/2-cam.y*cam.s));
   drawGrid();
@@ -376,6 +381,7 @@ function frame(now){
   if(st.quest&&st.hover&&!hl.has(st.hover)&&agePath(st.hover)){ctx.save();const ac=getComputedStyle(root).getPropertyValue('--accent').trim()||'#7fe3ff';ctx.fillStyle=ac;ctx.globalAlpha=.28;ctx.fill(agePath(st.hover));ctx.globalAlpha=.95;ctx.strokeStyle=ac;ctx.lineWidth=1.8/cam.s*1.4;ctx.stroke(agePath(st.hover));ctx.restore()}
   else if(st.hover&&!hl.has(st.hover)&&agePath(st.hover)){ctx.save();ctx.strokeStyle=P.ink;ctx.globalAlpha=.7;ctx.setLineDash([3/cam.s,3/cam.s]);ctx.lineWidth=1.2/cam.s;ctx.stroke(agePath(st.hover));ctx.restore()}
   if(st.web)drawWeb(now);
+  if(mic)drawMicro(now);
   drawLabels();
   hud(dt*sp);
   requestAnimationFrame(frame);
@@ -402,7 +408,8 @@ function drawWeb(now){
 const labelsEl=$('#labels');
 function drawLabels(){
   let html='';
-  if(st.web){for(const s of SYS){const [x,y]=webPos[s.id];const on=!webHot||webHot===s.id||LINKS.some(l=>(l[0]===webHot&&l[1]===s.id)||(l[1]===webHot&&l[0]===s.id));html+=`<button class="web-lbl${on?'':' dim'}" data-web="${s.id}" style="left:${x}px;top:${y}px;color:${s.c}"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[s.id]}</svg></span><b>${s.name}</b></button>`}
+  if(mic&&mic.t1>.2){html=micLabels()}
+  else if(st.web){for(const s of SYS){const [x,y]=webPos[s.id];const on=!webHot||webHot===s.id||LINKS.some(l=>(l[0]===webHot&&l[1]===s.id)||(l[1]===webHot&&l[0]===s.id));html+=`<button class="web-lbl${on?'':' dim'}" data-web="${s.id}" style="left:${x}px;top:${y}px;color:${s.c}"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[s.id]}</svg></span><b>${s.name}</b></button>`}
     if(webHot){const ls=LINKS.filter(l=>l[0]===webHot||l[1]===webHot);/* exchange list shown in dossier */}
   }else{
     const sys=st.focus;const items=[];
@@ -441,8 +448,8 @@ const eyeOn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const eyeOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 6.1A10.8 10.8 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3 3.6M6.6 6.6C3.8 8.3 2 12 2 12s3.6 6 10 6c1.7 0 3.2-.4 4.4-1"/></svg>';
 function buildUI(){
   ageInit();renderRail();renderDossier();
-  $('#missions').innerHTML=`<button class="ms quest" data-scn="QUEST"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Organ quest</button>`+Object.entries(SCN).map(([k,s])=>`<button class="ms" data-scn="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[s.icon]}</svg>${s.name}</button>`).join('');
-  $('#missions').onclick=e=>{const b=e.target.closest('[data-scn]');if(!b)return;if(b.dataset.scn==='QUEST')startQuest();else startScn(b.dataset.scn)};
+  $('#missions').innerHTML=`<button class="ms quest" data-scn="QUEST"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Organ quest</button><button class="ms" data-scn="MICRO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12M9 20a6 6 0 0 0 5-10M8 4l4 0M9 4v8h3V4M8 15h5"/></svg>Zoom to cells</button>`+Object.entries(SCN).map(([k,s])=>`<button class="ms" data-scn="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[s.icon]}</svg>${s.name}</button>`).join('');
+  $('#missions').onclick=e=>{const b=e.target.closest('[data-scn]');if(!b)return;if(b.dataset.scn==='QUEST')startQuest();else if(b.dataset.scn==='MICRO'){if(st.quest)endQuest();if(st.scn)endScn();if(st.web)$('#webBtn').click();if(mic)micBack();setFocus(null);st.micList=true;mic?micClose():renderDossier()}else startScn(b.dataset.scn)};
   $('#ask').onsubmit=e=>{e.preventDefault();ask($('#q').value)};
   document.querySelectorAll('#top [data-skin]').forEach(b=>b.onclick=()=>{st.skin=b.dataset.skin;save();applyTheme()});
   document.querySelectorAll('#top [data-mode]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;save();applyTheme()});
@@ -450,11 +457,11 @@ function buildUI(){
   $('#allOn').onclick=()=>{SYS.forEach(s=>st.vis.add(s.id));renderRail()};
   $('#allOff').onclick=()=>{st.vis.clear();st.vis.add('integumentary');renderRail()};
   $('#webBtn').onclick=()=>{if(st.scn)endScn();st.web=!st.web;webHot=st.focus;$('#webBtn').setAttribute('aria-pressed',st.web);document.body.classList.toggle('web',st.web);$('#webBtn span').textContent=st.web?'Back to body':'Show connections';feedEl.innerHTML='';if(st.web){fitC=computeFit();const aw=fitS*420,ah=fitS*985;fit()}else fit();renderDossier()};
-  $('#zin').onclick=()=>zoomAt(W/2,H/2,1.4);$('#zout').onclick=()=>zoomAt(W/2,H/2,1/1.4);$('#zfit').onclick=()=>fit();
+  const zc=f=>{const c=computeFit();zoomAt(c.cx,c.cy,f)};$('#zin').onclick=()=>zc(1.4);$('#zout').onclick=()=>zc(1/1.4);$('#zfit').onclick=()=>fit();
   $('#stNext').onclick=()=>{if(st.quest){st.quest.i>=st.quest.qs.length?startQuest():nextQ()}else step(1)};$('#stBack').onclick=()=>step(-1);$('#stClose').onclick=()=>{if(st.quest)endQuest();else endScn()};
   $('#stAuto').onclick=()=>{st.auto=!st.auto;$('#stAuto').setAttribute('aria-pressed',st.auto);$('#stAuto').classList.toggle('pri',st.auto);if(st.auto)armAuto()};
   $('#mini').onclick=e=>{const r=e.target.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*400,y=(e.clientY-r.top)/r.height*980;tgt.x=x;tgt.y=y};
-  addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(st.quest)endQuest();else if(st.scn)endScn();else{select(null);setFocus(null)}}if(e.key==='+'||e.key==='=')zoomAt(W/2,H/2,1.3);if(e.key==='-')zoomAt(W/2,H/2,1/1.3);if(e.key==='0')fit()});
+  addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(st.quest)endQuest();else if(st.scn)endScn();else if(mic)micBack();else{select(null);setFocus(null)}}if(e.key==='+'||e.key==='=')zc(1.3);if(e.key==='-')zc(1/1.3);if(e.key==='0')fit()});
   addEventListener('resize',()=>{resize();if(!st.scn)fit(true)});
 }
 function renderRail(){
@@ -463,26 +470,28 @@ function renderRail(){
 $('#sys').addEventListener('click',e=>{const f=e.target.closest('[data-focus]'),v=e.target.closest('[data-eye]');
   if(v){const id=v.dataset.eye;st.vis.has(id)?st.vis.delete(id):st.vis.add(id);if(!st.vis.has(id)&&st.focus===id)setFocus(null);renderRail();return}
   if(f){const id=f.dataset.focus;setFocus(st.focus===id?null:id)}});
-function setFocus(id,keepWeb){st.focus=id;if(id)st.vis.add(id);if(st.web&&!keepWeb)webHot=id;st.sel=null;renderRail();renderDossier();
+function setFocus(id,keepWeb){st.micList=false;st.focus=id;if(id)st.vis.add(id);if(st.web&&!keepWeb)webHot=id;st.sel=null;renderRail();renderDossier();
   if(id&&!st.web&&!st.scn){const s=S[id];const zoomMap={circulatory:1,respiratory:2,digestive:1.8,nervous:1,sensory:3.2,endocrine:1.2,immune:1.6,lymphatic:1,urinary:1.9,skeletal:1,muscular:1,integumentary:1,reproductive:2.4};const z=zoomMap[id]||1;z>1.05?focusOn(s.hub[0],s.hub[1],z):fit()}
   if(id){const links=LINKS.filter(l=>l[0]===id||l[1]===id);feed(id,S[id].name+' system',`Connected to ${links.length} other systems.`)}}
-function select(k){st.sel=k;renderDossier()}
+function select(k){st.sel=k;if(k)st.micList=false;renderDossier()}
 const bars=(st)=>st.map(([a,b,p])=>`<div class="st"><span>${a}</span><b>${b}</b><u style="--p:${Math.round(p*100)}%"></u></div>`).join('');
-const depthRow=(cur)=>`<div class="hd">Zoom level</div><div class="depth">${['Body','System','Organ','Tissue','Cell'].map((d,i)=>`<button ${i===cur?'aria-current="true"':''} class="${i>2?'lock':''}" ${i>2?'aria-disabled="true" title="Unlocks at Scientist level"':`data-depth="${i}"`}>${i>2?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':''}${d}</button>`).join('')}</div>`;
+const depthRow=(cur)=>`<div class="hd">Zoom level</div><div class="depth">${['Body','System','Organ','Tissue','Cells'].map((d,i)=>`<button ${i===cur?'aria-current="true"':''} data-depth="${i}">${d}</button>`).join('')}</div>`;
 function linkChips(id){return `<div class="hd">Connected systems</div><div class="chips">${LINKS.filter(l=>l[0]===id||l[1]===id).map(l=>{const o=l[0]===id?l[1]:l[0];return `<button class="chip" data-focus2="${o}" title="${l[2]}" style="--c:${S[o].c}"><i></i>${S[o].name}</button>`}).join('')}</div>`}
 function renderDossier(){
   const d=$('#dos');let h='';
-  if(st.sel){const key=ALIAS[st.sel]||st.sel;const o=DATA.outlines[st.sel];const inf=INFO[key];const sysId=inf?.s||Object.keys(S).find(i=>S[i].layer===o.g)||'circulatory';const s=S[sysId];
+  if(mic&&mic.lvl)h=micCard();
+  else if(st.micList)h=micList();
+  else if(st.sel){const key=ALIAS[st.sel]||st.sel;const o=DATA.outlines[st.sel];const inf=INFO[key];const sysId=inf?.s||Object.keys(S).find(i=>S[i].layer===o.g)||'circulatory';const s=S[sysId];
     h=`<div class="tag" style="--c:${s.c}"><i></i><span class="hd">${s.name} system · Organ</span></div><h2>${inf?.n||o.label.replace(/ \((L|R)\)$/,'')}</h2><p>${inf?.p||s.job}</p>${inf&&inf.st.length?`<div class="stats" style="--c:${s.c}">${bars(inf.st)}</div>`:''}${depthRow(2)}${linkChips(sysId)}<div class="src">Sources: OpenStax Anatomy and Physiology 2e · anatomy shape from BodyParts3D</div>`}
   else if(st.web){const id=webHot;if(id){const s=S[id];h=`<div class="tag" style="--c:${s.c}"><i></i><span class="hd">Connections</span></div><h2>${s.name}</h2><div class="stats">${LINKS.filter(l=>l[0]===id||l[1]===id).map(l=>{const o=l[0]===id?l[1]:l[0];return `<div class="chip" style="--c:${S[o].c};display:flex;flex-direction:column;align-items:flex-start;gap:3px"><b style="font-weight:600"><i style="display:inline-block;margin-right:6px"></i>${S[o].name}</b><span style="color:var(--mute)">${l[2]}</span></div>`}).join('')}</div>`}
     else h=`<span class="hd">Connections</span><h2>How the systems work together</h2><p>No system works alone. Each line is a real exchange, such as oxygen passing from the lungs into the blood. Tap a system to see its partners.</p><div class="fact"><b>${LINKS.length} connections</b> between 13 systems</div>`}
   else if(st.focus){const s=S[st.focus];const org=Object.entries(DATA.outlines).filter(([k,o])=>o.g===s.layer&&o.area>30).length;
     h=`<div class="tag" style="--c:${s.c}"><i></i><span class="hd">System${s.tx?' · Texas grade 7':' · High school extra'}</span></div><h2>${s.name}</h2><p>${s.job}</p>${depthRow(1)}${linkChips(s.id)}<div class="fact"><b>Did you know?</b> ${s.fact}</div>`}
   else if(st.ageCard){h=ageCard()}
-  else{h=`<span class="hd">Whole body</span><h2>Your kingdom</h2><p>Thirteen systems keep you alive, trading oxygen, food, signals and hormones along thousands of routes. Switch them on and off at the left, click any organ, or start a mission below.</p>${depthRow(0)}<div class="fact"><b>Try this:</b> start <b>Eat pizza</b> and follow one bite from mouth to muscle.</div>`}
-  d.innerHTML='<button class="dosX" aria-label="Close card">×</button>'+h;document.body.classList.toggle('dos-open',!!(st.sel||st.focus||st.web||st.ageOpen));
+  else{h=`<span class="hd">Whole body</span><h2>Your kingdom</h2><p>Thirteen systems keep you alive, trading oxygen, food, signals and hormones along thousands of routes. Switch them on and off at the left, click any organ, start a mission below, or keep zooming in until you reach the cells.</p>${depthRow(0)}<div class="fact"><b>Try this:</b> start <b>Eat pizza</b> and follow one bite from mouth to muscle.</div>`}
+  d.innerHTML='<button class="dosX" aria-label="Close card">×</button>'+h;document.body.classList.toggle('dos-open',mic&&mic.lvl?!!st.micOpen:!!(st.sel||st.focus||st.web||st.ageOpen||st.micList));if(mic)d.scrollTop=0;
 }
-$('#dos').addEventListener('click',e=>{if(e.target.closest('.dosX')){st.ageOpen=false;document.body.classList.remove('dos-open');return}const c=e.target.closest('[data-focus2]');if(c){if(st.web){webHot=c.dataset.focus2;renderDossier()}else setFocus(c.dataset.focus2)}const dp=e.target.closest('[data-depth]');if(dp){const i=+dp.dataset.depth;if(i===0){select(null);setFocus(null);fit()}if(i===1&&st.sel){const key=ALIAS[st.sel]||st.sel;const sid=INFO[key]?.s;select(null);if(sid)setFocus(sid)}}});
+$('#dos').addEventListener('click',e=>{const mc=e.target.closest('[data-mic]');if(mc){st.micList=false;setFocus(null);micGo(MICRO[mc.dataset.mic].o,3);return}if(e.target.closest('.dosX')){st.ageOpen=false;st.micOpen=false;st.micList=false;document.body.classList.remove('dos-open');return}const c=e.target.closest('[data-focus2]');if(c){if(st.web){webHot=c.dataset.focus2;renderDossier()}else setFocus(c.dataset.focus2)}const dp=e.target.closest('[data-depth]');if(dp){const i=+dp.dataset.depth;if(i===0){select(null);setFocus(null);fit()}if(i===1&&st.sel){const key=ALIAS[st.sel]||st.sel;const sid=INFO[key]?.s;select(null);if(sid)setFocus(sid)}if(i===2&&mic)micBack();if(i>2)micGo(mic?mic.k:st.sel||(st.focus?MICRO[MIC_SYS[st.focus]].o:'skin'),i)}});
 const feedEl=$('#feed');
 function feed(sys,t,x){const e=document.createElement('div');e.className='ev pn';e.style.cssText=`position:relative;--c:${S[sys]?.c||'#fff'}`;const bb=document.createElement('b');bb.textContent=t;e.append(bb,document.createTextNode(x));feedEl.prepend(e);while(feedEl.children.length>4)feedEl.lastChild.remove();setTimeout(()=>{e.style.transition='opacity .6s';e.style.opacity=0;setTimeout(()=>e.remove(),700)},7000)}
 
@@ -649,6 +658,164 @@ function ageMarks(ctx,cam,P,dark){const a=AGE.age,F=AGE_ADULT.feet,top=wp(200,AG
   ctx.fillText(Math.round(AGE.v.hcm)+' cm',rx+14/cam.s,top);
   ctx.globalAlpha=.4;for(let cm=50;cm<AGE.v.hcm-12;cm+=50)ctx.fillText(cm,rx+10/cam.s,F-cm*upc);ctx.restore()}
 
+// ================= MICRO: zoom from an organ into its tissue and cells =================
+// Past MIC_IN times the whole-body zoom, a tissue view opens over the organ under the
+// pointer. Four times closer, a sharper picture of the same scene shows its cells.
+// Pictures come from pipeline/micro. at = centre of the cell close-up and um = real
+// width of the tissue view in micrometres. Labels are [x, y, name, what it does], with
+// y from -1 to 1 (up) and x from -1.6 to 1.6, measured within their own view.
+const MIC_IN=6.5,MIC_FULL=10.5,MIC_CLOSE=.25,MIC_ASP=1.6;
+const MICRO={
+ skin:{o:'skin',at:[-.42,.36],um:1000,kw:/skin|epiderm|keratin|sweat|hair/,
+  t:{n:'Skin layers',p:'Skin is a stack. Tough dead cells sit on top, living cells push up from below, and the dermis under them holds the blood vessels, nerves, hair roots and sweat glands.',lb:[[-.5,.5,'Dead outer layer','keeps water in and germs out'],[-0.35,0.3,'Epidermis','living skin cells, with no blood vessels'],[-0.45,-0.12,'Dermis','stretchy collagen that gives skin its strength'],[-.78,0,'Touch sensor','feels light touch'],[-.12,-.55,'Sweat gland','a coiled tube that makes sweat'],[.55,.7,'Hair','grows from a root deep in the dermis'],[0.22,-0.35,'Blood vessels','feed the skin and release heat'],[0.1,-0.7,'Fat','stores energy and keeps you warm']]},
+  c:{n:'Skin cells',p:'Most of these are keratinocytes. New ones form at the bottom, fill with the tough protein keratin, flatten as they rise, and flake off about a month later.',st:[['Trip to the surface','About 4 weeks',.4]],lb:[[-.1,.62,'Dead, flat cells','sealed together like roof tiles'],[-0.35,-0.15,'Keratinocyte','the main cell of the skin'],[0.54,-0.45,'Nucleus','holds the DNA'],[-0.25,-0.9,'Dermis','starts just below the newest cells']]},
+  fl:[['#ff6b7a',[[-1,-.36],[-.5,-.33],[0,-.36],[.5,-.38],[1,-.34]],10,.1],['#8fb0ff',[[1,-.43],[.5,-.46],[0,-.44],[-.5,-.41],[-1,-.44]],8,.08]]},
+ bone:{o:'femur_l',at:[.27,.2],um:400,kw:/bone|osteo|marrow/,
+  t:{n:'Compact bone',p:'Hard bone is built from tiny columns called osteons. Each one is a set of rings around a canal that carries blood vessels and a nerve. Bone is alive, and it rebuilds itself all the time.',lb:[[0,.02,'Central canal','blood vessels and a nerve run through it'],[-.32,.2,'Rings of bone','layers of calcium mineral and collagen'],[0.62,0.55,'Osteon','one column of bone'],[0.245,0.217,'Bone cells','sit in tiny gaps between the rings']]},
+  c:{n:'Osteocytes',p:'Osteocytes are bone cells living in small pockets inside solid bone. Their thin arms reach through tunnels to touch their neighbors, so they can sense strain and call for repairs.',st:[['Skeleton replaced per year','About 10%',.1]],lb:[[-.1,.07,'Osteocyte','a living bone cell'],[0.45,0.2,'Arms','pass food and signals from cell to cell'],[-0.38,-0.42,'Tiny tunnels','link the cells together'],[-.88,-.72,'Blood vessel','brings oxygen to the bone']]},
+  fl:[]},
+ muscle:{o:'quadriceps_l',at:[.3,.02],um:300,kw:/muscle|sarcomere|fiber|myo/,
+  t:{n:'Skeletal muscle',p:'Muscle is made of long fibers packed side by side. Each fiber is a single giant cell, and the stripes are its pulling machinery lined up in rows.',lb:[[-.3,.42,'Muscle fiber','one very long cell'],[-0.18,0.02,'Nucleus','each fiber has hundreds of them'],[.3,.06,'Myofibrils','the pulling threads inside a fiber'],[-0.35,-0.215,'Capillary','brings oxygen and sugar']]},
+  c:{n:'Inside a muscle fiber',p:'The threads inside a fiber are divided into short units called sarcomeres. When a nerve says go, thin and thick proteins slide past each other, every unit shortens, and the muscle pulls.',st:[['Length of one unit','About 2.5 µm',.1],['Fibers can reach','30 cm long',.8]],lb:[[0.58,0.32,'Sarcomere','from one thin line to the next'],[0,-0.03,'Dark band','thick myosin threads'],[-0.25,0.14,'Light band','thin actin threads'],[0.42,-0.4,'Nucleus','of the fiber behind'],[0,-0.55,'Capillary','red cells pass in single file']]},
+  fl:[['#ff8a94',[[-1,.02],[-.5,.1],[0,.2],[.5,.27],[1,.35]],8,.12],['#ff8a94',[[-1,-.34],[-.5,-.24],[0,-.17],[.5,-.1],[1,0]],8,.12]]},
+ heart:{o:'heart',at:[-.08,.06],um:190,kw:/heart|cardi/,
+  t:{n:'Heart muscle',p:'Heart muscle cells branch and join into a net. The net lets one electrical signal sweep through all of them, so the whole heart squeezes together.',lb:[[-0.1,0.5,'Heart muscle cell','short, branched and striped'],[0.4,0.13,'Junction','locks cells together and passes the beat on'],[0.07,0.29,'Nucleus','usually one per cell'],[-0.35,0.2,'Capillary','almost every cell has one beside it']]},
+  c:{n:'Heart muscle cells',p:'These cells contract about 100,000 times a day and never rest. Around a third of each cell is mitochondria, the parts that release energy from food.',st:[['Space used by mitochondria','About a third',.33],['Beats in a lifetime','Over 2.5 billion',.9]],lb:[[0.33,-0.2,'Junction','an intercalated disc between two cells'],[-.4,-.05,'Stripes','the pulling proteins'],[.56,.9,'Nucleus','holds the DNA'],[-.4,.36,'Capillary','brings oxygen']]},
+  fl:[['#ffe08a',[[-1.62,0.11],[-1.43,0],[-1.25,-0.09],[-1.05,-0.13],[-0.85,-0.13],[-0.64,-0.11],[-0.44,-0.12],[-0.25,-0.18],[-0.06,-0.28],[0.12,-0.38],[0.31,-0.45],[0.51,-0.45],[0.72,-0.44],[0.93,-0.43],[1.12,-0.48],[1.31,-0.57],[1.49,-0.67]],4,.3],['#ffe08a',[[-1.49,0.67],[-1.31,0.57],[-1.12,0.48],[-0.93,0.43],[-0.72,0.44],[-0.51,0.45],[-0.31,0.45],[-0.12,0.38],[0.06,0.28],[0.25,0.18],[0.44,0.12],[0.64,0.11],[0.85,0.13],[1.05,0.13],[1.25,0.09],[1.43,-0],[1.62,-0.11]],4,.3],['#ffe08a',[[-1.44,0.87],[-1.24,0.89],[-1.03,0.9],[-0.83,0.85],[-0.65,0.76],[-0.47,0.66],[-0.28,0.58],[-0.08,0.55],[0.13,0.57],[0.33,0.58],[0.53,0.55],[0.72,0.48],[0.9,0.37],[1.09,0.28],[1.28,0.24],[1.49,0.24],[1.7,0.26]],4,.3]]},
+ blood:{o:'aorta',at:[.05,-.03],um:60,kw:/blood|platelet|hemoglobin|artery|vein|vessel/,
+  t:{n:'Blood vessel',p:'A small blood vessel cut open. Red cells tumble along carrying oxygen, a white cell patrols for germs, and tiny platelets wait to plug any leak.',lb:[[-0.18,0.31,'Red blood cell','carries oxygen'],[0.2,0.07,'White blood cell','hunts germs'],[-.16,.14,'Platelet','helps blood clot'],[-0.45,-0.5,'Smooth lining','one cell thick'],[-0.2,0.69,'Muscle layer','squeezes to control the flow'],[0.3,-0.86,'Outer coat','tough collagen']]},
+  c:{n:'Blood cells',p:'A red blood cell is a flexible disc with no nucleus, which leaves more room for hemoglobin, the protein that grabs oxygen. The dip in the middle helps oxygen get in and out fast.',st:[['Red cells in a drop','About 250 million',.9],['Red cell lifespan','120 days',.35]],lb:[[-0.8,0.05,'Red blood cell','no nucleus, packed with hemoglobin'],[.6,.35,'White blood cell','much larger, and it has a nucleus'],[-.17,-.15,'Platelet','a small piece of a bigger cell'],[0.55,-0.58,'Lining cell','lets oxygen and food pass out']]},
+  fl:[['#ff6b7a',[[-1,-.1],[-.3,.02],[.3,.1],[1,.2]],9,.16],['#ff6b7a',[[-1,-.36],[-.3,-.26],[.3,-.18],[1,-.06]],7,.12]]},
+ lung:{o:'lung_l',at:[.125,.22],um:800,kw:/lung|alveol|air sac/,
+  t:{n:'Air sacs (alveoli)',p:'The lungs end in hundreds of millions of tiny air sacs wrapped in blood vessels. Air and blood are so close here that oxygen simply drifts across.',lb:[[-.33,-.3,'Air sac','fills with each breath'],[0.35,0,'Capillary net','blood picking up oxygen'],[.13,.24,'Clean-up cell','eats dust and germs'],[-.57,-.05,'Soap-making cell','keeps the sacs from sticking shut']]},
+  c:{n:'Inside an air sac',p:'The wall is one thin cell thick. Oxygen crosses it into the capillaries, and carbon dioxide crosses back to be breathed out. A macrophage crawls around keeping the sac clean.',st:[['Wall thickness','About 0.5 µm',.05],['Inner surface of both lungs','About 70 m²',.7]],lb:[[.05,.05,'Macrophage','a white cell that eats dust and germs'],[-0.95,-0.05,'Capillary','red cells squeeze through one by one'],[-.38,.55,'Thin wall cell','gases pass straight through it'],[.77,-.47,'Surfactant cell','makes a soapy film']]},
+  fl:[['#bff4ff',[[.12,.32],[.02,.3],[-.06,.26]],3,.5],['#bff4ff',[[.14,.14],[.2,.08],[.28,.04]],3,.5],['#bff4ff',[[-.33,-.25],[-.42,-.3],[-.5,-.33]],3,.45],['#bff4ff',[[.4,-.2],[.42,-.1],[.5,0]],3,.45]]},
+ airway:{o:'trachea',at:[-.12,.32],um:100,kw:/airway|cilia|trachea|windpipe|mucus/,
+  t:{n:'Airway lining',p:'The windpipe is lined with cells that carry tiny waving hairs called cilia. Sticky mucus traps dust, and the cilia sweep it up to your throat, where you swallow it.',lb:[[0.35,0.4,'Cilia','wave together to move mucus'],[-0.6,0.64,'Trapped dust','on its way out'],[-0.95,0.3,'Goblet cell','makes mucus'],[0.15,0.03,'Ciliated cell','each has about 200 cilia'],[-.1,-.34,'Stem cells','replace worn-out cells'],[0.3,-0.6,'Support tissue','holds the lining in place']]},
+  c:{n:'Ciliated cells',p:'Each cilium beats around 10 to 20 times a second. Together they push the mucus along by several millimeters a minute. Smoking damages them, which is one cause of a smoker\'s cough.',st:[['Beats per second','10 to 20',.5]],lb:[[0.45,0.1,'Cilia','the moving hairs'],[0.1,-0.7,'Ciliated cell','full of mitochondria to power the beat'],[-0.5,0.2,'Goblet cell','topped with a blob of mucus']]},
+  fl:[['#d9ffe9',[[-1.6,.5],[-.8,.52],[0,.5],[.8,.52],[1.6,.5]],9,.06]]},
+ stomach:{o:'stomach',at:[-.17,-.12],um:330,kw:/stomach|gastric|acid/,
+  t:{n:'Stomach lining',p:'The stomach wall is full of deep pits. Different cells along each pit make mucus, acid and enzymes. The mucus stops the stomach from digesting itself.',lb:[[0.16,0.72,'Pit opening','where the juices flow out'],[-0.08,0.25,'Mucus cells','make a protective coat'],[-0.21,-0.07,'Acid cells','make strong acid'],[0.25,-0.5,'Enzyme cells','make pepsinogen, which digests protein'],[0.33,0.02,'Blood vessels','supply the lining'],[0,-.88,'Muscle','churns the food']]},
+  c:{n:'Stomach gland cells',p:'The orange parietal cells pump out acid strong enough to kill most germs. The purple chief cells release pepsinogen, which the acid turns into pepsin to cut up protein.',st:[['Acid strength (pH)','1.5 to 3.5',.85],['Surface lining renewed','Every 3 to 6 days',.2]],lb:[[-0.25,0.4,'Parietal cell','makes acid'],[-0.28,-0.1,'Chief cell','makes pepsinogen'],[0.38,0.48,'Mucus cell','shields the wall'],[0.09,0.1,'Gland channel','carries the juice up to the stomach']]},
+  fl:[['#ffd76e',[[-.17,-.65],[-.15,-.3],[-.18,0],[-.16,.3],[-.17,.5]],4,.18],['#ffd76e',[[.17,-.65],[.18,-.3],[.15,0],[.17,.3],[.17,.5]],4,.18]]},
+ gut:{o:'small_intestine',at:[.37,.36],um:800,kw:/intestine|villi|villus|gut|enterocyte/,
+  t:{n:'Villi',p:'The wall of the small intestine is covered in tiny fingers called villi. They give digested food a huge surface to pass through, straight into the blood vessels inside.',lb:[[0.4,0.65,'Villus','a finger about 1 mm tall'],[0.62,0.25,'Blood vessels','carry away sugars and amino acids'],[-0.2,0.05,'Lymph vessel','picks up digested fats'],[-0.08,0.4,'Lining','one cell thick'],[0.37,0.44,'Goblet cell','makes slippery mucus']]},
+  c:{n:'Intestine lining cells',p:'The orange cells are enterocytes, which pull sugars, amino acids and fats out of your food. Each has thousands of even smaller hairs on its outer face, too fine to see here.',st:[['Lining renewed','Every 3 to 5 days',.15]],lb:[[0.36,-0.25,'Enterocyte','absorbs nutrients'],[0.38,0.3,'Goblet cell','makes mucus'],[0.5,-0.52,'Nucleus','holds the DNA'],[-0.57,0.3,'Capillary','takes the nutrients away'],[-0.82,-0.2,'Lymph vessel','takes the fats']]},
+  fl:[['#ffe08a',[[-.05,.72],[-.08,.5],[-.16,.4],[-.15,0],[-.17,-.9]],6,.16],['#ffe08a',[[.32,.78],[.28,.55],[.23,.42],[.25,0],[.3,-.9]],6,.16]]},
+ colon:{o:'colon',at:[-.24,.03],um:300,kw:/colon|large intestine|goblet/,
+  t:{n:'Large intestine lining',p:'No villi here. The surface is flat with straight, deep pits. Its cells soak up water and salt, and lots of goblet cells add mucus so waste can slide along.',lb:[[0.22,0.72,'Pit opening','leads down into a crypt'],[-0.38,0.05,'Absorbing cells','take back water and salt'],[0.36,-0.28,'Mucus','released by goblet cells'],[.0,.0,'Blood vessels','carry the water away'],[0.2,-0.48,'Stem cells','at the bottom, making new cells'],[0,-.88,'Muscle','pushes waste along']]},
+  c:{n:'Colon cells',p:'Tall absorbing cells pull water back into the blood. Between them, goblet cells fill up with mucus and let it go into the channel.',st:[['Water taken back per day','About 1 L',.5]],lb:[[-0.42,0.08,'Absorbing cell','moves water and salt'],[0.5,0.27,'Goblet cell','full of mucus'],[-.02,.0,'Channel','leads up to the inside of the colon'],[0.98,0.1,'Capillary','carries the water away']]},
+  fl:[['#9fe8ff',[[-.24,.4],[-.22,.2],[-.32,.1],[-.44,.05],[-.47,-.3],[-.5,-.9]],5,.16],['#9fe8ff',[[.25,.4],[.24,.2],[.34,.1],[.46,.05],[.47,-.3],[.5,-.9]],5,.16]]},
+ liver:{o:'liver',at:[.3,.12],um:1300,kw:/liver|hepat|bile/,
+  t:{n:'Liver lobule',p:'The liver is made of about a million six-sided units. Blood enters at the corners, seeps past rows of liver cells that clean it, and drains into the vein in the middle.',lb:[[0,0,'Central vein','collects the cleaned blood'],[-.35,.3,'Rows of liver cells','clean, store and build'],[0.35,0.125,'Blood channels','let blood touch every cell'],[-0.9,0.04,'Corner bundle','an artery, a vein and a bile duct']]},
+  c:{n:'Liver cells',p:'Hepatocytes do more than 500 jobs. They store sugar, make bile and blood proteins, and break down medicines and poisons. If part of the liver is removed, it can grow back.',st:[['Known jobs','More than 500',.9]],lb:[[-0.25,-0.35,'Liver cell','a hepatocyte'],[0.85,0.58,'Nucleus','some liver cells have two'],[0.4,0.07,'Blood channel','leaky, so blood reaches the cells'],[0.35,0.25,'Bile channel','thin green gaps that carry bile away'],[-0.95,-0.45,'Central vein','leads back to the heart']]},
+  fl:[['#ff8a94',[[.85,.03],[.6,.06],[.35,.04],[.12,.02]],5,.2],['#ff8a94',[[-.45,.78],[-.3,.5],[-.17,.25],[-.05,.1]],5,.2],['#ff8a94',[[-.45,-.78],[-.28,-.5],[-.15,-.28],[-.05,-.1]],5,.2]]},
+ kidney:{o:'kidney_l',at:[.02,.05],um:330,kw:/kidney|nephron|glomerul|podocyte/,
+  t:{n:'Kidney filter',p:'A knot of capillaries sits inside a cup. Blood pressure pushes water, salt and waste through its walls. The tubes around it then take back what the body needs, and the rest becomes urine.',lb:[[0.05,0.3,'Capillary knot','the glomerulus, where blood is filtered'],[-0.41,-0.41,'Cup','catches the filtered fluid'],[-.8,.55,'Blood in','arrives under high pressure'],[-.85,.17,'Blood out','leaves through a narrower vessel'],[0.62,0.5,'Tubule','takes back water, sugar and salt'],[0.13,-0.27,'Podocyte','wraps the capillaries']]},
+  c:{n:'Podocytes',p:'Podocytes wrap their feet around the capillaries. The slits between the feet let water and small waste through, but hold back blood cells and large proteins.',st:[['Filters per kidney','About 1 million',.8],['Fluid filtered per day','About 180 L',.9]],lb:[[-.6,.12,'Podocyte','a cell with many feet'],[-0.05,-0.05,'Feet','wrap around the vessel'],[0.35,-0.02,'Capillary','leaky, for fast filtering'],[0.2,0.37,'Space','filtered fluid collects here']]},
+  fl:[['#ff6b7a',[[-1,.63],[-.6,.4],[-.3,.25],[0,.1],[-.05,-.15],[-.25,.05],[-.6,.13],[-1,.17]],9,.12],['#ffe08a',[[.1,-.2],[.25,-.35],[.38,-.42]],3,.4]]},
+ bladder:{o:'bladder',at:[-.05,.36],um:280,kw:/bladder|umbrella|ureter|urine/,
+  t:{n:'Bladder wall',p:'The bladder lining is made to stretch. When it fills, the cells flatten and slide. When it empties, they bunch up again. The muscle below squeezes the urine out.',lb:[[-0.3,0.36,'Umbrella cells','a waterproof roof'],[.1,.15,'Stretchy layers','cells that slide and flatten'],[-.2,-.22,'Support tissue','lets the lining move'],[0.4,-0.3,'Blood vessels','feed the wall'],[0,-0.65,'Muscle','squeezes to empty the bladder']]},
+  c:{n:'Umbrella cells',p:'These large cells cover several smaller ones, like an umbrella. Protein plates on their surface keep urine from leaking back into the body. Some have two nuclei.',st:[['Bladder holds','400 to 600 mL',.5]],lb:[[-0.6,0.1,'Umbrella cell','big and waterproof'],[-0.28,0.22,'Nucleus','sometimes there are two'],[0.1,-0.6,'Middle cells','flatten when the bladder fills'],[0.7,0.72,'Surface','folds up when empty']]},
+  fl:[]},
+ immune:{o:'spleen',at:[.24,.1],um:95,kw:/immune|spleen|lymph|macrophage|white|germ/,
+  t:{n:'Immune tissue',p:'The spleen and lymph nodes are packed with white blood cells waiting for trouble. Germs caught here meet cells that can recognize them and call for help.',lb:[[-.05,.0,'Macrophage','a big cell that swallows germs'],[-0.68,0.07,'B cell','makes antibodies'],[0.48,-0.22,'T cell','kills infected cells or gives orders'],[0.32,0.16,'Bacteria','about to be eaten'],[0.54,-0.47,'Support fibers','the frame the cells sit in'],[-0.88,0.52,'Red blood cell','old ones are recycled here']]},
+  c:{n:'Macrophage',p:'The name means "big eater". It reaches out, wraps around a germ, and digests it inside. Then it shows pieces of the germ to T cells so they learn what to attack.',st:[['Size','About 20 µm',.4]],lb:[[-0.7,-0.3,'Macrophage','the big eater'],[-0.05,0.45,'Reaching arm','grabs and pulls in germs'],[0.98,0,'Lymphocyte','a B or T cell waiting nearby'],[.35,.27,'Bacteria','about to be eaten']]},
+  fl:[]},
+ islet:{o:'pancreas',at:[.06,.05],um:320,kw:/pancrea|insulin|islet|beta|gland|hormone/,
+  t:{n:'Pancreas: islet and glands',p:'The pancreas does two jobs. The purple clusters make digestive juice. The bright island in the middle releases hormones that control blood sugar.',lb:[[0,-0.15,'Islet','a ball of hormone cells'],[-0.57,0.53,'Juice clusters','make digestive enzymes'],[0.1,0.33,'Capillary','carries the hormones away'],[0.5,-0.5,'Nerve','helps control the pancreas']]},
+  c:{n:'Hormone cells',p:'The green beta cells release insulin after a meal, which lets sugar move out of the blood. The pink alpha cells release glucagon when sugar runs low, which brings it back up.',st:[['Islets in the pancreas','About 1 million',.7],['Beta cells in an islet','More than half',.6]],lb:[[0.05,0.3,'Beta cell','makes insulin'],[-0.42,0.32,'Alpha cell','makes glucagon'],[0.1,-0.62,'Tiny dots','packets of hormone ready to go'],[0.85,0.15,'Capillary','picks the hormones up']]},
+  fl:[['#6ff0ab',[[-.05,.1],[.03,.22],[.1,.36],[.12,.5]],4,.25],['#6ff0ab',[[.2,.1],[.35,.18],[.48,.24]],4,.25],['#6ff0ab',[[-.1,-.15],[.02,-.3],[.1,-.42]],4,.25]]},
+ brain:{o:'brain',at:[0,0],um:235,kw:/neuron|nerve|brain|axon|synapse|spinal/,
+  t:{n:'Nerve tissue',p:'Neurons connect in a huge network. Branches bring signals in, and long wires called axons send them out. Star-shaped helper cells feed the neurons and keep them healthy.',lb:[[0,0,'Neuron','a nerve cell'],[-0.15,0.33,'Dendrites','branches that receive signals'],[-0.45,-0.13,'Axon','a wire that sends signals'],[0.47,0.09,'Myelin','insulation that speeds signals up'],[.05,-.33,'Astrocyte','a helper cell']]},
+  c:{n:'Neuron',p:'A neuron adds up the signals arriving on its branches. If there are enough, it fires an electrical pulse down its axon to the next cells. Your brain has about 86 billion of them.',st:[['Fastest signals','120 m/s',.9],['Links per neuron','Thousands',.7]],lb:[[-.05,-.05,'Cell body','holds the nucleus and keeps the cell alive'],[.6,.1,'Dendrite','receives signals from other neurons'],[0.5,0.55,'Myelin','fatty wrapping around an axon'],[-0.15,0.73,'Gap in the myelin','the signal jumps from gap to gap']]},
+  fl:[['#ffffff',[[1.55,-0.67],[1.36,-0.58],[1.18,-0.51],[1,-0.49],[0.82,-0.5],[0.64,-0.49],[0.45,-0.46],[0.27,-0.46],[0.09,-0.52],[-0.09,-0.61],[-0.27,-0.67],[-0.45,-0.67],[-0.64,-0.64],[-0.82,-0.63],[-1,-0.64],[-1.18,-0.62],[-1.36,-0.55],[-1.55,-0.46]],2,.4],['#ffffff',[[-1.55,-0.28],[-1.37,-0.32],[-1.19,-0.28],[-1,-0.21],[-0.82,-0.15],[-0.64,-0.13],[-0.46,-0.12],[-0.27,-0.09],[-0.09,-0.05],[0.09,-0.05],[0.27,-0.11],[0.46,-0.2],[0.64,-0.25],[0.82,-0.26],[1,-0.25],[1.19,-0.26],[1.37,-0.27],[1.55,-0.25]],2,.4],['#ffffff',[[1.54,0.31],[1.36,0.28],[1.18,0.28],[1,0.27],[0.82,0.23],[0.64,0.15],[0.45,0.08],[0.27,0.09],[0.09,0.14],[-0.09,0.19],[-0.27,0.21],[-0.45,0.22],[-0.64,0.26],[-0.82,0.33],[-1,0.36],[-1.18,0.33],[-1.36,0.25],[-1.54,0.19]],2,.4],['#ffffff',[[-1.56,0.68],[-1.38,0.69],[-1.19,0.67],[-1.01,0.6],[-0.83,0.51],[-0.64,0.48],[-0.46,0.51],[-0.28,0.56],[-0.09,0.59],[0.09,0.59],[0.28,0.62],[0.46,0.69],[0.64,0.75],[0.83,0.75],[1.01,0.7],[1.19,0.63],[1.38,0.59],[1.56,0.59]],2,.4]]},
+ retina:{o:'eye_l',at:[-.03,.34],um:250,kw:/eye|retina|rod|cone|photoreceptor/,
+  t:{n:'Retina',p:'The back of the eye, seen from the side. Light enters from the bottom, passes through the clear layers, and hits the rods and cones. The signal then travels back down to the optic nerve.',lb:[[-0.3,0.88,'Dark layer','soaks up stray light'],[0.17,0.65,'Rods','see in dim light'],[0.47,0.45,'Cones','see color'],[-0.42,0.08,'Cell nuclei','of the rods and cones'],[0.23,-0.35,'Relay cells','pass the signal on'],[0.18,-0.75,'Ganglion cells','send it to the brain'],[-.4,-.95,'Nerve fibers','join to form the optic nerve']]},
+  c:{n:'Rods and cones',p:'Rods work in dim light but only show shades of gray. Cones need more light and come in three types, tuned to red, green or blue. The stacked discs hold the pigment that catches light.',st:[['Rods in each eye','About 120 million',.9],['Cones in each eye','About 6 million',.15]],lb:[[-.25,.5,'Green cone','most sensitive to green light'],[.32,.4,'Blue cone','most sensitive to blue light'],[.08,.75,'Rod','works in dim light'],[.32,-.4,'Energy zone','packed with mitochondria']]},
+  fl:[['#fff6c9',[[-.35,-1],[-.35,-.3],[-.35,.6]],3,.45],['#fff6c9',[[.1,-1],[.1,-.3],[.1,.6]],3,.45],['#fff6c9',[[.55,-1],[.55,-.3],[.55,.6]],3,.45]]},
+ taste:{o:'tongue',at:[0,.12],um:160,kw:/tongue|taste/,
+  t:{n:'Taste bud',p:'A taste bud is a tiny onion-shaped bundle of cells buried in the tongue. Food dissolved in saliva reaches it through a small pore at the top.',lb:[[0,0.53,'Taste pore','the way in'],[-0.15,0.7,'Food molecules','dissolved in saliva'],[-0.05,0.15,'Taste cells','sense flavors'],[0.7,0.1,'Tongue surface cells','protect the tongue'],[0.1,-0.65,'Nerve fibers','carry the taste to the brain'],[-.6,-.8,'Blood vessel','feeds the tissue']]},
+  c:{n:'Taste cells',p:'Different taste cells sense sweet, salty, sour, bitter and savory (umami). All five can be tasted all over the tongue. The old tongue map with separate zones is a myth.',st:[['Cells per bud','50 to 100',.5],['Replaced','About every 10 days',.3]],lb:[[-0.24,0.3,'Taste cell','long and thin, reaching up to the pore'],[0.23,-0.2,'Nucleus','holds the DNA'],[0.65,0.3,'Support cell','helps the taste cells']]},
+  fl:[['#b9ffb0',[[-.2,.85],[-.08,.7],[0,.58]],3,.3],['#b9ffb0',[[.2,.85],[.08,.7],[0,.58]],3,.3],['#fff2a0',[[0,-.3],[-.03,-.6],[0,-1]],4,.6]]},
+ testis:{o:'reproductive',at:[.3,.02],um:230,kw:/sperm|testis|testes|reproduc/,
+  t:{n:'Testis tubule',p:'A slice through one of the tiny coiled tubes in the testis. Cells at the outer edge divide, and their offspring change as they move inward, until they become sperm in the center.',lb:[[0.73,0.08,'Stem cells','keep dividing at the outer edge'],[-0.47,0.42,'Developing cells','halve their DNA as they move in'],[0.3,0.17,'Sperm','released into the middle'],[-0.95,0.2,'Hormone cells','make testosterone'],[-0.6,-0.61,'Tube wall','squeezes sperm along'],[-0.93,0.43,'Blood vessel','carries testosterone away']]},
+  c:{n:'Sperm cells',p:'A sperm cell is built to travel. The head carries half of the DNA needed for a new person, the middle part is packed with mitochondria for energy, and the tail swims.',st:[['Time to make one','About 70 days',.7],['Made per day','Over 100 million',.85]],lb:[[0.2,-0.23,'Head','carries the DNA'],[0.05,0.02,'Middle part','supplies the energy'],[-.35,.03,'Tail','whips to swim'],[0.6,-0.06,'Young sperm','has not grown a tail yet']]},
+  fl:[]},
+};
+// Which tissue each structure shows. The rest follow their system (MIC_SYS).
+const MIC_OF={heart:'heart',lung_l:'lung',lung_r:'lung',trachea:'airway',bronchi:'airway',larynx:'airway',diaphragm:'muscle',esophagus:'taste',pharynx:'taste',stomach:'stomach',liver:'liver',gallbladder:'gut',small_intestine:'gut',colon:'colon',appendix:'colon',salivary_glands:'islet',pancreas:'islet',pituitary:'islet',adrenal_l:'islet',adrenal_r:'islet',thymus:'immune',spleen:'immune',kidney_l:'kidney',kidney_r:'kidney',ureter_l:'bladder',ureter_r:'bladder',bladder:'bladder',prostate:'islet',eye_l:'retina',eye_r:'retina',tongue:'taste',reproductive:'testis'};
+const MIC_SYS={integumentary:'skin',skeletal:'bone',muscular:'muscle',circulatory:'blood',nervous:'brain',sensory:'retina',respiratory:'lung',digestive:'gut',endocrine:'islet',immune:'immune',lymphatic:'immune',urinary:'kidney',reproductive:'testis'};
+// Honest notes where the picture shows a close relative of the organ's own tissue.
+const MIC_NEAR={esophagus:'This is the tongue. The esophagus has the same kind of layered lining, without taste buds.',pharynx:'This is the tongue. The throat has the same kind of layered lining, with very few taste buds.',gallbladder:'This is the small intestine. The gallbladder also has one layer of tall cells, but folds instead of villi.',appendix:'This is the large intestine. The appendix has the same pits, plus many more immune cells.',salivary_glands:'This is the pancreas. Salivary glands have the same kind of juice clusters, but no hormone islets.',prostate:'This is the pancreas. The prostate is also a gland that makes fluid, but its glands are wider and it has no islets.',pituitary:'This is the pancreas. The pituitary also packs hormone cells around capillaries, but makes different hormones.',adrenal_l:'This is the pancreas. The adrenal glands also pack hormone cells around capillaries, but make different hormones.',thymus:'This is the spleen. The thymus is packed with young T cells instead.',ureter_l:'This is the bladder. The ureters have the same stretchy lining.',teeth:'This is jaw bone. Teeth are different: their hard enamel has no living cells.'};
+MIC_NEAR.adrenal_r=MIC_NEAR.adrenal_l;MIC_NEAR.ureter_r=MIC_NEAR.ureter_l;
+const CELL_PAGE=document.querySelector('.place a:not([aria-current])')?.href||'cell.html';
+const micFor=k=>MIC_OF[k]||MIC_SYS[DATA.outlines[k]?.g]||'skin';
+const micSys=k=>INFO[ALIAS[k]||k]?.s||Object.keys(S).find(i=>S[i].layer===DATA.outlines[k]?.g)||'integumentary';
+const micName=k=>INFO[ALIAS[k]||k]?.n||DATA.outlines[k].label.replace(/ \((L|R)\)$/,'');
+let mic=null;const micImg={};
+function micLoad(f){if(micImg[f])return micImg[f];const im=new Image();const e=micImg[f]={im,ok:false,bad:false};im.onload=()=>{e.ok=true};im.onerror=()=>{e.bad=true;delete micImg[f];if(mic)feed(micSys(mic.k),'Picture not loaded','Check the connection, then zoom in again.')};im.src='img/micro/'+f+'.webp';return e}
+const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+// open the tissue view of structure k, anchored at world point (x,y)
+function micOpen(k,x,y){fitC=computeFit();const id=micFor(k),m=MICRO[id];const z1=fitS*MIC_FULL;
+  const half=Math.max(Math.max(fitC.cx,W-fitC.cx)/MIC_ASP,fitC.cy,H-fitC.cy)*1.02/z1;
+  mic={k,id,m,x,y,h:half,z0:fitS*MIC_IN,z1,z2:z1/MIC_CLOSE,t1:0,t2:0,lvl:0,cx:x+m.at[0]*half,cy:y-m.at[1]*half};
+  mic.max=mic.z2*2.2;st.sel=k;st.hover=null;tip.style.display='none';micLoad(id);micLoad(id+'-cells');document.body.classList.add('mic');renderMicBar();renderDossier()}
+function micClose(){if(!mic)return;mic=null;st.micOpen=false;document.body.classList.remove('mic');renderDossier()}
+// called whenever the zoom target grows: opens a tissue view when it is close enough
+function micTry(sx,sy){if(mic||st.web||st.scn||st.quest||tgt.s<fitS*MIC_IN)return;let k=pick(sx,sy);
+  // over a gap: use the closest structure around the pointer
+  for(let r=15;!k&&r<=Math.max(W,H)*.6;r+=15)for(let a=0;!k&&a<16;a++){const x=sx+r*Math.cos(a*Math.PI/8),y=sy+r*Math.sin(a*Math.PI/8);k=pick(x,y);if(k){sx=x;sy=y}}
+  if(!k)return;
+  if(k==='skin'&&st.sel&&st.sel!=='skin'){const b=bbox(st.sel),[x,y]=iwp(...s2w(sx,sy));if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])k=st.sel}
+  micOpen(k,...s2w(sx,sy))}
+function micGo(k,lvl){const o=DATA.outlines[k];if(!o)return;if(st.quest)endQuest(true);if(st.scn)endScn(true);if(st.web)$('#webBtn').click();
+  if(!mic||mic.k!==k){const [x,y]=wp(o.cx,o.cy);micOpen(k,x,y)}
+  st.micOpen=true;fitC=computeFit();const near=lvl>3;tgt.s=(near?mic.z2:mic.z1)*1.04;const [x,y]=near?[mic.cx,mic.cy]:[mic.x,mic.y];tgt.x=x-(fitC.cx-W/2)/tgt.s;tgt.y=y-(fitC.cy-H/2)/tgt.s;renderDossier()}
+function micBack(){const k=mic.k,o=DATA.outlines[k];if(o.area>20000)fit();else focusOn(o.cx,o.cy,3);st.micOpen=false}
+// keep the camera over the picture, and pull it toward the cells as you get closer
+function micClamp(c){const t1=sstep(mic.z0,mic.z1,c.s),t2=sstep(mic.z1*1.7,mic.z2,c.s);const mx=mic.x+(mic.cx-mic.x)*t2,my=mic.y+(mic.cy-mic.y)*t2,h=mic.h*(1+(MIC_CLOSE-1)*t2);
+  const f=(v,m,half,asp)=>{const r=h*asp-half;const w=r>0?Math.max(m-r,Math.min(m+r,v)):m;return v+(w-v)*t1};c.x=f(c.x,mx,W/2/c.s,MIC_ASP);c.y=f(c.y,my,H/2/c.s,1);return [t1,t2]}
+function micStep(){if(!mic)return;if(cam.s<mic.z0*.98&&tgt.s<mic.z0){micClose();return}
+  micClamp(tgt);[mic.t1,mic.t2]=micClamp(cam);const l=mic.t1<.5?0:mic.t2<.5?3:4;
+  if(l!==mic.lvl){mic.lvl=l;renderDossier();renderMicBar();if(l)feed(micSys(mic.k),mic.m[l===3?'t':'c'].n,l===3?'Keep zooming to see its cells.':'You are down at the cells.')}}
+const micReady=()=>mic&&micImg[mic.id]?.ok;
+function drawMicro(now){const a=micImg[mic.id],b=micImg[mic.id+'-cells'];if(!a?.ok||mic.t1<=0)return;
+  ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);const [sx,sy]=w2s(mic.x,mic.y);
+  if(mic.t1<1){const r=Math.hypot(W,H)*mic.t1*.75;const ac='#7fe3ff';ctx.save();ctx.strokeStyle=ac;ctx.globalAlpha=.8*(1-mic.t1);ctx.lineWidth=3;ctx.shadowColor=ac;ctx.shadowBlur=24;ctx.beginPath();ctx.arc(sx,sy,r,0,7);ctx.stroke();ctx.restore();ctx.beginPath();ctx.arc(sx,sy,r,0,7);ctx.clip()}
+  ctx.imageSmoothingQuality='high';ctx.globalAlpha=Math.min(1,mic.t1*2.5);const h=mic.h*cam.s;ctx.drawImage(a.im,sx-h*MIC_ASP,sy-h,2*h*MIC_ASP,2*h);
+  if(b?.ok&&mic.t2>0){const [cx,cy]=w2s(mic.cx,mic.cy),q=h*MIC_CLOSE;ctx.globalAlpha=Math.min(1,mic.t2*1.6);ctx.drawImage(b.im,cx-q*MIC_ASP,cy-q,2*q*MIC_ASP,2*q)}
+  // moving dots: blood, oxygen, nutrients and signals
+  ctx.globalCompositeOperation='lighter';const z=(9+7*mic.t2)*Math.min(1.3,Math.max(.8,W/1200));for(const [col,p,n,v] of mic.m.fl){const spr=sprite(col);for(let i=0;i<n;i++){const u=(st.t*v+i/n)%1,f=u*(p.length-1),j=Math.floor(f),e=f-j,P0=p[j],P1=p[Math.min(j+1,p.length-1)];
+    const x=sx+(P0[0]+(P1[0]-P0[0])*e)*h,y=sy-(P0[1]+(P1[1]-P0[1])*e)*h;if(x<-20||y<-20||x>W+20||y>H+20)continue;ctx.globalAlpha=.85*mic.t1*Math.min(1,u*8,(1-u)*8);ctx.drawImage(spr,x-z,y-z,2*z,2*z)}}
+  ctx.restore();
+  // soft dark edges, so the panels stay readable
+  ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.hypot(W,H)*.56);g.addColorStop(0,'rgba(4,6,12,0)');g.addColorStop(1,'rgba(4,6,12,.72)');ctx.globalAlpha=mic.t1;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
+// labels: each sits beside its point, pushed down if it would cover another one
+function micLabels(){if(!micReady()||!mic.lvl||mic.t1<.95||(mic.t2>.3&&mic.t2<.8))return '';const near=mic.lvl===4;const [ox,oy]=near?w2s(mic.cx,mic.cy):w2s(mic.x,mic.y);const h=mic.h*cam.s*(near?MIC_CLOSE:1);
+  const narrow=W<860,l=narrow?8:250,r=narrow?W-8:W-(W<1180?300:340),bar=$('#micbar').getBoundingClientRect(),t=bar.bottom+16;const low=narrow?$('#rail').getBoundingClientRect().top:$('#cmd').getBoundingClientRect().top;let bt=low-16;const dr=$('#dos').getBoundingClientRect();if(narrow&&dr.height)bt=dr.top-14;
+  const cw=narrow?6.3:8.2,mid=(l+r)/2,done=[];let html='';ctx.setTransform(DPR,0,0,DPR,0,0);
+  const pts=(near?mic.m.c:mic.m.t).lb.map(([x,y,n])=>({x:ox+x*h,y:oy-y*h,n})).filter(p=>p.x>l&&p.x<r&&p.y>t&&p.y<bt).sort((a,b)=>a.y-b.y);
+  for(const p of pts){const w=p.n.length*cw+18,left=p.x<mid;const off=narrow?22:46;let x0=left?p.x-off-w:p.x+off;x0=Math.max(l,Math.min(r-w,x0));let y=p.y-(narrow?14:18);y=Math.max(t,y);
+    for(let g=0;g<14;g++){const hit=done.find(d=>x0<d[0]+d[2]+6&&x0+w>d[0]-6&&Math.abs(y-d[1])<25);if(!hit)break;y=hit[1]+26}
+    if(y>bt)continue;done.push([x0,y,w]);const ex=p.x<x0?x0:p.x>x0+w?x0+w:p.x;
+    ctx.save();ctx.strokeStyle='#e6f1ff';ctx.fillStyle='#e6f1ff';ctx.shadowColor='#04060c';ctx.shadowBlur=4;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ex,y);ctx.stroke();ctx.beginPath();ctx.arc(p.x,p.y,3.2,0,7);ctx.fill();ctx.restore();
+    html+=`<div class="lbl" style="left:${x0.toFixed(1)}px;top:${y.toFixed(1)}px">${p.n}</div>`}
+  return html}
+// real width of the view: map units on the body, the tissue's own scale up close
+function micWidth(){const body=W/cam.s*1.7e6/(AGE_ADULT.feet-AGE_ADULT.top);if(!mic)return body;const um=mic.m.um*W/(2*mic.h*cam.s);const a0=W/mic.z0*1.7e6/(AGE_ADULT.feet-AGE_ADULT.top),t=sstep(mic.z0,mic.z1,cam.s);return Math.exp(Math.log(t<1?Math.min(body,a0):um)*(1-t)+Math.log(um)*t)}
+const umTxt=u=>u>=1e4?+(u/1e4).toPrecision(2)+' cm':u>=1000?+(u/1000).toPrecision(2)+' mm':+u.toPrecision(2)+' µm';
+function renderMicBar(){const el=$('#micbar');if(!mic){return}const l=mic.lvl||2;
+  el.innerHTML=`<button class="btn" id="micBack">Back to ${l===4?'tissue':'organ'}</button><div class="micn"><span class="hd">${micName(mic.k)}</span><b>${l===4?mic.m.c.n:mic.m.t.n}</b></div><button class="agei" id="micI" aria-label="About this view">?</button><div class="mics"><i></i><span></span></div>`}
+function micScale(){if(!mic)return;const el=$('#micbar .mics');if(!el)return;const per=micWidth()/W;let n=1;const goal=per*(W<860?70:110);const p=Math.pow(10,Math.floor(Math.log10(goal)));for(const k of [1,2,5,10])if(k*p<=goal)n=k*p;
+  const w=Math.round(n/per)+'px',s=el.querySelector('span'),i=el.querySelector('i'),tx=!micReady()?'loading…':mic.t1<1?'zooming in':'about '+umTxt(n);if(i.style.width!==w)i.style.width=w;if(s.textContent!==tx)s.textContent=tx}
+$('#micbar').addEventListener('click',e=>{if(!mic)return;if(e.target.closest('#micBack')){if(mic.lvl===4)micGo(mic.k,3);else micBack()}else if(e.target.closest('#micI')){st.micOpen=!(st.micOpen&&document.body.classList.contains('dos-open'));renderDossier()}});
+function micCard(){const near=mic.lvl===4,v=near?mic.m.c:mic.m.t,sid=micSys(mic.k),s=S[sid];
+  return `<div class="tag" style="--c:${s.c}"><i></i><span class="hd">${micName(mic.k)} · ${near?'Cells':'Tissue'}</span></div><h2>${v.n}</h2><p>${v.p}</p>${MIC_NEAR[mic.k]?`<div class="fact"><b>Close match.</b> ${MIC_NEAR[mic.k]}</div>`:''}${depthRow(mic.lvl)}${near?'<a class="btn pri incell" href="'+CELL_PAGE+'">Go inside a cell</a>':''}${v.st?`<div class="stats" style="--c:${s.c}">${bars(v.st)}</div>`:''}<div class="hd">In this view</div><ul class="agefacts">${v.lb.map(([,,n,d])=>`<li><b>${n}</b>: ${d}</li>`).join('')}</ul><div class="src">A 3D illustration, not a photo. Colors are added and sizes are approximate. Sources: OpenStax Anatomy and Physiology 2e.</div>`}
+function micList(){return `<span class="hd">Microscope</span><h2>Zoom to cells</h2><p>Pick a tissue to dive into, or point at any part of the body and keep zooming in.</p><div class="chips">${Object.entries(MICRO).map(([id,m])=>`<button class="chip" data-mic="${id}" style="--c:${S[micSys(m.o)].c}"><i></i>${m.c.n}</button>`).join('')}</div>`}
+// "show me a neuron" and similar requests
+function micAsk(q,strict){q=q.toLowerCase();if(!/cell|tissue|microscop|neuron|villi|alveol|sperm|platelet|osteo|macrophage/.test(q)||(strict&&!/^(please )?(show|zoom|see|look|find|open|go to)/.test(q)))return false;const hit=Object.values(MICRO).find(m=>m.kw.test(q));if(!hit)return false;$('#q').value='';setFocus(null);micGo(hit.o,/tissue/.test(q)?3:4);return true}
+
 // ================= POINTER =================
 const tip=$('#tip');let drag=null,pts=new Map(),pinch=null,moved=0;
 function pick(sx,sy){const [wx,wy]=iwp(...s2w(sx,sy));if(wx<0||wx>400||wy<0||wy>980)return null;ctx.setTransform(1,0,0,1,0,0);
@@ -656,14 +823,14 @@ function pick(sx,sy){const [wx,wy]=iwp(...s2w(sx,sy));if(wx<0||wx>400||wy<0||wy>
   for(const [k,o] of cands){if(o.g==='integumentary'&&cands.length>1&&st.focus&&st.focus!=='integumentary')continue;if(ctx.isPointInPath(PATHS[k],wx,wy))return k}return null}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;if(pts.size===1)drag={x:e.clientX,y:e.clientY,cx:tgt.x,cy:tgt.y};if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:tgt.s}}cv.classList.add('drag')});
 cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
-  if(pinch&&pts.size===2){const [a,b]=[...pts.values()];tgt.s=Math.max(fitS*.6,Math.min(fitS*8,pinch.s*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));Object.assign(cam,{s:tgt.s});return}
+  if(pinch&&pts.size===2){const [a,b]=[...pts.values()];moved=9;zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,pinch.s*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d/tgt.s);Object.assign(cam,tgt);return}
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));tgt.x=drag.cx-dx/cam.s;tgt.y=drag.cy-dy/cam.s;cam.x=tgt.x;cam.y=tgt.y;return}
-  if(st.web)return;const k=st.quest?pickNear(e.clientX,e.clientY):pick(e.clientX,e.clientY);st.hover=k;cv.classList.toggle('hot',!!k);
+  if(st.web)return;if(mic){st.hover=null;cv.classList.remove('hot');tip.style.display='none';return}const k=st.quest?pickNear(e.clientX,e.clientY):pick(e.clientX,e.clientY);st.hover=k;cv.classList.toggle('hot',!!k);
   if(k&&!st.quest){const o=DATA.outlines[k];const key=ALIAS[k]||k;const sid=INFO[key]?.s||Object.keys(S).find(i=>S[i].layer===o.g);tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';tip.innerHTML=`<b>${INFO[key]?.n||o.label.replace(/ \((L|R)\)$/,'')}</b><span>${S[sid]?.name||''}</span>`}else tip.style.display='none'});
-const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size===0){cv.classList.remove('drag');if(drag&&moved<5&&!st.web){const k=pick(e.clientX,e.clientY);if(st.quest){questAnswer(pickNear(e.clientX,e.clientY));drag=null;return}select(k);if(k){const o=DATA.outlines[k];const key=ALIAS[k]||k;feed(INFO[key]?.s||'circulatory',INFO[key]?.n||o.label,'Selected. See the card on the right.')}}drag=null}};
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size===0){cv.classList.remove('drag');if(drag&&moved<5&&!st.web&&!mic){const k=pick(e.clientX,e.clientY);if(st.quest){questAnswer(pickNear(e.clientX,e.clientY));drag=null;return}select(k);if(k){const o=DATA.outlines[k];const key=ALIAS[k]||k;feed(INFO[key]?.s||'circulatory',INFO[key]?.n||o.label,'Selected. See the card on the right.')}}drag=null}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{tip.style.display='none';st.hover=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
-function zoomAt(sx,sy,f){const [wx,wy]=s2w(sx,sy);const ns=Math.max(fitS*.6,Math.min(fitS*8,tgt.s*f));tgt.x=wx-(sx-W/2)/ns;tgt.y=wy-(sy-H/2)/ns;tgt.s=ns}
+function zoomAt(sx,sy,f){const [wx,wy]=s2w(sx,sy);const ns=Math.max(fitS*.6,Math.min(mic?mic.max:fitS*8,tgt.s*f));tgt.x=wx-(sx-W/2)/ns;tgt.y=wy-(sy-H/2)/ns;tgt.s=ns;if(f>1)micTry(sx,sy)}
 
 // ================= MINIMAP =================
 const mini=$('#mini'),mx=mini.getContext('2d');
@@ -703,7 +870,7 @@ async function askAI(q){if(aiBusy)return true;aiBusy=true;const btn=$('#ask butt
     SCN.ai=buildAI(r);if(!SCN.ai.steps.length)return false;$('#q').value='';startScn('ai');if(r.reply)feed(SCN.ai.sys,SCN.ai.name,r.reply);return true}
   catch(e){console.warn(e);return false}
   finally{aiBusy=false;btn.textContent=old;btn.disabled=false}}
-function ask(q){if(AI_URL&&(q||'').trim()){const raw=q.trim();askAI(raw).then(done=>{if(!done)askLocal(raw)});return}askLocal(q)}
+function ask(q){if(micAsk(q||'',!!AI_URL))return;if(AI_URL&&(q||'').trim()){const raw=q.trim();askAI(raw).then(done=>{if(!done)askLocal(raw)});return}askLocal(q)}
 function askLocal(q){q=(q||'').toLowerCase();const m=[[/pizza|food|eat|lunch|digest|burger|meal/,'pizza'],[/run|sprint|exercise|sport|race|jog/,'sprint'],[/cold|sick|virus|flu|germ|fever|sneez/,'cold'],[/water|drink|thirst|pee|urine/,'water'],[/sleep|tired|dream|night|bed/,'sleep'],[/cut|bleed|scab|wound|scrape/,'cut'],[/candy|sugar|sweet|soda|chocolate|insulin/,'candy'],[/scare|afraid|fear|adrenaline|horror|panic/,'scared'],[/breath|hold|underwater|oxygen/,'breath'],[/break|broke|fractur|cast|bone/,'bone'],[/grow|tall|height|puberty/,'grow'],[/quiz|quest|game|test me/,'QUEST']].find(([r])=>r.test(q));
   if(m){$('#q').value='';if(m[1]==='QUEST')startQuest();else startScn(m[1]);return}
   // organ name search
