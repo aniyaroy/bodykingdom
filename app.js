@@ -249,6 +249,7 @@ async function boot(){
   for(const id of LAYERS){const c=document.createElement('canvas');c.width=IMG[id].naturalWidth;c.height=IMG[id].naturalHeight;const x=c.getContext('2d');x.drawImage(IMG[id],0,0);RAW[id]=x.getImageData(0,0,c.width,c.height)}
   for(const [k,o] of Object.entries(DATA.outlines)){if(o.d)PATHS[k]=new Path2D(o.d)}
   for(const [k,p] of Object.entries(DATA.routes))ROUTES[k]=resample(p);
+  REAL={outlines:DATA.outlines,routes:DATA.routes,heat:DATA.heat};if(st.simple)simpleSwap();
   initParticles();buildUI();resize();fit(true);
   $('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),500);
   feed('circulatory','Body online','All 13 systems are running. Pick a mission or click an organ.');
@@ -256,7 +257,7 @@ async function boot(){
 }
 
 // ================= TINTING =================
-function tint(id){return ageWarp(id,tintBase(id),'t'+st.skin+modeNow())}
+function tint(id){return st.simple?simpleLayer(id):ageWarp(id,tintBase(id),'t'+st.skin+modeNow())}
 function tintBase(id){
   const key=st.skin+modeNow()+id;if(TINT[key])return TINT[key];
   const P=STY[st.skin][modeNow()],raw=RAW[id],d=raw.data,n=d.length;
@@ -274,9 +275,32 @@ function tintBase(id){
     o[i+3]=Math.min(255,A*(a0+aR*rm))}
   x.putImageData(out,0,0);TINT[key]=c;return c;
 }
-function halo(id){const key=st.skin+modeNow()+id+AGE.key;if(haloCache[key]!==undefined)return haloCache[key];
+function halo(id){const key=(st.simple?'simple':'')+st.skin+modeNow()+id+AGE.key;if(haloCache[key]!==undefined)return haloCache[key];
   const src=tint(id),c=document.createElement('canvas');c.width=src.width/2;c.height=src.height/2;const x=c.getContext('2d');
   if('filter' in x){x.filter='blur(5px)';x.drawImage(src,0,0,c.width,c.height);haloCache[key]=c}else haloCache[key]=null;return haloCache[key]}
+
+// ================= SIMPLE LOOK =================
+// The shapes live in simple.js. Switching looks swaps the outlines and routes in DATA,
+// so clicking, labels, missions, the quest and the age slider need no special cases.
+let REAL=null,SIMPLE=null,simpleImg={};
+try{st.simple=localStorage.getItem('bkLook')==='simple'}catch(e){st.simple=false}
+const simpleWarp=()=>({key:AGE.key,d:ageWarpD,k:y=>AGE.g*ageSx(y),y:y=>wp(200,y)[1]});
+// one pass as an image, for dimmed layers, the glow and the mini map
+function simpleLayer(id,z){const key=AGE.key,slot=id+(z??'');let e=simpleImg[slot];if(e&&e.key===key)return e.c;
+  if(!e){const c=document.createElement('canvas');c.width=800;c.height=1960;e=simpleImg[slot]={c}}
+  e.key=key;const x=e.c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,e.c.width,e.c.height);x.scale(2,2);
+  for(const o of BodySimple.ORDER)if(o[0]===id&&(z===undefined||o[1]===z))BodySimple.draw(x,o,simpleWarp());return e.c}
+function drawSimple(dim){const sharp=cam.s*DPR>2.2&&!AGE.moving;
+  for(const o of BodySimple.ORDER){const id=o[0];if(!st.vis.has(id))continue;let a=dim(id)*ageAlpha(id);if(a<=0)continue;if(id==='skeletal'&&!st.focus&&st.vis.size>4)a*=.5; // bones step back so the organs read first
+    ctx.globalAlpha=a;
+    if(sharp&&a>=1){ctx.save();BodySimple.draw(ctx,o,simpleWarp());ctx.restore()}else ctx.drawImage(simpleLayer(id,o[1]),0,0,400,980)}}
+function simpleSwap(){root.toggleAttribute('data-simple',st.simple);if(st.simple&&!SIMPLE)SIMPLE={outlines:BodySimple.outlines(REAL.outlines),routes:BodySimple.routes(REAL.routes),heat:BodySimple.heat()};
+  Object.assign(DATA,st.simple?SIMPLE:REAL);for(const k in PATHS)delete PATHS[k];for(const k in BB)delete BB[k];
+  for(const [k,o] of Object.entries(DATA.outlines))if(o.d)PATHS[k]=new Path2D(o.d);
+  for(const [k,p] of Object.entries(DATA.routes))ROUTES[k]=resample(p)}
+function setSimple(on){st.simple=on;try{localStorage.setItem('bkLook',on?'simple':'real')}catch(e){}
+  simpleSwap();st.hover=null;bolus=null;if(st.sel&&!DATA.outlines[st.sel])st.sel=null;ageApply(AGE.age);$('#simpleBtn').setAttribute('aria-pressed',on);renderDossier();renderMini();
+  if(!st.scn&&!st.quest&&!st.web&&!st.focus)fit()}
 
 // ================= ROUTES & PARTICLES =================
 function resample(p){const pts=[];let L=0;const seg=[];for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(l);L+=l}
@@ -349,11 +373,12 @@ function frame(now){
   drawGrid();
   const P=STY[st.skin][modeNow()],dark=modeNow()==='dark';
   const dim=(id)=>st.web?.5:(st.focus&&st.focus!==id&&id!=='integumentary'?(id==='skeletal'?.22:.16):1);
-  for(const id of LAYERS){if(!st.vis.has(id))continue;const a=dim(id)*ageAlpha(id);if(a<=0)continue;ctx.globalAlpha=a;ctx.drawImage(tint(id),0,0,400,980)}
+  if(st.simple)drawSimple(dim);
+  else for(const id of LAYERS){if(!st.vis.has(id))continue;const a=dim(id)*ageAlpha(id);if(a<=0)continue;ctx.globalAlpha=a;ctx.drawImage(tint(id),0,0,400,980)}
   ctx.globalAlpha=1;
   if(st.focus&&S[st.focus].layer&&st.vis.has(st.focus)&&!st.web){const h=halo(S[st.focus].layer);if(h){ctx.globalCompositeOperation=dark?'lighter':'source-over';ctx.globalAlpha=dark?.55+.15*Math.sin(st.t*2):.25;ctx.drawImage(h,0,0,400,980);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
   // lymph nodes (vector system)
-  if(st.vis.has('lymphatic')){const a=dim('lymphatic');ctx.globalAlpha=a;ctx.fillStyle=S.lymphatic.c;const pulse=st.scn&&SCN[st.scn].steps[st.step].sys==='lymphatic'?1.6+.4*Math.sin(st.t*6):1;for(const [x0,y0] of LYMPH_NODES){const [x,y]=wp(x0,y0);ctx.beginPath();ctx.arc(x,y,2.2*pulse*Math.sqrt(AGE.g),0,7);ctx.fill()}ctx.globalAlpha=1}
+  if(st.vis.has('lymphatic')){const a=dim('lymphatic');ctx.globalAlpha=a;ctx.fillStyle=S.lymphatic.c;const pulse=st.scn&&SCN[st.scn].steps[st.step].sys==='lymphatic'?1.6+.4*Math.sin(st.t*6):1;for(const [x0,y0] of st.simple?BodySimple.NODES:LYMPH_NODES){const [x,y]=wp(x0,y0);ctx.beginPath();ctx.arc(x,y,2.2*pulse*Math.sqrt(AGE.g),0,7);ctx.fill()}ctx.globalAlpha=1}
   // lanes
   ctx.lineCap='round';ctx.lineJoin='round';
   const seen=new Set();
@@ -362,7 +387,7 @@ function frame(now){
   // particles
   ctx.globalCompositeOperation=dark&&P.glow?'lighter':'source-over';
   for(const p of PARTS){if(!st.vis.has(p.s))continue;const a=dim(p.s);if(a<.2&&!st.web)continue;ctx.globalAlpha=st.web?.25:Math.min(1,a*1.1);
-    const v=p.v*flowMul*(st.scnSpd&&st.focus===p.s?1.3:1);const spr=sprite(p.c);const sz=p.z*(st.focus===p.s?4.6:3.6);
+    const v=p.v*flowMul*(st.scnSpd&&st.focus===p.s?1.3:1);const spr=sprite(p.c);const sz=p.z*(st.focus===p.s?4.6:3.6)*(st.simple?.6*Math.max(.4,AGE.g):1);
     for(let i=0;i<p.n;i++){let u=((st.t*v/p.R.L)+p.ph+i/p.n)%1;if(p.rev)u=1-u;const [x,y]=at(p.R,u);ctx.drawImage(spr,x-sz/2,y-sz/2,sz,sz);
       if(dark&&P.glow){let u2=p.rev?u+4/p.R.L:u-4/p.R.L;if(u2>0&&u2<1){const [x2,y2]=at(p.R,u2);ctx.globalAlpha*=.45;ctx.drawImage(spr,x2-sz*.35,y2-sz*.35,sz*.7,sz*.7);ctx.globalAlpha/= .45}}}}
   // heat
@@ -454,6 +479,7 @@ function buildUI(){
   document.querySelectorAll('#top [data-skin]').forEach(b=>b.onclick=()=>{st.skin=b.dataset.skin;save();applyTheme()});
   document.querySelectorAll('#top [data-mode]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;save();applyTheme()});
   document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{st.speed=+b.dataset.speed;document.querySelectorAll('[data-speed]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('#simpleBtn').onclick=()=>setSimple(!st.simple);$('#simpleBtn').setAttribute('aria-pressed',st.simple);
   $('#allOn').onclick=()=>{SYS.forEach(s=>st.vis.add(s.id));renderRail()};
   $('#allOff').onclick=()=>{st.vis.clear();st.vis.add('integumentary');renderRail()};
   $('#webBtn').onclick=()=>{if(st.scn)endScn();st.web=!st.web;webHot=st.focus;$('#webBtn').setAttribute('aria-pressed',st.web);document.body.classList.toggle('web',st.web);$('#webBtn span').textContent=st.web?'Back to body':'Show connections';feedEl.innerHTML='';if(st.web){fitC=computeFit();const aw=fitS*420,ah=fitS*985;fit()}else fit();renderDossier()};
@@ -575,7 +601,7 @@ function ageCalc(a){
   AGE.yk=[[A.top,A.top],[A.chin,A.top+span*hd],[A.crotch,A.feet-span*lg],[A.feet,A.feet]];
   AGE.v={hcm,hr:r[6],br:r[7],wa:r[8],brain:r[9]};
   const wmax=Math.max(1,AGE.sxT,AGE.sxL*.9);AGE.fw=420*AGE.g*wmax+40*AGE.g;AGE.fh=985*AGE.g;AGE.cy=A.feet-(span*AGE.g)/2;
-  AGE.key=a.toFixed(2);}
+  AGE.key=a.toFixed(2)+(st.simple?'s':'');}
 // vertical map in adult units (before scaling to real height)
 function ageYn(y){const k=AGE.yk;let i=0;if(y>k[1][0])i=y>k[2][0]?2:1;const [a0,b0]=k[i],[a1,b1]=k[i+1];return b0+(y-a0)*(b1-b0)/(a1-a0)}
 function ageYinv(Y){const k=AGE.yk;let i=0;if(Y>k[1][1])i=Y>k[2][1]?2:1;const [a0,b0]=k[i],[a1,b1]=k[i+1];return a0+(Y-b0)*(a1-a0)/(b1-b0)}
@@ -834,7 +860,7 @@ function zoomAt(sx,sy,f){const [wx,wy]=s2w(sx,sy);const ns=Math.max(fitS*.6,Math
 
 // ================= MINIMAP =================
 const mini=$('#mini'),mx=mini.getContext('2d');
-function renderMini(){if(!RAW.integumentary)return;mini.width=140;mini.height=324;mx.clearRect(0,0,140,324);mx.globalAlpha=1;['integumentary','skeletal','circulatory','digestive'].forEach(id=>{mx.drawImage(tint(id),0,0,140,324)})}
+function renderMini(){if(!RAW.integumentary)return;mini.width=140;mini.height=324;mx.clearRect(0,0,140,324);mx.globalAlpha=1;(st.simple?['integumentary','skeletal','circulatory','digestive']:['integumentary','skeletal','circulatory','digestive']).forEach(id=>{mx.drawImage(tint(id),0,0,140,324)})}
 setInterval(()=>{if(!RAW.integumentary||getComputedStyle(mini).display==='none')return;renderMini();const [x0,y0]=s2w(0,0),[x1,y1]=s2w(W,H);mx.strokeStyle=getComputedStyle(root).getPropertyValue('--accent');mx.lineWidth=2;mx.strokeRect(x0/400*140,y0/980*324,(x1-x0)/400*140,(y1-y0)/980*324)},250);
 
 // ================= SCENARIOS =================
