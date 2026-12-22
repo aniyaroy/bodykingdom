@@ -120,10 +120,10 @@ function join(parts) {
 const pose = (p, q = new THREE.Quaternion(), s = 1) => new THREE.Matrix4().compose(p, q, typeof s === 'number' ? V(s, s, s) : s);
 const euler = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
 
-// ---------- material: soft skin with grain, a glowing edge, and highlight / dim ----------
+// ---------- material: smooth skin with a faint tone change, a glowing edge, and highlight / dim ----------
 export function skin({ rough = .42, grain = 3, bump = .05, rim = '#9fd8ff', rimK = .55, glow = 0, metal = 0, glass = 0 } = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, side: THREE.DoubleSide });
-  const u = m.userData.u = { uHi: { value: 0 }, uDim: { value: 0 }, uGlow: { value: glow }, uRim: { value: new THREE.Color(rim) }, uRimK: { value: rimK }, uGrain: { value: grain }, uBump: { value: bump }, uGlass: { value: glass } };
+  const u = m.userData.u = { uHi: { value: 0 }, uDim: { value: 0 }, uGlow: { value: glow }, uRim: { value: new THREE.Color(rim) }, uRimK: { value: rimK }, uGrain: { value: grain }, uBump: { value: bump * .22 }, uGlass: { value: glass } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;')
@@ -138,9 +138,9 @@ varying vec3 vObj;uniform float uHi,uDim,uGlow,uRimK,uGrain,uBump,uGlass;uniform
 float h31(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
 uniform mat3 normalMatrix;float soft(vec3 p){return vn(p)*.7+vn(p*2.7)*.3;}
-float grainAt(vec3 p){return vn(p)*.6+vn(p*2.7)*.28+vn(p*6.1)*.12;}`)
+float grainAt(vec3 p){return vn(p*.5);}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-float gr=grainAt(vObj*uGrain);diffuseColor.rgb*=.72+.56*gr;`)
+float gr=grainAt(vObj*uGrain);diffuseColor.rgb*=.93+.14*gr;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {vec3 q=vObj*uGrain;float e=.12,g0=soft(q);vec3 gd=vec3(soft(q+vec3(e,0,0)),soft(q+vec3(0,e,0)),soft(q+vec3(0,0,e)))-g0;
 normal=normalize(normal-uBump*uGrain*normalMatrix*(gd/e));}`)
@@ -179,15 +179,14 @@ const LAYOUT = {
     lyso: [], perox: [[V(-3.1, 3.7, 1.2), .46, 1], [V(-11, -1.2, .9), .42, 0], [V(6.4, -6.5, 1.2), .42, 0]],
     vac: V(3.0, -.2, -1.5), vacR: V(6.35, 5.5, 4.3),
     chloro: [[V(2.2, 6.7, .6), .05, 1, 1], [V(7.4, 6.5, .5), -.1, 1, 1], [V(10.2, 2.4, .3), 1.5, .95, 0], [V(10.2, -1.8, .5), 1.62, .95, 1], [V(8.7, -6.6, .6), .12, 1, 1],
-      [V(4.2, -7.0, .3), -.05, .98, 0], [V(.2, -7.0, .6), .06, 1, 1], [V(-10.0, 6.4, .4), .9, .95, 1], [V(4, 1.2, -6.4), .4, 1, 0], [V(-1, -2.2, -6.2), -.5, 1, 0], [V(7.2, -2.4, -6.2), 1.1, 1, 0]],
+      [V(4.2, -7.0, .3), -.05, .98, 0], [V(.2, -7.0, .6), .06, 1, 1], [V(-10.0, 6.4, .4), .9, .95, 1]],
     skin: ['#d9b04e', '#1f3b26', '#6a5a2a'],
   },
 };
 
-// lite: fewer small balls, for phones
-export function buildCell(scene, lite = false, kind = 'animal') {
+export function buildCell(scene, kind = 'animal') {
   const L = LAYOUT[kind], CELL_R = L.R, NUC = L.nuc, ns = L.nucSize, plant = kind === 'plant';
-  const cellRad = plant ? boxRad(L.R, .012) : d => { const e = 1 / Math.hypot(d.x / CELL_R.x, d.y / CELL_R.y, d.z / CELL_R.z); return e * (1 + .035 * wob(d, 3.1, 1.3) + .012 * wob(d, 8, 4)); };
+  const cellRad = plant ? boxRad(L.R, .012) : d => { const e = 1 / Math.hypot(d.x / CELL_R.x, d.y / CELL_R.y, d.z / CELL_R.z); return e * (1 + .03 * wob(d, 3.1, 1.3)); };
   const rimAt = plant ? cutAt(cellRad, L.cut) : () => OPEN;
   const nuc = v => v.clone().multiplyScalar(ns).add(NUC); // from nucleus-sized coordinates to the cell
   seed = 7;
@@ -213,11 +212,10 @@ export function buildCell(scene, lite = false, kind = 'animal') {
     reg('wall', new THREE.Mesh(shell(wallRad, wallCut, .95, { nf: 200, nt: 50, cOut: '#6f9a3c', cIn: '#5d7f33', cRim: '#b9cf7a' }), skin({ rough: .75, grain: 3.4, bump: .22, rim: '#d9f0a0', rimK: .35 })), { cast: false });
     const fib = [];
     for (const o of [-.2, -.42, -.66]) { const pts = []; for (let i = 0; i < 160; i++) pts.push(onWall(i / 160 * 2 * PI, o).add(V(0, 0, .05))); fib.push([new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 480, .05, 6, true), null, '#8fae52']); }
-    for (let i = 0; i < 260; i++) { const f = rr(0, 2 * PI), t = rr(.02, .5), s = i % 2 ? 1 : -1, pts = [0, 1, 2, 3].map(k => onWall(f + s * k * .05, .02, t + k * .06)); fib.push([tube(pts, .05, 8, 5), null, i % 3 ? '#a9c767' : '#86aa48']); }
     reg('wall', new THREE.Mesh(join(fib), skin({ rough: .6, grain: 5, bump: .05, rim: '#e8f8b8', rimK: .3 })), { cast: false });
     const pd = [];
-    for (let i = 0; i < 18; i++) {
-      const f = i / 18 * 2 * PI + .12, a = onCell(OPEN, f, -.25), b = onWall(f, .3); a.z = b.z = L.cut + .38;
+    for (let i = 0; i < 12; i++) {
+      const f = i / 12 * 2 * PI + .12, a = onCell(OPEN, f, -.25), b = onWall(f, .3); a.z = b.z = L.cut + .38;
       const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()), h = a.distanceTo(b);
 const at = pose(a.clone().lerp(b, .5), q), half = r => new THREE.CylinderGeometry(r, r, h, 24, 1, true, PI / 2, PI);
       // a tunnel cut open lengthwise, with its thread of ER inside
@@ -254,7 +252,7 @@ const at = pose(a.clone().lerp(b, .5), q), half = r => new THREE.CylinderGeometr
   // --- cell membrane: a two-layered skin, cut open ---
   const TH = plant ? .46 : .62;
   const memMat = skin({ rough: .55, grain: 2.4, bump: .16, rim: '#ffb98a', rimK: .5 });
-  reg('membrane', new THREE.Mesh(shell(cellRad, plant ? rimAt : OPEN, TH, { nf: 200, nt: plant ? 60 : 80, cOut: L.skin[0], cIn: L.skin[1], cRim: L.skin[2] }), memMat), { cast: false });
+  reg('membrane', new THREE.Mesh(shell(cellRad, plant ? rimAt : OPEN, TH, { nf: 200, nt: plant ? 60 : 80, cOut: L.skin[0], cIn: L.skin[1], cRim: L.skin[2] }), memMat), { cast: false }).receiveShadow = false; // no organelle shadows on the back wall, they look like stains
   const heads = [], tails = [];
   // a point on the membrane; t = OPEN is the edge of the cut
   const onCell = (t, f, off) => { const d = dirAt(t - OPEN + rimAt(f), f); return d.multiplyScalar(cellRad(d) + off); };
@@ -266,14 +264,16 @@ const at = pose(a.clone().lerp(b, .5), q), half = r => new THREE.CylinderGeometr
     for (const s of [.27, .73]) tails.push([a.clone().addScaledVector(dir, s), q, 1, '#ffe2b8']);
   }
   // the outside is covered with the same round heads
-  for (let i = 0; i < (plant ? 0 : lite ? 1300 : 2600); i++) { const t = OPEN + .04 + rnd() * .5, f = rnd() * 2 * PI; heads.push([onCell(t, f, .01), null, rr(.7, 1), rnd() < .5 ? '#f0935f' : '#e2814f']); }
+  if (!plant) for (let r = 0; r < 9; r++) { // even rows of heads round the outside
+    const t = OPEN + .042 + r * .029, n = Math.round(NH * Math.sin(t) / Math.sin(OPEN)); for (let i = 0; i < n; i++) heads.push([onCell(t, (i + r % 2 * .5) / n * 2 * PI, .01), null, 1, r % 2 ? '#f0935f' : '#f5a06c']);
+  }
   inst('membrane', ball(.135, 1), skin({ rough: .3, bump: 0, rim: '#ffd9b8', rimK: .5 }), heads, { cast: false });
   inst('membrane', new THREE.CylinderGeometry(.03, .03, .25, 5), skin({ bump: 0, rimK: .1 }), tails, { cast: false });
   // membrane proteins: gates and antennas
   const prot = [];
-  for (let i = 0; i < (plant ? 0 : 46); i++) {
-    const f = i / 46 * 2 * PI + rr(-.05, .05), t = i % 2 ? OPEN + rr(.05, .1) : OPEN + rr(.12, .55), d = onCell(t, f, 0).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d);
-    prot.push([onCell(t, f, -TH / 2), q, V(1, 1, 1).multiplyScalar(rr(.85, 1.15)), ['#b58cff', '#7fb8ff', '#ff7fa8'][i % 3]]);
+  for (let i = 0; i < (plant ? 0 : 24); i++) {
+    const f = i / 24 * 2 * PI, t = i % 2 ? OPEN + .08 : OPEN + rr(.2, .5), d = onCell(t, f, 0).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d);
+    prot.push([onCell(t, f, -TH / 2), q, V(1, 1, 1).multiplyScalar(1.05), ['#b58cff', '#7fb8ff', '#ff7fa8'][i % 3]]);
   }
   const pg = join([[new THREE.CapsuleGeometry(.17, 1.0, 6, 10), V(.17, 0, 0)], [new THREE.CapsuleGeometry(.17, .9, 6, 10), V(-.17, .03, .06)], [new THREE.CapsuleGeometry(.15, .95, 6, 10), V(0, 0, -.2)], [ball(.13, 2), V(.2, .85, .05)], [ball(.1, 2), V(-.12, .82, .1)]]);
   if (prot.length) inst('membrane', pg, skin({ rough: .35, bump: .03 }), prot, { cast: false });
@@ -303,14 +303,14 @@ const at = pose(a.clone().lerp(b, .5), q), half = r => new THREE.CylinderGeometr
   inst('pores', poreGeo, skin({ rough: .3, bump: 0, rim: '#d8ccff', rimK: .6 }), pores, { cast: false });
   // DNA: tangled threads
   const dna = [], cols = ['#6f8bff', '#8a6cff', '#b06cff', '#5fa8ff', '#d06cf0'];
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 13; i++) {
     const pts = []; let p = V(rr(-1, 1), rr(-1, 1), rr(-1, 1)).normalize().multiplyScalar(rr(.8, 2.5)), v = V(rr(-1, 1), rr(-1, 1), rr(-1, 1)).normalize();
     for (let k = 0; k < 15; k++) { pts.push(p.clone()); v.add(V(rr(-1, 1), rr(-1, 1), rr(-1, 1)).multiplyScalar(.9)).normalize(); p = p.clone().addScaledVector(v, .48); if (p.length() > 2.6) { p.setLength(2.6); v.addScaledVector(p, -.5).normalize(); } const c = p.dot(NUC_AXIS); if (c > 1.75) p.addScaledVector(NUC_AXIS, 1.75 - c); }
-    dna.push([tube(pts, .095, 110, 7), null, cols[i % 5]]);
+    dna.push([tube(pts, .115, 130, 9), null, cols[i % 5]]);
   }
   const dnaM = new THREE.Mesh(join(dna), skin({ rough: .35, grain: 9, bump: .05, rim: '#c4d0ff', rimK: .6, glow: .12 })); dnaM.position.copy(NUC); dnaM.scale.setScalar(ns); reg('dna', dnaM);
   const nlPos = nuc(V(.75, -.5, .95));
-  const nl = new THREE.Mesh(shell(d => 1.08 * (1 + .09 * wob(d, 4.5, 3) + .04 * wob(d, 11, 1)), .001, .1, { nf: 64, nt: 40, cOut: '#ff7fc0' }), skin({ rough: .5, grain: 5, bump: .14, rim: '#ffc0e4', rimK: .7, glow: .1 }));
+  const nl = new THREE.Mesh(shell(d => 1.08 * (1 + .06 * wob(d, 4.5, 3)), .001, .1, { nf: 64, nt: 40, cOut: '#ff7fc0' }), skin({ rough: .5, grain: 5, bump: .14, rim: '#ffc0e4', rimK: .7, glow: .1 }));
   nl.position.copy(nlPos); nl.scale.setScalar(ns); reg('nucleolus', nl);
 
   // --- rough ER: folded sheets around the nucleus, dotted with ribosomes ---
@@ -324,8 +324,9 @@ const at = pose(a.clone().lerp(b, .5), q), half = r => new THREE.CylinderGeometr
       return { p: nuc(n.clone().multiplyScalar(r)), n };
     };
     er.push([sheet(at, .15 * ns, 130, 22), null, ['#3f8fe6', '#3a86dd', '#357dd4', '#3176cc', '#2d6fc4'][i]]);
-    for (let k = 0; k < (lite ? 170 : 330) * (plant ? .6 : 1); k++) { const s = rnd() < .5 ? 1 : -1, { p } = at(rr(-.98, .98), rr(-.97, .95), s * .2); ribo.push([p, euler(rr(0, 6), rr(0, 6), 0), 1, '#ffd98a']); }
-    for (let k = 0; k < (plant ? 38 : 62); k++) { const { p } = at(-.98 + 1.96 * k / (plant ? 37 : 61), -1, rr(-.07, .07)); p.z += .06; erRim.push([p, euler(rr(0, 6), rr(0, 6), 0), 1, '#ffe3a6']); }
+    const cols = Math.round((plant ? 17 : 22) - i * 1.2), rows = 4; // ribosomes in tidy rows on both faces
+    for (const side of [1, -1]) for (let a = 0; a < cols; a++) for (let b = 0; b < rows; b++) { const { p } = at(-.95 + 1.9 * (a + (b % 2) * .5) / cols, -.8 + 1.65 * b / (rows - 1), side * .2); ribo.push([p, null, 1.15, '#ffd98a']); }
+    const nr = plant ? 24 : 36; for (let k = 0; k < nr; k++) { const { p } = at(-.98 + 1.96 * k / (nr - 1), -1); p.z += .06; erRim.push([p, null, 1.15, '#ffe3a6']); }
   }
   for (const f of plant ? [-2.2, -1.5, -.8] : [-2.6, -1.9, -1.1, -.4]) { const d = V(Math.sin(1.3) * Math.cos(f), Math.sin(1.3) * Math.sin(f), Math.cos(1.3)); er.push([tube([3.42, 3.8, 4.2].map(k => nuc(d.clone().multiplyScalar(k))), .16 * ns, 8, 10), null, '#4f86ea']); }
   reg('rough-er', new THREE.Mesh(join(er), skin({ rough: .36, grain: 2.6, bump: .05, rim: '#a8e0ff', rimK: .6 })));
@@ -333,7 +334,7 @@ const at = pose(a.clone().lerp(b, .5), q), half = r => new THREE.CylinderGeometr
   // --- free ribosomes ---
   const inVac = p => plant && vacN(p.clone().sub(L.vac)) < 1.06;
   const inCell = (k = .86) => { for (;;) { const p = V(rr(-1, 1), rr(-1, 1), rr(-1, .32)); if (plant ? Math.max(...p.toArray().map(Math.abs)) < k : p.length() < k && p.length() > .2) { p.multiply(CELL_R); if (p.distanceTo(NUC) > 4 * ns && !inVac(p)) return p; } } };
-  const free = []; for (let i = 0; i < 420; i++) free.push([inCell(), euler(rr(0, 6), rr(0, 6), 0), 1.05, '#ffcf73']);
+  const free = []; for (let i = 0; i < (plant ? 60 : 90); i++) free.push([inCell(), euler(rr(-.5, .5), 0, rr(-.5, .5)), 1.25, '#ffcf73']);
   const riboGeo = join([[new THREE.SphereGeometry(.085, 8, 6), V(0, .03, 0)], [new THREE.SphereGeometry(.06, 6, 4), V(0, -.075, 0), '#f0a860']]);
   const riboMat = skin({ rough: .4, bump: 0, rim: '#fff0c8', rimK: .35, glow: .08 });
   inst('ribosomes', riboGeo, riboMat, [...ribo, ...erRim, ...free], { cast: false });
@@ -357,9 +358,9 @@ const at = pose(a.clone().lerp(b, .5), q), half = r => new THREE.CylinderGeometr
 
   // --- vesicles ---
   const ves = [], vcol = ['#45d6b5', '#3cc7c0', '#62e0b0'];
-  for (let i = 0; i < 44; i++) { const a = rr(0, 2 * PI), q = rr(1.9, 2.9) * gs; ves.push([V(GC.x + Math.cos(a) * q * .85, GC.y + Math.sin(a) * q, GC.z + rr(-1.1, 1.2)), null, rr(.14, .3), vcol[i % 3]]); }
-  for (let i = 0; i < 34; i++) ves.push([inCell(.88), null, rr(.14, .32), vcol[i % 3]]);
-  for (let i = 0; i < 9; i++) { const f = L.dock + i * .13; ves.push([onCell(OPEN + .06 + rr(0, .25), f, -TH - .35), null, rr(.22, .3), vcol[i % 3]]); }
+  for (let i = 0; i < 18; i++) { const a = i / 18 * 2 * PI + rr(-.08, .08), q = rr(2.3, 2.8) * gs; ves.push([V(GC.x + Math.cos(a) * q * .85, GC.y + Math.sin(a) * q, GC.z + rr(-1.1, 1.2)), null, rr(.17, .28), vcol[i % 3]]); }
+  for (let i = 0; i < 10; i++) ves.push([inCell(.88), null, rr(.2, .3), vcol[i % 3]]);
+  for (let i = 0; i < 5; i++) { const f = L.dock + i * .2; ves.push([onCell(OPEN + .06 + rr(0, .25), f, -TH - .35), null, rr(.22, .3), vcol[i % 3]]); }
   const vesMat = skin({ rough: .18, grain: 2, bump: .02, rim: '#d0fff0', rimK: .85 });
   inst('vesicles', ball(1, 3), vesMat, ves);
 
@@ -402,35 +403,36 @@ const at = pose(a.clone().lerp(b, .5), q), half = r => new THREE.CylinderGeometr
 
   // --- cytoskeleton ---
   const mts = [], sk = [];
-  if (plant) for (let i = 0; i < 26; i++) { // with no centrioles, the tubes run in bands just under the membrane
-    const f = i / 26 * 2 * PI, t = OPEN + .05 + .055 * (i % 5), c = new THREE.CatmullRomCurve3([0, 1, 2, 3, 4].map(k => onCell(t + .02 * k, f + k * .13, -TH - .3))); mts.push(c); sk.push([new THREE.TubeGeometry(c, 40, .045, 6), null, '#c9e88a']);
+  const NT = plant ? 16 : 14;
+  if (plant) for (let i = 0; i < NT; i++) { // with no centrioles, the tubes run in bands just under the membrane
+    const f = i / NT * 2 * PI, t = OPEN + .05 + .055 * (i % 5), c = new THREE.CatmullRomCurve3([0, 1, 2, 3, 4].map(k => onCell(t + .02 * k, f + k * .13, -TH - .3))); mts.push(c); sk.push([new THREE.TubeGeometry(c, 40, .045, 6), null, '#c9e88a']);
   }
-  if (plant) for (let i = 0; i < 9; i++) { // actin strands that hold the nucleus in place
-    const f = 1.75 + i * .33, a = NUC.clone().add(V(Math.cos(f) * 2.9, Math.sin(f) * 2.9, -.6)), b = onCell(OPEN + .2, f + rr(-.1, .1), -TH - .1); sk.push([tube([a, a.clone().lerp(b, .5).add(V(rr(-.3, .3), rr(-.3, .3), -.3)), b], .045, 20, 6), null, '#ff8f9c']);
+  if (plant) for (let i = 0; i < 5; i++) { // actin strands that hold the nucleus in place
+    const f = 1.75 + i * .6, a = NUC.clone().add(V(Math.cos(f) * 2.9, Math.sin(f) * 2.9, -.6)), b = onCell(OPEN + .2, f + rr(-.1, .1), -TH - .1); sk.push([tube([a, a.clone().lerp(b, .5).add(V(rr(-.3, .3), rr(-.3, .3), -.3)), b], .045, 20, 6), null, '#ff8f9c']);
   }
-  if (!plant) for (let i = 0; i < 26; i++) {
-    const f = i / 26 * 2 * PI + rr(-.08, .08), end = onCell(OPEN + rr(.12, .75), f, -TH - .15), start = CEN.clone().add(V(Math.cos(f) * .55, Math.sin(f) * .55, -.25));
+  if (!plant) for (let i = 0; i < NT; i++) {
+    const f = i / NT * 2 * PI, end = onCell(OPEN + rr(.12, .75), f, -TH - .15), start = CEN.clone().add(V(Math.cos(f) * .55, Math.sin(f) * .55, -.25));
     const m = start.clone().lerp(end, .5).add(V(rr(-.6, .6), rr(-.6, .6), rr(-1.1, -.1)));
     // go behind the nucleus instead of through it
     const away = m.clone().sub(NUC); if (away.length() < 4.1 || (f > 2.2 && f < 4.2)) m.copy(NUC).add(V(Math.cos(f) * .8, Math.sin(f) * 2.4, -4.2));
     const c = new THREE.CatmullRomCurve3([start, start.clone().lerp(m, .5).add(V(0, 0, away.length() < 4.1 ? -1.4 : 0)), m, end]); mts.push(c); sk.push([new THREE.TubeGeometry(c, 40, .042, 6), null, '#c9e88a']);
   }
-  for (let i = 0; i < 150; i++) { // actin mesh under the membrane
-    const f = rr(0, 2 * PI), t = OPEN + rr(.03, .5), a = onCell(t, f, -TH - .1), b = onCell(t + rr(-.16, .2), f + rr(-.22, .22), -TH - .1); sk.push([new THREE.TubeGeometry(new THREE.LineCurve3(a, b), 1, .024, 5), null, '#ff8f9c']);
-  }
-  if (!plant) for (let i = 0; i < 12; i++) { // intermediate filaments
-    const f = i / 12 * 2 * PI + .2, a = NUC.clone().add(V(Math.cos(f) * 3.3, Math.sin(f) * 3.3, -1.6)), b = onCell(OPEN + .55, f, -TH - .1), pts = [];
+  for (let k = 0; k < 3; k++) { // actin hoops just under the membrane
+    const pts = []; for (let i = 0; i < 90; i++) { const f = i / 90 * 2 * PI; pts.push(onCell(OPEN + .16 + k * .11, f, -TH - .1)); } sk.push([new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 260, .035, 6, true), null, '#ff8f9c']);
+   }
+  if (!plant) for (let i = 0; i < 7; i++) { // intermediate filaments
+    const f = i / 7 * 2 * PI + .2, a = NUC.clone().add(V(Math.cos(f) * 3.3, Math.sin(f) * 3.3, -1.6)), b = onCell(OPEN + .55, f, -TH - .1), pts = [];
     for (let k = 0; k <= 6; k++) pts.push(a.clone().lerp(b, k / 6).add(V(Math.sin(k * 2.2 + i) * .25, Math.cos(k * 1.9 + i) * .25, -.3 * Math.sin(k / 6 * PI)))); sk.push([tube(pts, .06, 40, 6), null, '#9a86d8']);
   }
   reg('cytoskeleton', new THREE.Mesh(join(sk), skin({ rough: .4, grain: 6, bump: .01, rim: '#f2ffd0', rimK: .35 })), { cast: false });
 
   // --- vesicles riding the microtubules ---
-  const riders = new THREE.InstancedMesh((() => { const g = ball(1, 2); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); return g; })(), vesMat, 30);
-  const ride = []; for (let i = 0; i < 30; i++) { ride.push({ c: mts[i % mts.length], ph: rnd(), v: rr(.025, .05) * (i % 3 ? 1 : -1), s: rr(.12, .2) }); riders.setColorAt(i, new THREE.Color(vcol[i % 3])); }
+  const riders = new THREE.InstancedMesh((() => { const g = ball(1, 2); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); return g; })(), vesMat, 12);
+  const ride = []; for (let i = 0; i < 12; i++) { ride.push({ c: mts[i % mts.length], ph: rnd(), v: rr(.025, .05) * (i % 3 ? 1 : -1), s: rr(.16, .22) }); riders.setColorAt(i, new THREE.Color(vcol[i % 3])); }
   riders.frustumCulled = false; reg('vesicles', riders, { cast: false, pick: false });
 
   // --- cytoplasm: drifting molecules ---
-  const NM = 1500, mp = new Float32Array(NM * 3), mc = new Float32Array(NM * 3), ms = new Float32Array(NM), c = new THREE.Color();
+  const NM = 260, mp = new Float32Array(NM * 3), mc = new Float32Array(NM * 3), ms = new Float32Array(NM), c = new THREE.Color();
   for (let i = 0; i < NM; i++) { const p = inCell(.9); mp.set([p.x, p.y, p.z], i * 3); c.set(['#ffd27a', '#7fe3ff', '#ff9fb0', '#b8ff9a', '#ffffff'][i % 5]); mc.set([c.r, c.g, c.b], i * 3); ms[i] = rr(.5, 1.5); }
   const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(mp, 3)); mg.setAttribute('color', new THREE.BufferAttribute(mc, 3)); mg.setAttribute('sz', new THREE.BufferAttribute(ms, 1));
   const molMat = new THREE.ShaderMaterial({
@@ -447,7 +449,7 @@ const at = pose(a.clone().lerp(b, .5), q), half = r => new THREE.CylinderGeometr
     ride.forEach((r, i) => { const u = (((r.ph + t * r.v) % 1) + 1) % 1; riders.setMatrixAt(i, M4.compose(r.c.getPoint(.04 + .92 * u).add(V(0, 0, .16)), Q.identity(), V(r.s, r.s, r.s).multiplyScalar(smooth(0, .06, u) * smooth(1, .94, u) + .001))); });
     riders.instanceMatrix.needsUpdate = true;
   }
-  return { kind, group, parts, animate, molMat, ghost, vac, at: { NUC, CEN, GC, SC, nucleolus: nlPos, track: mts[plant ? 9 : 24].getPoint(.6), onCell, OPEN, MITO, LYS: L.lyso, PER: L.perox, CHL: L.chloro, VAC: L.vac, onWall, R: L.wall || L.R, nuc, ns, gs, ss } };
+  return { kind, group, parts, animate, molMat, ghost, vac, at: { NUC, CEN, GC, SC, nucleolus: nlPos, track: mts[plant ? 5 : 13].getPoint(.6), onCell, OPEN, MITO, LYS: L.lyso, PER: L.perox, VES: ves.slice(0, 18).map(v => v[0]).reduce((a, b) => a.z + a.x * .3 > b.z + b.x * .3 ? a : b), CHL: L.chloro, VAC: L.vac, onWall, R: L.wall || L.R, nuc, ns, gs, ss } };
 }
 
 // ---------- small travellers for the missions ----------
