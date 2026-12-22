@@ -60,6 +60,10 @@ body.scn #kind,body.quest #kind{display:none}
 #dos .tag i{width:9px;height:9px;border-radius:50%;background:var(--c)}
 #dos h2{margin:0;font:700 30px/1.02 var(--f-head);text-transform:uppercase;letter-spacing:.04em}
 #dos p{margin:0}
+#dos .spot{background:var(--chip);border:1px solid var(--line);padding:12px 14px}
+#dos .spot .hd{color:var(--c)}
+#dos .spot ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px;line-height:1.4}
+#dos .spot li::marker{color:var(--c)}
 #dos .like{border-left:2px solid var(--c);padding-left:10px;color:var(--ink)}
 .st{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1px solid var(--line);padding-top:8px}
 .st span{font-size:12px;color:var(--mute)}
