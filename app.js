@@ -842,7 +842,24 @@ function micCard(){const near=mic.lvl===4,v=near?mic.m.c:mic.m.t,sid=micSys(mic.
   return `<div class="tag" style="--c:${s.c}"><i></i><span class="hd">${micName(mic.k)} · ${near?'Cells':'Tissue'}</span></div><h2>${v.n}</h2><p>${v.p}</p>${MIC_NEAR[mic.k]?`<div class="fact"><b>Close match.</b> ${MIC_NEAR[mic.k]}</div>`:''}${depthRow(mic.lvl)}${near?'<a class="btn pri incell" href="'+CELL_PAGE+'">Go inside a cell</a>':''}${v.st?`<div class="stats" style="--c:${s.c}">${bars(v.st)}</div>`:''}<div class="hd">In this view</div><ul class="agefacts">${v.lb.map(([,,n,d])=>`<li><b>${n}</b>: ${d}</li>`).join('')}</ul><div class="src">A 3D illustration, not a photo. Colors are added and sizes are approximate. Sources: OpenStax Anatomy and Physiology 2e.</div>`}
 function micList(){return `<span class="hd">Microscope</span><h2>Zoom to cells</h2><p>Pick a tissue to dive into, or point at any part of the body and keep zooming in.</p><div class="chips">${Object.entries(MICRO).map(([id,m])=>`<button class="chip" data-mic="${id}" style="--c:${S[micSys(m.o)].c}"><i></i>${m.c.n}</button>`).join('')}</div>`}
 // "show me a neuron" and similar requests
-function micAsk(q,strict){q=q.toLowerCase();if(!/cell|tissue|microscop|neuron|villi|alveol|sperm|platelet|osteo|macrophage/.test(q)||(strict&&!/^(please )?(show|zoom|see|look|find|open|go to)/.test(q)))return false;const hit=Object.values(MICRO).find(m=>m.kw.test(q));if(!hit)return false;$('#q').value='';setFocus(null);micGo(hit.o,/tissue/.test(q)?3:4);return true}
+// Cell search: "kidney cells", "show me neurons", "red blood cell". Short cell-type asks
+// zoom straight in; longer questions about cells go to Ask the body when it is on.
+const MIC_EXTRA=[[/\bt.?cells?\b|\bb.?cells?\b|lymphocyte|neutrophil|antibod/,'immune'],[/fat cell|adipo/,'skin'],[/nephron|renal/,'kidney'],[/glial|astrocyte/,'brain']];
+const MIC_EXTRA_NOTE={'fat cell':'There is no close-up of fat cells yet. Fat cells sit in the deepest layer under the skin, so here is the skin.','adipo':'There is no close-up of fat cells yet. Fat cells sit in the deepest layer under the skin, so here is the skin.'};
+const CELL_PAGE_ASK=[[/cancer|tumou?r/,'#cancer'],[/plant|leaf|chloroplast/,'#plant'],[/animal cell|organelle|mitochondri|nucleus|ribosome|golgi|lysosome|endoplasmic/,'']];
+function micAsk(q,strict){const raw=q.trim();q=raw.toLowerCase();
+  const cp=CELL_PAGE_ASK.find(([r])=>r.test(q));if(cp&&/cell|organelle|mitochondri|nucleus|ribosome|golgi|lysosome|endoplasmic|chloroplast|tumou?r/.test(q)&&(!strict||q.split(/\s+/).length<=5)){location.href=CELL_PAGE.split('#')[0]+cp[1];return true}
+  const celly=/cell|tissue|microscop|neuron|villi|alveol|sperm|platelet|osteo|macrophage|podocyte|hepatocyte|keratinocyte|enterocyte|cone|rod\b|nephron|myocyte|glial|astrocyte|lymphocyte|adipo|chondro|epithel/.test(q);if(!celly)return false;
+  const words=q.replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean).length;const asked=/^(please )?(show|zoom|see|look|find|open|go to|search)/.test(q);
+  if(strict&&!asked&&words>5)return false;
+  let hit=Object.values(MICRO).find(m=>m.kw.test(q))?.o;
+  if(!hit){const ex=MIC_EXTRA.find(([r])=>r.test(q));if(ex)hit=MICRO[ex[1]].o}
+  if(!hit){const keys=Object.keys(DATA.outlines).sort((a,b)=>micName(b).length-micName(a).length);hit=keys.find(k=>{const n=micName(k).toLowerCase();return n.length>3&&q.includes(n)})}
+  $('#q').value='';
+  if(!hit){if(strict&&!asked)return false;if(st.quest)endQuest(true);if(st.scn)endScn(true);setFocus(null);if(mic)micClose();fit();st.micList=true;renderDossier();feed('nervous','No close-up of that yet',`Try one of these cells and tissues instead of "${raw.slice(0,40)}".`);return true}
+  setFocus(null);micGo(hit,/tissue/.test(q)&&!/cell/.test(q)?3:4);
+  const note=Object.entries(MIC_EXTRA_NOTE).find(([w])=>q.includes(w));if(note)feed('integumentary','Closest match',note[1]);
+  return true}
 
 // ================= POINTER =================
 const tip=$('#tip');let drag=null,pts=new Map(),pinch=null,moved=0;
