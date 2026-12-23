@@ -795,7 +795,7 @@ function micOpen(k,x,y){fitC=computeFit();const id=micFor(k),m=MICRO[id];const z
   const half=Math.max(Math.max(fitC.cx,W-fitC.cx)/MIC_ASP,fitC.cy,H-fitC.cy)*1.02/z1;
   // on a narrow screen stop a little earlier, so the whole cut-open cell fits
   const ft=Math.max(.62,Math.min(1,(W/2-4)/(half*z1*1.04*Math.max(-m.c.box[0],m.c.box[1]))));
-  mic={k,id,m,x,y,h:half,cv:m.cl/ft,z0:fitS*MIC_IN,z1,z2:z1/m.cl*ft,t1:0,t2:0,lvl:0,cx:x+m.at[0]*half,cy:y-m.at[1]*half};
+  mic={k,id,m,x,y,h:half,ft,bx:Math.max(-m.c.box[0],m.c.box[1]),z0:fitS*MIC_IN,z1,z2:z1/m.cl*ft,t1:0,t2:0,lvl:0,cx:x+m.at[0]*half,cy:y-m.at[1]*half};
   mic.zc=z1*Math.min(1.7,Math.sqrt(mic.z2/z1));mic.max=mic.z2/ft*2.2;st.sel=k;st.hover=null;tip.style.display='none';micLoad(id);micLoad(id+'-cells');document.body.classList.add('mic');renderMicBar();renderDossier()}
 function micClose(){if(!mic)return;mic=null;st.micOpen=false;document.body.classList.remove('mic');renderDossier()}
 // called whenever the zoom target grows: opens a tissue view when it is close enough
@@ -810,8 +810,9 @@ function micGo(k,lvl){const o=DATA.outlines[k];if(!o)return;if(st.quest)endQuest
   st.micOpen=true;fitC=computeFit();const near=lvl>3;tgt.s=(near?mic.z2:mic.z1)*1.04;const [x,y]=near?[mic.cx,mic.cy]:[mic.x,mic.y];tgt.x=x-(fitC.cx-W/2)/tgt.s;tgt.y=y-(fitC.cy-H/2)/tgt.s;renderDossier()}
 function micBack(){const k=mic.k,o=DATA.outlines[k];if(o.area>20000)fit();else focusOn(o.cx,o.cy,3);st.micOpen=false}
 // keep the camera over the picture, and pull it toward the cells as you get closer
-function micClamp(c){const t1=sstep(mic.z0,mic.z1,c.s),t2=sstep(mic.zc,mic.z2,c.s);const mx=mic.x+(mic.cx-mic.x)*t2,my=mic.y+(mic.cy-mic.y)*t2,h=mic.h*(1+(mic.cv-1)*t2);
-  const f=(v,m,half,asp)=>{const r=h*asp-half;const w=r>0?Math.max(m-r,Math.min(m+r,v)):m;return v+(w-v)*t1};c.x=f(c.x,mx,W/2/c.s,MIC_ASP);c.y=f(c.y,my,H/2/c.s,1);return [t1,t2]}
+function micClamp(c){const t1=sstep(mic.z0,mic.z1,c.s),t2=sstep(mic.zc,mic.z2,c.s);const mx=mic.x+(mic.cx-mic.x)*t2,my=mic.y+(mic.cy-mic.y)*t2,q=mic.h*mic.m.cl,hc=mic.ft<1?Math.max(q,H/2/c.s*1.07):q,h=mic.h+(hc-mic.h)*t2;
+  // near the cells, the middle of the screen stays close to the cut-open cell
+  const f=(v,m,half,asp,lim)=>{let r=h*asp-half;r+=(Math.min(r,lim*q)-r)*t2;const w=r>0?Math.max(m-r,Math.min(m+r,v)):m;return v+(w-v)*t1};c.x=f(c.x,mx,W/2/c.s,MIC_ASP,mic.bx*.6);c.y=f(c.y,my,H/2/c.s,1,.35);return [t1,t2]}
 function micStep(){if(!mic)return;if(cam.s<mic.z0*.98&&tgt.s<mic.z0){micClose();return}
   micClamp(tgt);[mic.t1,mic.t2]=micClamp(cam);const l=mic.t1<.5?0:mic.t2<.5?3:4;
   if(l!==mic.lvl){mic.lvl=l;renderDossier();renderMicBar();if(l)feed(micSys(mic.k),mic.m[l===3?'t':'c'].n,l===3?'Keep zooming to see its cells.':'You are down at the cells.')}}
