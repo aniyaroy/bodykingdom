@@ -286,18 +286,21 @@ let REAL=null,SIMPLE=null,simpleImg={};
 try{st.simple=localStorage.getItem('bkLook')==='simple'}catch(e){st.simple=false}
 const simpleWarp=()=>({key:AGE.key,d:ageWarpD,k:y=>AGE.g*ageSx(y),y:y=>wp(200,y)[1]});
 // one pass as an image, for dimmed layers, the glow and the mini map
-function simpleLayer(id,z){const key=AGE.key,slot=id+(z??'');let e=simpleImg[slot];if(e&&e.key===key)return e.c;
+// small branches show when a system is in focus or few systems are on, so the full view stays calm
+const simpleFine=id=>st.focus===id||(!st.focus&&st.vis.size<=4);
+function simpleLayer(id,z){const fine=simpleFine(id),key=AGE.key+fine,slot=id+(z??'');let e=simpleImg[slot];if(e&&e.key===key)return e.c;
   if(!e){const c=document.createElement('canvas');c.width=800;c.height=1960;e=simpleImg[slot]={c}}
   e.key=key;const x=e.c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,e.c.width,e.c.height);x.scale(2,2);
-  for(const o of BodySimple.ORDER)if(o[0]===id&&(z===undefined||o[1]===z))BodySimple.draw(x,o,simpleWarp());return e.c}
+  for(const o of BodySimple.ORDER)if(o[0]===id&&(z===undefined||o[1]===z))BodySimple.draw(x,o,simpleWarp(),fine);return e.c}
 function drawSimple(dim){const sharp=cam.s*DPR>2.2&&!AGE.moving;
   for(const o of BodySimple.ORDER){const id=o[0];if(!st.vis.has(id))continue;let a=dim(id)*ageAlpha(id);if(a<=0)continue;if(id==='skeletal'&&!st.focus&&st.vis.size>4)a*=.5; // bones step back so the organs read first
     ctx.globalAlpha=a;
-    if(sharp&&a>=1){ctx.save();BodySimple.draw(ctx,o,simpleWarp());ctx.restore()}else ctx.drawImage(simpleLayer(id,o[1]),0,0,400,980)}}
+    if(sharp&&a>=1){ctx.save();BodySimple.draw(ctx,o,simpleWarp(),simpleFine(id));ctx.restore()}else ctx.drawImage(simpleLayer(id,o[1]),0,0,400,980)}}
 function simpleSwap(){root.toggleAttribute('data-simple',st.simple);if(st.simple&&!SIMPLE)SIMPLE={outlines:BodySimple.outlines(REAL.outlines),routes:BodySimple.routes(REAL.routes),heat:BodySimple.heat()};
   Object.assign(DATA,st.simple?SIMPLE:REAL);for(const k in PATHS)delete PATHS[k];for(const k in BB)delete BB[k];
   for(const [k,o] of Object.entries(DATA.outlines))if(o.d)PATHS[k]=new Path2D(o.d);
-  for(const [k,p] of Object.entries(DATA.routes))ROUTES[k]=resample(p)}
+  for(const [k,p] of Object.entries(DATA.routes))ROUTES[k]=resample(p);simpleParts()}
+function simpleParts(){PARTS=PARTS.filter(p=>!p.extra);if(st.simple)PARTS.push(...BodySimple.FLOWS.map(f=>({...f,R:ROUTES[f.r]})))}
 function setSimple(on){st.simple=on;try{localStorage.setItem('bkLook',on?'simple':'real')}catch(e){}
   simpleSwap();st.hover=null;bolus=null;if(st.sel&&!DATA.outlines[st.sel])st.sel=null;ageApply(AGE.age);$('#simpleBtn').setAttribute('aria-pressed',on);renderDossier();renderMini();
   if(!st.scn&&!st.quest&&!st.web&&!st.focus)fit()}
@@ -308,7 +311,7 @@ function resample(p){const pts=[];let L=0;const seg=[];for(let i=1;i<p.length;i+
   pts.push(p[p.length-1]);return {pts,L,raw:p}}
 const at=(R,u)=>{u=Math.max(0,Math.min(.9999,u));return R.pts[Math.floor(u*(R.pts.length-1))]};
 let PARTS=[];
-function initParticles(){PARTS=FLOWS.filter(f=>ROUTES[f.r]).map(f=>({...f,R:ROUTES[f.r],ph:Math.random()}))}
+function initParticles(){PARTS=FLOWS.filter(f=>ROUTES[f.r]).map(f=>({...f,R:ROUTES[f.r],ph:Math.random()}));simpleParts()}
 const sprites={};
 function sprite(col){const k=col+modeNow()+st.skin;if(sprites[k])return sprites[k];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const glow=STY[st.skin][modeNow()].glow;
   if(glow){const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.16,col);g.addColorStop(.42,col+'66');g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(0,0,64,64)}
@@ -317,8 +320,10 @@ function sprite(col){const k=col+modeNow()+st.skin;if(sprites[k])return sprites[
 
 // ================= CAMERA =================
 function setCmdH(){root.style.setProperty('--cmdh',(document.getElementById('cmd').offsetHeight+22)+'px')}
-function resize(){setCmdH();const tb=document.getElementById('top').getBoundingClientRect();root.style.setProperty('--top',(tb.bottom+10)+'px');DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;bgCache=null;computeFit()}
-function computeFit(){const narrow=W<860;const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const cmdH=document.getElementById('cmd').offsetHeight||120;const sto=document.getElementById('story');const stH=(st.scn||st.quest)?(sto.offsetHeight||200)+cmdH+24:96;const l=narrow?12:246,r=narrow?12:(W<1180?296:340);const ab=document.getElementById('age');const abH=ab&&getComputedStyle(ab).display!=='none'?ab.offsetHeight+8:0;let t=tt-6+abH,b=stH;if(st.quest){t=tt+(sto.offsetHeight||150)+10;b=cmdH+20}if(narrow){let top=H;for(const id of ['rail','cmd','dos','story']){const el=document.getElementById(id);if(!el||getComputedStyle(el).display==='none')continue;const r=el.getBoundingClientRect();if(r.height&&r.top>H*.3)top=Math.min(top,r.top)}b=H-top+6}fitS=Math.min((W-l-r)/AGE.fw,(H-t-b)/AGE.fh);return {cx:l+(W-l-r)/2,cy:t+(H-t-b)/2}}
+function placeAge(){const ab=document.getElementById('age'),tp=document.getElementById('top');if(!ab||!tp)return;const wide=innerWidth>=860;if(wide&&ab.parentNode!==tp){tp.insertBefore(ab,document.getElementById('vitals'));ab.classList.remove('pn')}else if(!wide&&ab.parentNode===tp){document.body.insertBefore(ab,document.getElementById('micbar'));ab.classList.add('pn')}}
+function fitVitals(){const c=document.getElementById('vitals');if(!c)return;const vs=[...c.children];vs.forEach(v=>v.classList.remove('vfit'));for(let i=vs.length-1;i>0&&c.scrollWidth>c.clientWidth+1;i--)vs[i].classList.add('vfit')}
+function resize(){placeAge();fitVitals();setCmdH();const tb=document.getElementById('top').getBoundingClientRect();root.style.setProperty('--top',(tb.bottom+10)+'px');DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;bgCache=null;computeFit()}
+function computeFit(){const narrow=W<860;const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const cmdH=document.getElementById('cmd').offsetHeight||120;const sto=document.getElementById('story');const stH=(st.scn||st.quest)?(sto.offsetHeight||200)+cmdH+24:96;const l=narrow?12:246,r=narrow?12:(W<1180?296:340);const ab=document.getElementById('age');const abH=ab&&ab.parentNode.id!=='top'&&getComputedStyle(ab).display!=='none'?ab.offsetHeight+8:0;let t=tt-6+abH,b=stH;if(st.quest){t=tt+(sto.offsetHeight||150)+10;b=cmdH+20}if(narrow){let top=H;for(const id of ['rail','cmd','dos','story']){const el=document.getElementById(id);if(!el||getComputedStyle(el).display==='none')continue;const r=el.getBoundingClientRect();if(r.height&&r.top>H*.3)top=Math.min(top,r.top)}b=H-top+6}fitS=Math.min((W-l-r)/AGE.fw,(H-t-b)/AGE.fh);return {cx:l+(W-l-r)/2,cy:t+(H-t-b)/2}}
 let fitC={cx:0,cy:0};
 function fit(now){fitC=computeFit();tgt.s=fitS;tgt.x=200-(fitC.cx-W/2)/fitS;tgt.y=AGE.cy-(fitC.cy-H/2)/fitS;if(now)Object.assign(cam,tgt)}
 function focusOn(x,y,z){[x,y]=wp(x,y);fitC=computeFit();tgt.s=fitS*z;tgt.x=x-(fitC.cx-W/2)/tgt.s;tgt.y=y-(fitC.cy-H/2)/tgt.s}
@@ -843,7 +848,24 @@ function micCard(){const near=mic.lvl===4,v=near?mic.m.c:mic.m.t,sid=micSys(mic.
   return `<div class="tag" style="--c:${s.c}"><i></i><span class="hd">${micName(mic.k)} · ${near?'Cells':'Tissue'}</span></div><h2>${v.n}</h2><p>${v.p}</p>${MIC_NEAR[mic.k]?`<div class="fact"><b>Close match.</b> ${MIC_NEAR[mic.k]}</div>`:''}${depthRow(mic.lvl)}${near?'<a class="btn pri incell" href="'+CELL_PAGE+'">Go inside a cell</a>':''}${v.st?`<div class="stats" style="--c:${s.c}">${bars(v.st)}</div>`:''}<div class="hd">In this view</div><ul class="agefacts">${v.lb.map(([,,n,d,id])=>`<li>${id?`<a href="${CELL_PAGE}#${id}"><b>${n}</b></a>`:`<b>${n}</b>`}: ${d}</li>`).join('')}</ul><div class="src">A 3D illustration, not a photo. Colors are added and sizes are approximate. Sources: OpenStax Anatomy and Physiology 2e.</div>`}
 function micList(){return `<span class="hd">Microscope</span><h2>Zoom to cells</h2><p>Pick a tissue to dive into, or point at any part of the body and keep zooming in.</p><div class="chips">${Object.entries(MICRO).map(([id,m])=>`<button class="chip" data-mic="${id}" style="--c:${S[micSys(m.o)].c}"><i></i>${m.c.n}</button>`).join('')}</div>`}
 // "show me a neuron" and similar requests
-function micAsk(q,strict){q=q.toLowerCase();if(!/cell|tissue|microscop|neuron|villi|alveol|sperm|platelet|osteo|macrophage/.test(q)||(strict&&!/^(please )?(show|zoom|see|look|find|open|go to)/.test(q)))return false;const hit=Object.values(MICRO).find(m=>m.kw.test(q));if(!hit)return false;$('#q').value='';setFocus(null);micGo(hit.o,/tissue/.test(q)?3:4);return true}
+// Cell search: "kidney cells", "show me neurons", "red blood cell". Short cell-type asks
+// zoom straight in; longer questions about cells go to Ask the body when it is on.
+const MIC_EXTRA=[[/\bt.?cells?\b|\bb.?cells?\b|lymphocyte|neutrophil|antibod/,'immune'],[/fat cell|adipo/,'skin'],[/nephron|renal/,'kidney'],[/glial|astrocyte/,'brain']];
+const MIC_EXTRA_NOTE={'fat cell':'There is no close-up of fat cells yet. Fat cells sit in the deepest layer under the skin, so here is the skin.','adipo':'There is no close-up of fat cells yet. Fat cells sit in the deepest layer under the skin, so here is the skin.'};
+const CELL_PAGE_ASK=[[/cancer|tumou?r/,'#cancer'],[/plant|leaf|chloroplast/,'#plant'],[/animal cell|organelle|mitochondri|nucleus|ribosome|golgi|lysosome|endoplasmic/,'']];
+function micAsk(q,strict){const raw=q.trim();q=raw.toLowerCase();
+  const cp=CELL_PAGE_ASK.find(([r])=>r.test(q));if(cp&&/cell|organelle|mitochondri|nucleus|ribosome|golgi|lysosome|endoplasmic|chloroplast|tumou?r/.test(q)&&(!strict||q.split(/\s+/).length<=5)){location.href=CELL_PAGE.split('#')[0]+cp[1];return true}
+  const celly=/cell|tissue|microscop|neuron|villi|alveol|sperm|platelet|osteo|macrophage|podocyte|hepatocyte|keratinocyte|enterocyte|cone|rod\b|nephron|myocyte|glial|astrocyte|lymphocyte|adipo|chondro|epithel/.test(q);if(!celly)return false;
+  const words=q.replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean).length;const asked=/^(please )?(show|zoom|see|look|find|open|go to|search)/.test(q);
+  if(strict&&!asked&&words>5)return false;
+  let hit=Object.values(MICRO).find(m=>m.kw.test(q))?.o;
+  if(!hit){const ex=MIC_EXTRA.find(([r])=>r.test(q));if(ex)hit=MICRO[ex[1]].o}
+  if(!hit){const keys=Object.keys(DATA.outlines).sort((a,b)=>micName(b).length-micName(a).length);hit=keys.find(k=>{const n=micName(k).toLowerCase();return n.length>3&&q.includes(n)})}
+  $('#q').value='';
+  if(!hit){if(strict&&!asked)return false;if(st.quest)endQuest(true);if(st.scn)endScn(true);setFocus(null);if(mic)micClose();fit();st.micList=true;renderDossier();feed('nervous','No close-up of that yet',`Try one of these cells and tissues instead of "${raw.slice(0,40)}".`);return true}
+  setFocus(null);micGo(hit,/tissue/.test(q)&&!/cell/.test(q)?3:4);
+  const note=Object.entries(MIC_EXTRA_NOTE).find(([w])=>q.includes(w));if(note)feed('integumentary','Closest match',note[1]);
+  return true}
 
 // ================= POINTER =================
 const tip=$('#tip');let drag=null,pts=new Map(),pinch=null,moved=0;

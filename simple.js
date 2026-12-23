@@ -55,11 +55,39 @@ Object.assign(RT,{
   mar_femur_l:[[250,640],[247,560],[240,500],[222,440],[194,394]],mar_femur_r:[[150,640],[153,560],[160,500],[178,440],[194,394]],
   nrv_eye_l:[[217,80],[210,54]],nrv_eye_r:[[183,80],[190,54]],nrv_tongue:[[200,114],[200,60]],
 });
+// ---- nerve branches: [name, width, points], drawn for the left side and mirrored ----
+const NERVES=[
+  // arm: roots join in the shoulder (brachial plexus), then split into the main arm nerves
+  ['root',1.2,[[203,150],[222,166],[242,186],[256,197]]],['root',1.2,[[203,170],[224,182],[256,197]]],['root',1.2,[[203,180],[228,190],[262,201],[285,208]]],
+  ['radial',1.5,[[285,208],[308,224],[324,268],[331,318],[338,366],[344,410],[347,462]]],['radial_thumb',1,[[331,318],[328,368],[322,430],[323,480],[321,524]]],
+  ['ulnar',1.5,[[285,208],[296,252],[303,312],[312,370],[327,416],[345,456],[354,496],[366,518],[370,541]]],
+  ['finger',.9,[[339,500],[337,520],[335,545]]],['finger',.9,[[339,500],[346,524],[347,554]]],['finger',.9,[[354,496],[358,522],[360,552]]],['finger',.9,[[339,500],[329,508],[321,524]]],
+  // leg: femoral nerve in front, sciatic nerve behind (that is nrv_foot), then the shin and toes
+  ['root',1.2,[[203,350],[218,384],[236,436]]],['root',1.2,[[203,364],[220,398],[236,436]]],
+  ['femoral',1.7,[[236,436],[246,474],[252,512],[256,580],[257,650],[252,700]]],['femoral',1.1,[[250,500],[264,546],[271,610],[266,672]]],['femoral',1.1,[[250,500],[245,560],[247,620]]],
+  ['saphenous',1.1,[[250,500],[232,580],[225,660],[224,720],[226,800],[229,890],[233,950]]],
+  ['thigh_skin',1,[[203,344],[232,384],[262,440],[281,510],[283,590],[275,660]]],
+  ['fibular',1.4,[[238,680],[252,726],[266,768],[264,836],[255,900],[266,946],[278,962]]],
+  ['root',1.2,[[202,396],[212,430],[224,468],[232,500]]],['root',1.2,[[202,408],[208,440],[220,476],[232,500]]],
+  ['toe',.8,[[246,938],[244,954],[241,966]]],['toe',.8,[[252,950],[252,968]]],['toe',.8,[[266,946],[262,956],[262,968]]],['toe',.8,[[266,946],[272,958],[272,967]]],
+  // neck, face and the vagus nerve to the heart, lungs and stomach
+  ['neck',1.1,[[203,140],[230,154],[264,166],[292,177]]],['neck',.9,[[203,132],[214,126],[226,108],[232,88]]],
+  ['face',.9,[[204,84],[216,96],[227,92],[232,74],[229,58]]],['face',.8,[[227,92],[220,90],[211,92]]],['face',.8,[[222,97],[214,102],[206,103]]],['face',.8,[[219,98],[216,109],[208,114]]],
+  ['vagus',1.4,[[203,88],[210,122],[211,170],[214,220],[209,280],[212,320]]],['vagus',.9,[[211,196],[226,208],[240,232]]],['vagus',.9,[[210,270],[226,290],[238,308]]],
+];
+// one nerve between each pair of ribs, curving round the chest, and more round the belly
+[34,46,55,61,66,69,70,69,68,68,70,72].forEach((x,i)=>{const y=184+i*13.4;NERVES.push(['rib',i<11?1.1:1.2,[[203,y],[200+x*.55,y-2],[200+x,y+13],[200+x*.86,y+27],[200+x*.55,y+33]]])});
+for(const [n,,p] of NERVES)if(['radial','ulnar','fibular','saphenous','femoral'].includes(n)&&!RT['nrv_'+n+'_l']){RT['nrv_'+n+'_l']=p;RT['nrv_'+n+'_r']=flip(p)}
+for(const i of [1,4,7,10]){const p=NERVES.filter(n=>n[0]==='rib')[i][2];RT['nrv_rib'+i+'_l']=p;RT['nrv_rib'+i+'_r']=flip(p)}
+// signals on the extra branches (only in this look)
+const FLOWS=Object.keys(RT).filter(k=>/^nrv_(radial|ulnar|fibular|saphenous|femoral|rib)/.test(k)).map(r=>({s:'nervous',r,c:'#c9a8ff',n:k_n(r),v:k_n(r)>1?150:70,z:1,rev:/saph|ulnar/.test(r)?1:0,ph:(r.length*7+r.charCodeAt(r.length-3))%10/10,extra:1}));
+function k_n(r){return r.includes('rib')?1:3}
 const airL=[[244,196],[258,226],[264,262],[250,280]],airR=[[158,196],[144,226],[138,262],[166,276]];
 RT.air_bronchus_l=[[200,204],[212,212],[232,214]];RT.air_bronchus_r=[[200,204],[188,212],[172,220]];
 for(let i=0;i<8;i++){const L=airL[i%4],R=airR[i%4];RT['air_br_l'+i]=[[232,214],[(232+L[0])/2+3,(214+L[1])/2],L];RT['air_br_r'+i]=[[172,220],[(172+R[0])/2-3,(220+R[1])/2],R]}
 
 // ================= SHAPES =================
+// {ps:several tubes in one shape, fine:only drawn when there is room for detail}
 // {k:structure key, g:layer, z:pass, p:closed points | t:tube points + w, c:color, ln:detail lines}
 const SH=[];
 const blob=(k,g,c,p,o={})=>SH.push({k,g,c,p,z:0,...o});
@@ -111,8 +139,24 @@ both('calf',(k,m)=>blob(k,'muscular',MUS,m([[232,744],[250,734],[270,742],[281,7
 
 // ---- nerves ----
 const NRV='#a48fdc';
-['nrv_hand_l','nrv_hand_r','nrv_foot_l','nrv_foot_r'].forEach(r=>tube(null,'nervous',NRV,1.8,RT[r]));
-tube('spinal_cord','nervous',NRV,9,[[200,126],[200,160],[200,260],[200,384]]);
+// side twigs along a nerve, kept only where they stay inside the body
+const inBody=([x,y])=>{let c=false;for(let i=0,j=SKIN.length-1;i<SKIN.length;j=i++){const [a,b]=SKIN[i],[d,e]=SKIN[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
+function twigs(p,gap,len){const s=sample(p,4),out=[];let side=1,n=0;for(let i=Math.round(gap/4);i<s.length-3;i+=Math.round(gap/4)){side=-side;n++;
+    const a=Math.atan2(s[i+2][1]-s[i-1][1],s[i+2][0]-s[i-1][0]),l=len*(.75+.25*((n*37)%5)/2),at=(q,t,d)=>[q[0]+Math.cos(a+side*t)*d,q[1]+Math.sin(a+side*t)*d];
+    const m=at(s[i],.75,l*.5),e=at(m,.4,l*.6),f=at(m,1.15,l*.42);
+    if(inBody(at(m,.4,l*.85)))out.push([s[i],m,e]);if(inBody(at(m,1.15,l*.65)))out.push([m,at(m,.95,l*.22),f])}
+  return out}
+const nerves=(ps,w,o)=>SH.push({g:'nervous',c:NRV,z:0,k:null,ps,t:ps.flat(),w,...o});
+both('nerve',(k,m)=>{const A=RT.nrv_hand_l,L=RT.nrv_foot_l,all=n=>NERVES.filter(x=>x[0]===n).map(x=>x[2]);
+  const main=[A,L,...['radial','ulnar','femoral','saphenous','fibular','thigh_skin'].flatMap(all)];
+  // arms and legs are separate shapes so line widths follow the age slider in each part
+  const arm=p=>p[p.length-1][0]>300,T=main.flatMap(p=>twigs(p,20,17)),rib=all('rib').flatMap(p=>twigs(p,24,9));
+  nerves(T.filter(arm).map(m),.6,{fine:1});nerves(T.filter(p=>!arm(p)).map(m),.6,{fine:1});nerves(rib.map(m),.5,{fine:1})});
+for(const [n,w,p] of NERVES)for(const q of [p,flip(p)])nerves([q],w,{fine:/toe|finger|face|neck/.test(n)?1:0});
+for(const r of ['nrv_hand_l','nrv_hand_r','nrv_foot_l','nrv_foot_r'])nerves([RT[r]],r.includes('foot')?2.4:1.9);
+// the cord itself ends near the waist; below it a bundle of roots runs on (the horse's tail)
+nerves([-4,-2,0,2,4].map(d=>[[200+d*.4,330],[200+d*.8,370],[200+d*1.3,410],[200+d*1.6,440]]),1);
+tube('spinal_cord','nervous',NRV,7,[[200,126],[200,160],[200,250],[200,338]]);
 tube('brainstem','nervous','#8b74cc',9,[[200,62],[200,87]],{z:1});
 blob('cerebellum','nervous','#8b74cc',[[191.6,57],[200,55],[208.4,57],[210.9,63],[205.9,68],[200,67],[194.1,68],[189.1,63]],{z:1,ln:[[[192.4,62],[207.6,62]]]});
 both('brain',(k,m)=>blob('brain','nervous',NRV,m([[200,21],[206.7,16],[216,17],[225.2,22],[231.9,31],[235.3,42],[233.6,50],[226,56],[216,54],[207.6,58],[200,55]]),{z:1,ln:[m([[205.9,30],[212.6,27],[216.8,33],[223.5,31]]),m([[206.7,46],[213.4,41],[219.3,46],[218.5,53]]),m([[223.5,42],[228.6,40],[229.4,47]])]}));
@@ -177,7 +221,7 @@ function outlines(real){const out={};
     const o=out[s.k]||(out[s.k]={...real[s.k],d:'',area:0,bx:[1e9,1e9,-1e9,-1e9]});o.d+=d;o.area+=polyA(p);o.bx=[Math.min(o.bx[0],...xs),Math.min(o.bx[1],...ys),Math.max(o.bx[2],...xs),Math.max(o.bx[3],...ys)];o.cx=(o.bx[0]+o.bx[2])/2;o.cy=(o.bx[1]+o.bx[3])/2}
   if(out.colon){out.colon.cx=253;out.colon.cy=410}if(out.lung_l){out.lung_l.cx=258;out.lung_l.cy=240}if(out.aorta){out.aorta.cx=206;out.aorta.cy=300}
   return out}
-const routes=real=>Object.fromEntries(Object.entries(real).map(([k,p])=>[k,RT[k]?sample(RT[k]):p]));
+const routes=real=>({...Object.fromEntries(FLOWS.map(f=>[f.r,sample(RT[f.r])])),...Object.fromEntries(Object.entries(real).map(([k,p])=>[k,RT[k]?sample(RT[k]):p]))});
 // lymph nodes: neck, armpits, belly, groin
 const NODES=[[190,146],[210,146],[183,158],[217,158],[290,232],[298,220],[110,232],[102,220],[200,372],[191,384],[209,384],[262,486],[264,500],[138,486],[136,500],[190,206],[212,206]];
 const heat=()=>SKIN.filter((_,i)=>i%2===0);
@@ -185,20 +229,20 @@ const heat=()=>SKIN.filter((_,i)=>i%2===0);
 // ================= DRAWING =================
 // back to front; a system can be drawn in two passes so the heart sits in front of the gullet
 const ORDER=[['integumentary',0],['skeletal',0],['muscular',0],['nervous',0],['circulatory',0],['digestive',0],['respiratory',0],['circulatory',1],['digestive',1],['urinary',0],['reproductive',0],['endocrine',0],['immune',0],['nervous',1],['sensory',0]];
-for(const s of SH)s.d=s.p?curve(s.p,true):curve(s.t,false);
+for(const s of SH)s.d=s.ps?s.ps.map(p=>curve(p,false)).join(''):s.p?curve(s.p,true):curve(s.t,false);
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t))})`};
 const cols={};const pal=c=>cols[c]||(cols[c]={line:mix(c,GAP,.35),lite:mix(c,'#ffffff',.16),dark:mix(c,GAP,.16)});
 // warp: {key, d(path string) -> warped path string, k(y) -> local scale, y(y) -> local height}
 function prep(s,warp){if(s.key===warp.key)return;s.key=warp.key;s.path=new Path2D(warp.d(s.d));const p=s.p||s.t,ys=p.map(q=>q[1]),lo=Math.min(...ys),hi=Math.max(...ys);s.f=warp.k((lo+hi)/2);s.y0=warp.y(lo);s.y1=warp.y(hi);s.lines=(s.ln||[]).map(l=>new Path2D(warp.d(curve(l,false))))}
 function drawShape(x,s){const c=pal(s.c),f=s.f;x.lineJoin=x.lineCap='round';
-  if(s.t){x.strokeStyle=GAP;x.lineWidth=(s.w+1.6)*f;x.stroke(s.path);x.strokeStyle=s.c;x.lineWidth=s.w*f;x.stroke(s.path);return}
+  if(s.t){if(s.w>1.3){x.strokeStyle=GAP;x.lineWidth=(s.w+1.6)*f;x.stroke(s.path)}x.strokeStyle=s.c;x.lineWidth=s.w*f;x.stroke(s.path);return}
   if(s.flat){x.fillStyle=s.c;x.fill(s.path);return}
   if(s.soft){x.fillStyle=s.c;x.fill(s.path);x.strokeStyle='#5f8fae';x.lineWidth=1.4*f;x.stroke(s.path);return}
   // soft top-to-bottom shade, no outline
   const g=x.createLinearGradient(0,s.y0,0,s.y1);g.addColorStop(0,c.lite);g.addColorStop(1,c.dark);
   x.strokeStyle=GAP;x.lineWidth=1.6*f;x.stroke(s.path);x.fillStyle=g;x.fill(s.path);
   x.strokeStyle=c.line;x.lineWidth=.8*f;for(const l of s.lines)x.stroke(l)}
-function draw(x,[g,z],warp){for(const s of SH)if(s.g===g&&s.z===z){prep(s,warp);drawShape(x,s)}}
-return {ORDER,NODES,outlines,routes,heat,draw};
+function draw(x,[g,z],warp,fine){for(const s of SH)if(s.g===g&&s.z===z&&(fine||!s.fine)){prep(s,warp);drawShape(x,s)}}
+return {FLOWS,ORDER,NODES,outlines,routes,heat,draw};
 })();

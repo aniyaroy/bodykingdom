@@ -64,7 +64,7 @@ html[data-skin=vital] .brand b{font-size:17px;letter-spacing:.12em}
 .brand small{font-size:11px;color:var(--mute)}
 .vitals{display:flex;gap:2px;flex:1 1 auto;justify-content:center;flex-wrap:nowrap;overflow:hidden;height:46px}
 .vt{display:flex;align-items:center;gap:8px;padding:4px 12px;border-left:1px solid var(--line);flex:none}
-.vt:first-child{border-left:0}
+.vt:first-child{border-left:0}.vt.vfit{display:none}
 .vt svg{width:18px;height:18px;flex:none}
 .vt div{display:flex;flex-direction:column;gap:1px}
 .vt em{font:600 20px/1 var(--f-num);font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:.01em}
@@ -249,9 +249,13 @@ body.scn #age,body.quest #age,body.web #age{display:none}
 #age .ageticks button:first-child{transform:none;left:-9px!important}#age .ageticks button:last-child{transform:translateX(-80%)}
 #age .ageticks button:hover,#age .ageticks button[aria-pressed=true]{color:var(--accent)}
 html[data-skin=atlas] #age .ageticks button{font-size:12px;font-style:italic;letter-spacing:0}
-#feed{top:calc(var(--top,86px) + 78px)}
 .agefacts{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px}
 .agefacts b{color:var(--ink)}
+/* age slider inside the top bar (wide screens; app.js moves it there) */
+#top #age{position:static;transform:none;flex:none;width:clamp(230px,22vw,320px);height:46px;padding:0 14px;justify-content:center;gap:0;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+#top #age .agetop{gap:8px}#top #age .agetop b{font-size:17px}#top #age .ages{font-size:11px;overflow:hidden;text-overflow:ellipsis}#top #age .ageh{display:none}
+#top #age .agei{width:18px;height:18px;font-size:11px;margin-left:auto}
+#top #age .ageticks button:nth-child(2),#top #age .ageticks button:nth-child(6){display:none}#top #age #ageR{height:16px;margin:0}#top #age .ageticks{height:11px}#top #age .ageticks button{font-size:8.5px;letter-spacing:.04em;padding:0 2px}
 @media (max-width:1180px){#age{left:calc(50% - 25px);width:min(520px,calc(100% - 580px))}}
 @media (max-width:860px){#age{left:8px;right:8px;width:auto;transform:none;padding:6px 10px 2px}#age .agetop b{font-size:17px}#age .ageh{font-size:11px}#age .ageticks button{font-size:9px;letter-spacing:.02em}}
 
