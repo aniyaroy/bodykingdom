@@ -286,18 +286,21 @@ let REAL=null,SIMPLE=null,simpleImg={};
 try{st.simple=localStorage.getItem('bkLook')==='simple'}catch(e){st.simple=false}
 const simpleWarp=()=>({key:AGE.key,d:ageWarpD,k:y=>AGE.g*ageSx(y),y:y=>wp(200,y)[1]});
 // one pass as an image, for dimmed layers, the glow and the mini map
-function simpleLayer(id,z){const key=AGE.key,slot=id+(z??'');let e=simpleImg[slot];if(e&&e.key===key)return e.c;
+// small branches show when a system is in focus or few systems are on, so the full view stays calm
+const simpleFine=id=>st.focus===id||(!st.focus&&st.vis.size<=4);
+function simpleLayer(id,z){const fine=simpleFine(id),key=AGE.key+fine,slot=id+(z??'');let e=simpleImg[slot];if(e&&e.key===key)return e.c;
   if(!e){const c=document.createElement('canvas');c.width=800;c.height=1960;e=simpleImg[slot]={c}}
   e.key=key;const x=e.c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,e.c.width,e.c.height);x.scale(2,2);
-  for(const o of BodySimple.ORDER)if(o[0]===id&&(z===undefined||o[1]===z))BodySimple.draw(x,o,simpleWarp());return e.c}
+  for(const o of BodySimple.ORDER)if(o[0]===id&&(z===undefined||o[1]===z))BodySimple.draw(x,o,simpleWarp(),fine);return e.c}
 function drawSimple(dim){const sharp=cam.s*DPR>2.2&&!AGE.moving;
   for(const o of BodySimple.ORDER){const id=o[0];if(!st.vis.has(id))continue;let a=dim(id)*ageAlpha(id);if(a<=0)continue;if(id==='skeletal'&&!st.focus&&st.vis.size>4)a*=.5; // bones step back so the organs read first
     ctx.globalAlpha=a;
-    if(sharp&&a>=1){ctx.save();BodySimple.draw(ctx,o,simpleWarp());ctx.restore()}else ctx.drawImage(simpleLayer(id,o[1]),0,0,400,980)}}
+    if(sharp&&a>=1){ctx.save();BodySimple.draw(ctx,o,simpleWarp(),simpleFine(id));ctx.restore()}else ctx.drawImage(simpleLayer(id,o[1]),0,0,400,980)}}
 function simpleSwap(){root.toggleAttribute('data-simple',st.simple);if(st.simple&&!SIMPLE)SIMPLE={outlines:BodySimple.outlines(REAL.outlines),routes:BodySimple.routes(REAL.routes),heat:BodySimple.heat()};
   Object.assign(DATA,st.simple?SIMPLE:REAL);for(const k in PATHS)delete PATHS[k];for(const k in BB)delete BB[k];
   for(const [k,o] of Object.entries(DATA.outlines))if(o.d)PATHS[k]=new Path2D(o.d);
-  for(const [k,p] of Object.entries(DATA.routes))ROUTES[k]=resample(p)}
+  for(const [k,p] of Object.entries(DATA.routes))ROUTES[k]=resample(p);simpleParts()}
+function simpleParts(){PARTS=PARTS.filter(p=>!p.extra);if(st.simple)PARTS.push(...BodySimple.FLOWS.map(f=>({...f,R:ROUTES[f.r]})))}
 function setSimple(on){st.simple=on;try{localStorage.setItem('bkLook',on?'simple':'real')}catch(e){}
   simpleSwap();st.hover=null;bolus=null;if(st.sel&&!DATA.outlines[st.sel])st.sel=null;ageApply(AGE.age);$('#simpleBtn').setAttribute('aria-pressed',on);renderDossier();renderMini();
   if(!st.scn&&!st.quest&&!st.web&&!st.focus)fit()}
@@ -308,7 +311,7 @@ function resample(p){const pts=[];let L=0;const seg=[];for(let i=1;i<p.length;i+
   pts.push(p[p.length-1]);return {pts,L,raw:p}}
 const at=(R,u)=>{u=Math.max(0,Math.min(.9999,u));return R.pts[Math.floor(u*(R.pts.length-1))]};
 let PARTS=[];
-function initParticles(){PARTS=FLOWS.filter(f=>ROUTES[f.r]).map(f=>({...f,R:ROUTES[f.r],ph:Math.random()}))}
+function initParticles(){PARTS=FLOWS.filter(f=>ROUTES[f.r]).map(f=>({...f,R:ROUTES[f.r],ph:Math.random()}));simpleParts()}
 const sprites={};
 function sprite(col){const k=col+modeNow()+st.skin;if(sprites[k])return sprites[k];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const glow=STY[st.skin][modeNow()].glow;
   if(glow){const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.16,col);g.addColorStop(.42,col+'66');g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(0,0,64,64)}
