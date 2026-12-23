@@ -717,7 +717,7 @@ const MICRO={
   fl:[['#ffe08a',[[-1.62,0.11],[-1.43,0],[-1.25,-0.09],[-1.05,-0.13],[-0.85,-0.13],[-0.64,-0.11],[-0.44,-0.12],[-0.25,-0.18],[-0.06,-0.28],[0.12,-0.38],[0.31,-0.45],[0.51,-0.45],[0.72,-0.44],[0.93,-0.43],[1.12,-0.48],[1.31,-0.57],[1.49,-0.67]],4,.3],['#ffe08a',[[-1.49,0.67],[-1.31,0.57],[-1.12,0.48],[-0.93,0.43],[-0.72,0.44],[-0.51,0.45],[-0.31,0.45],[-0.12,0.38],[0.06,0.28],[0.25,0.18],[0.44,0.12],[0.64,0.11],[0.85,0.13],[1.05,0.13],[1.25,0.09],[1.43,-0],[1.62,-0.11]],4,.3],['#ffe08a',[[-1.44,0.87],[-1.24,0.89],[-1.03,0.9],[-0.83,0.85],[-0.65,0.76],[-0.47,0.66],[-0.28,0.58],[-0.08,0.55],[0.13,0.57],[0.33,0.58],[0.53,0.55],[0.72,0.48],[0.9,0.37],[1.09,0.28],[1.28,0.24],[1.49,0.24],[1.7,0.26]],4,.3]]},
  blood:{o:'aorta',at:[0.22,0.06],cl:0.273,um:60,kw:/blood|platelet|hemoglobin|artery|vein|vessel/,
   t:{n:'Blood vessel',p:'A small blood vessel cut open. Red cells tumble along carrying oxygen, a white cell patrols for germs, and tiny platelets wait to plug any leak.',lb:[[-0.18,0.31,'Red blood cell','carries oxygen'],[0.2,0.07,'White blood cell','hunts germs'],[-.16,.14,'Platelet','helps blood clot'],[-0.45,-0.5,'Smooth lining','one cell thick'],[-0.2,0.69,'Muscle layer','squeezes to control the flow'],[0.3,-0.86,'Outer coat','tough collagen']]},
-  c:{n:'White and red blood cells',p:'The cell cut open here is a neutrophil, a white blood cell that hunts germs. Its nucleus is pinched into lobes, which helps it squeeze through small gaps. Red blood cells have no nucleus or other organelles at all.',st:[['Red cells in a drop','About 250 million',.9],['Red cell lifespan','120 days',.35]],box:[-0.46,0.66],lb:[[-0.08,0.21,'nuc','pinched into lobes joined by thin bridges'],[-0.14,-0.26,'mito'],[0.08,-0.05,'gol'],[-0.34,-0.03,'lys','digests the germs it swallows'],[-0.16,0.4,'Granules','packets of germ-killing chemicals'],[0.16,0.42,'cyt'],[-0.34,-0.41,'mem'],[-0.8,-0.5,'Red blood cell','no nucleus, packed with hemoglobin'],[-0.21,-0.65,'Platelet','a small piece of a bigger cell']]},
+  c:{n:'White and red blood cells',p:'The cell cut open here is a neutrophil, a white blood cell that hunts germs. Its nucleus is pinched into lobes, which helps it squeeze through small gaps. Red blood cells have no nucleus or other organelles at all.',st:[['Red cells in a drop','About 250 million',.9],['Red cell lifespan','120 days',.35]],box:[-0.46,0.66],lb:[[-0.08,0.21,'nuc','pinched into lobes joined by thin bridges'],[-0.14,-0.26,'mito'],[0.08,-0.05,'gol'],[-0.34,-0.03,'lys','digests the germs it swallows'],[-0.16,0.4,'Granules','packets of germ-killing chemicals'],[0.16,0.42,'cyt'],[-0.34,-0.41,'mem'],[0.62,-0.1,'Red blood cell','no nucleus, packed with hemoglobin'],[-0.78,-0.47,'Platelet','a small piece of a bigger cell']]},
   fl:[['#ff6b7a',[[-1,-.1],[-.3,.02],[.3,.1],[1,.2]],9,.16],['#ff6b7a',[[-1,-.36],[-.3,-.26],[.3,-.18],[1,-.06]],7,.12]]},
  lung:{o:'lung_l',at:[0.134,0.229],cl:0.156,um:800,kw:/lung|alveol|air sac/,
   t:{n:'Air sacs (alveoli)',p:'The lungs end in hundreds of millions of tiny air sacs wrapped in blood vessels. Air and blood are so close here that oxygen simply drifts across.',lb:[[-.33,-.3,'Air sac','fills with each breath'],[0.35,0,'Capillary net','blood picking up oxygen'],[.13,.24,'Clean-up cell','eats dust and germs'],[-.57,-.05,'Soap-making cell','keeps the sacs from sticking shut']]},
@@ -793,8 +793,10 @@ const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-
 // open the tissue view of structure k, anchored at world point (x,y)
 function micOpen(k,x,y){fitC=computeFit();const id=micFor(k),m=MICRO[id];const z1=fitS*MIC_FULL;
   const half=Math.max(Math.max(fitC.cx,W-fitC.cx)/MIC_ASP,fitC.cy,H-fitC.cy)*1.02/z1;
-  mic={k,id,m,x,y,h:half,z0:fitS*MIC_IN,z1,z2:z1/m.cl,t1:0,t2:0,lvl:0,cx:x+m.at[0]*half,cy:y-m.at[1]*half};
-  mic.max=mic.z2*2.2;st.sel=k;st.hover=null;tip.style.display='none';micLoad(id);micLoad(id+'-cells');document.body.classList.add('mic');renderMicBar();renderDossier()}
+  // on a narrow screen stop a little earlier, so the whole cut-open cell fits
+  const ft=Math.max(.62,Math.min(1,(W/2-4)/(half*z1*1.04*Math.max(-m.c.box[0],m.c.box[1]))));
+  mic={k,id,m,x,y,h:half,cv:m.cl/ft,z0:fitS*MIC_IN,z1,z2:z1/m.cl*ft,t1:0,t2:0,lvl:0,cx:x+m.at[0]*half,cy:y-m.at[1]*half};
+  mic.zc=z1*Math.min(1.7,Math.sqrt(mic.z2/z1));mic.max=mic.z2/ft*2.2;st.sel=k;st.hover=null;tip.style.display='none';micLoad(id);micLoad(id+'-cells');document.body.classList.add('mic');renderMicBar();renderDossier()}
 function micClose(){if(!mic)return;mic=null;st.micOpen=false;document.body.classList.remove('mic');renderDossier()}
 // called whenever the zoom target grows: opens a tissue view when it is close enough
 function micTry(sx,sy){if(mic||st.web||st.scn||st.quest||tgt.s<fitS*MIC_IN)return;let k=pick(sx,sy);
@@ -808,7 +810,7 @@ function micGo(k,lvl){const o=DATA.outlines[k];if(!o)return;if(st.quest)endQuest
   st.micOpen=true;fitC=computeFit();const near=lvl>3;tgt.s=(near?mic.z2:mic.z1)*1.04;const [x,y]=near?[mic.cx,mic.cy]:[mic.x,mic.y];tgt.x=x-(fitC.cx-W/2)/tgt.s;tgt.y=y-(fitC.cy-H/2)/tgt.s;renderDossier()}
 function micBack(){const k=mic.k,o=DATA.outlines[k];if(o.area>20000)fit();else focusOn(o.cx,o.cy,3);st.micOpen=false}
 // keep the camera over the picture, and pull it toward the cells as you get closer
-function micClamp(c){const t1=sstep(mic.z0,mic.z1,c.s),t2=sstep(mic.z1*1.7,mic.z2,c.s);const mx=mic.x+(mic.cx-mic.x)*t2,my=mic.y+(mic.cy-mic.y)*t2,h=mic.h*(1+(mic.m.cl-1)*t2);
+function micClamp(c){const t1=sstep(mic.z0,mic.z1,c.s),t2=sstep(mic.zc,mic.z2,c.s);const mx=mic.x+(mic.cx-mic.x)*t2,my=mic.y+(mic.cy-mic.y)*t2,h=mic.h*(1+(mic.cv-1)*t2);
   const f=(v,m,half,asp)=>{const r=h*asp-half;const w=r>0?Math.max(m-r,Math.min(m+r,v)):m;return v+(w-v)*t1};c.x=f(c.x,mx,W/2/c.s,MIC_ASP);c.y=f(c.y,my,H/2/c.s,1);return [t1,t2]}
 function micStep(){if(!mic)return;if(cam.s<mic.z0*.98&&tgt.s<mic.z0){micClose();return}
   micClamp(tgt);[mic.t1,mic.t2]=micClamp(cam);const l=mic.t1<.5?0:mic.t2<.5?3:4;
@@ -850,7 +852,7 @@ function micList(){return `<span class="hd">Microscope</span><h2>Zoom to cells</
 // "show me a neuron" and similar requests
 // Cell search: "kidney cells", "show me neurons", "red blood cell". Short cell-type asks
 // zoom straight in; longer questions about cells go to Ask the body when it is on.
-const MIC_EXTRA=[[/\bt.?cells?\b|\bb.?cells?\b|lymphocyte|neutrophil|antibod/,'immune'],[/fat cell|adipo/,'skin'],[/nephron|renal/,'kidney'],[/glial|astrocyte/,'brain']];
+const MIC_EXTRA=[[/\bt.?cells?\b|\bb.?cells?\b|lymphocyte|antibod/,'immune'],[/neutrophil/,'blood'],[/fat cell|adipo/,'skin'],[/nephron|renal/,'kidney'],[/glial|astrocyte/,'brain']];
 const MIC_EXTRA_NOTE={'fat cell':'There is no close-up of fat cells yet. Fat cells sit in the deepest layer under the skin, so here is the skin.','adipo':'There is no close-up of fat cells yet. Fat cells sit in the deepest layer under the skin, so here is the skin.'};
 const CELL_PAGE_ASK=[[/cancer|tumou?r/,'#cancer'],[/plant|leaf|chloroplast/,'#plant'],[/animal cell|organelle|mitochondri|nucleus|ribosome|golgi|lysosome|endoplasmic/,'']];
 function micAsk(q,strict){const raw=q.trim();q=raw.toLowerCase();
