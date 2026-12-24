@@ -62,7 +62,11 @@ export default {
       return json(JSON.parse(text), 200, origin);
     } catch (err) {
       if (err instanceof Anthropic.RateLimitError) return json({ error: "The body is busy. Try again in a moment." }, 429, origin);
-      if (err instanceof Anthropic.APIError) return json({ error: "The AI could not answer right now." }, 502, origin);
+      if (err instanceof Anthropic.APIError) {
+        // The status code (no details) helps the owner tell a missing key (401) from no credit (400) or a bad model (404).
+        console.error("Claude API error", err.status, err.message);
+        return json({ error: "The AI could not answer right now.", code: err.status ?? null }, 502, origin);
+      }
       if (err instanceof SyntaxError) return json({ error: "The AI gave an answer the map could not read." }, 502, origin);
       throw err;
     }
