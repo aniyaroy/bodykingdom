@@ -1,5 +1,5 @@
 // 3D scenes (signed distance fields) for the tissue zoom. The view is x,y in -1..1 at z=0, camera on +z.
-// `at` is the centre of the close-up on single cells, CLOSE is its half width.
+// `at` and CLOSE frame a close-up that has no entry in heroes.mjs, which cuts one cell open.
 // map() returns distance + material id, mat() colour + glow, bump() fine relief.
 export const CLOSE = .25;
 // Pictures are wider than tall: x runs from -ASPECT to ASPECT.
