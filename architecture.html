@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Body Kingdom works</title>
+<meta name="claude:search" content="An interactive architecture diagram of Body Kingdom, the clickable map of the human body. Every part of the system is a glowing hexagon on a dark star map: the browser, GitHub, Cloudflare servers, Claude and the workshop that makes the pictures. Click a part to read what it does, or play a journey that follows a question, a click or a sign-in from stop to stop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="info.css">
+</head>
+<body>
+<header id="top" class="pn">
+  <a class="brand" href="index.html"><b>Body Kingdom</b><small>The machine behind the map</small></a>
+  <nav class="seg" aria-label="Help pages"><a href="index.html">Play</a><a href="help.html">Help</a><a href="story.html">Our story</a><a href="architecture.html" aria-current="page">How it works</a><a href="credits.html">Credits</a></nav>
+</header>
+
+<main>
+<div id="arch">
+  <div id="mapBox">
+    <h1>The site has organs too</h1>
+    <p class="lead">Each hexagon is one part of Body Kingdom, and the lights are what travels between them. Click a part, or play a journey.</p>
+    <div id="trips" class="pn"><span class="hd">Journeys</span><div class="row" id="tripRow"></div></div>
+    <svg id="net" role="group" aria-label="Diagram of the parts of Body Kingdom and how they connect"></svg>
+    <div class="key" id="key"></div>
+  </div>
+  <aside id="dosA" class="pn" aria-live="polite"></aside>
+</div>
+
+<section class="band" id="made"><div class="wrap">
+  <h2>From a 3D body to a map you can click</h2>
+  <p class="lead">These four pictures are drawn right now, in your browser, from the same files the map uses.</p>
+  <div id="steps">
+    <figure><canvas width="600" height="1470" aria-label="Body layers in strange colors, as they are stored"></canvas><figcaption><h3>1. Photograph the model</h3><p>A program looks at a 3D body from the front and saves one picture per body system, 12 in all. The odd colors are notes: red is light, green is edges, blue is shine.</p></figcaption></figure>
+    <figure><canvas width="600" height="1470" aria-label="The same layers painted in the color of each body system"></canvas><figcaption><h3>2. Paint each system</h3><p>The browser reads those notes and paints every system in its own color. That is how one set of pictures can be switched on, off or restyled.</p></figcaption></figure>
+    <figure><canvas width="600" height="1470" aria-label="Outlines of every organ"></canvas><figcaption><h3>3. Trace the outlines</h3><p><span id="nOut">126</span> outlines tell the map which organ is under your pointer. Without them, a click would only hit a picture.</p></figcaption></figure>
+    <figure><canvas width="600" height="1470" aria-label="Routes for blood, air, food and signals, with moving lights"></canvas><figcaption><h3>4. Lay the routes</h3><p><span id="nRt">71</span> routes carry blood, air, food and signals. Some were traced along the model's own vessels, and others were placed by hand.</p></figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="kept"><div class="wrap">
+  <h2>Where things are kept</h2>
+  <p class="lead">Most of what you do never leaves your device. The website itself has no ads and no tracking code.</p>
+  <div class="cols3">
+    <div style="--c:#7fe3ff"><h3>On your device</h3><dl>
+      <dt>Points, level and streak</dt><dd>Clear your browser's data and they are gone, unless you are signed in.</dd>
+      <dt>Your choices</dt><dd>Detailed or simple look, the age on the slider, and your sound settings.</dd>
+      <dt>Your games</dt><dd>Mysteries you solved, organs you have already been asked, and your best quest scores.</dd></dl></div>
+    <div style="--c:#ff9d3c"><h3>On the servers</h3><dl>
+      <dt>Questions you ask</dt><dd>They go through the Ask server to Claude. Our server passes them on and does not save them. The companies that run the services may keep their own logs.</dd>
+      <dt>Friends, if you sign in</dt><dd>An account number from Google, a made-up player name, points, friends and challenges. Our server does not save a real name, email, photo or password.</dd></dl></div>
+    <div style="--c:#ffd166"><h3>Locked away</h3><dl>
+      <dt>The key to Claude</dt><dd>It works like a password. It sits in a locked setting on the Ask server and is never in the website or the public code.</dd>
+      <dt>Why that needs a server</dt><dd>Anyone can read a website's code. If the key were on the page, a stranger could copy it and use it up.</dd></dl></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Open the hood</h2>
+  <p class="lead">All of the code is public. There is no build step, so the files you read are the files your browser runs.</p>
+  <ul class="files" id="files"></ul>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Body Kingdom is for learning. It is not medical advice.</span><span><a href="credits.html">Sources and credits</a></span><span><a href="https://github.com/aniyaroy/bodykingdom">Code on GitHub</a></span></div></footer>
+<script src="info.js"></script>
+<script src="architecture.js"></script>
+</body>
+</html>

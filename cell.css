@@ -37,6 +37,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg a[aria-current]{background:var(--accent);color:var(--accent-ink)}
 .tg{border:1px solid var(--line);background:transparent}
 .tg[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#helpBtn{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid var(--accent);border-radius:50%;color:var(--accent);font:700 19px/1 var(--f-head);text-decoration:none}
+#helpBtn:hover{background:var(--accent);color:var(--accent-ink)}
 #simpleBtn{display:flex;align-items:center;gap:7px;height:34px;padding:0 11px;border:1px solid var(--line);background:transparent;font:600 12px/1 var(--f-head);text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
 #simpleBtn:hover{color:var(--ink)}
 #simpleBtn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
