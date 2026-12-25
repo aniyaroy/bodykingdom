@@ -75,43 +75,16 @@ function room(C, len = 2.6) {
 }
 
 // ================= MUSIC =================
-// A slow study beat at 72 beats a minute, a calm heart rate, with a soft heartbeat where the drum would be.
-// Chords and tunes are written down here; which tune comes when is chosen as it plays, so it never quite repeats.
-const BEAT = 60 / 72, BAR = BEAT * 4;
-const CHORDS = [ // [bass, piano notes]
-  [[41, [57, 60, 64, 67]], [40, [55, 59, 62, 64]], [38, [53, 57, 60, 64]], [43, [53, 57, 59, 64]], [36, [52, 55, 59, 62]], [45, [55, 59, 60, 64]], [38, [53, 57, 60, 65]], [43, [53, 57, 60, 62]]],
-  [[45, [55, 59, 60, 64]], [41, [57, 60, 64, 67]], [36, [55, 59, 62, 64]], [43, [55, 57, 59, 62]], [45, [55, 60, 62, 64]], [41, [55, 57, 60, 64]], [38, [53, 57, 60, 64]], [43, [53, 57, 60, 62]]],
-];
-// short tunes, two bars each: [beat, note, length]
-const TUNES = [
-  [[0, 76, 2], [1.5, 79, 1], [2, 76, 1], [3, 74, 2], [5, 72, 3]],
-  [[.5, 72, 1], [1, 74, 1], [1.5, 76, 2], [3.5, 79, 2], [5.5, 76, 2]],
-  [[0, 79, 1.5], [1, 76, 1], [2.5, 74, 2], [4.5, 69, 1], [5, 72, 3]],
-  [[1, 67, 1], [1.5, 69, 1], [2, 72, 2], [4, 74, 1], [4.5, 72, 1], [5, 69, 3]],
-  [[0, 81, 2], [2, 79, 2], [4, 76, 1], [4.5, 74, 1], [5, 76, 3]],
-  [[2, 76, 1], [2.5, 74, 1], [3, 72, 2], [6, 67, 2]],
-];
-const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
-const song = { bpm: 72, len: BAR, tune: null,
+// A steady thumb piano at 88 beats a minute over a soft bass and a warm chord. Roy picked it from three options.
+// Four chords, two bars each. The eight plucks of a bar walk through the chord in the order of WALK.
+const EIGHTH = 60 / 88 / 2, CHORDS = [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 64]], WALK = [0, 2, 1, 3, 2, 1, 3, 2];
+const song = { len: EIGHTH * 8,
   bar(I, n, t) {
-    const part = Math.floor(n / 8) % 4, i = n % 8, [root, notes] = CHORDS[part === 2 ? 1 : 0][i];
-    const beat = n >= 4 && !(part === 3 && i < 4), at = b => t + (b + (b % 1 === .5 ? .07 : 0)) * BEAT + rnd(0, .012); // off beats come a little late
-    // piano: the chord rolled gently, and an answer later in the bar
-    notes.forEach((m, k) => I.keys(at(0) + k * .022, m, rnd(.062, .076), 2.6, { pan: (k - 1.5) * .18 }));
-    if (i % 2) for (const m of notes.slice(1, 3)) I.keys(at(2.5), m, .042, 1.6, { pan: .15 });
-    else I.keys(at(3), notes[3], .042, 1.6, { pan: .25 });
-    if (!(n % 2)) I.pad(t, [root + 12, notes[0], notes[2]], .022, BAR * 2);
-    // bass
-    I.tone(at(0), hz(root), .06, 1.5, { a: .02 }); I.tone(at(0), hz(root + 12), .04, 1, { a: .02 });
-    if (beat) I.tone(at(2.5), hz(root + (i % 4 === 3 ? 7 : 0)), .05, .9, { a: .02 });
-    if (beat) { I.heart(at(0), .05); I.heart(at(2), .035); }
-    // the tune: a phrase, its echo two bars on, then room to think
-    if (n >= 2 && !(i % 2)) {
-      if (i === 0) this.tune = pick(TUNES.filter(x => x !== this.tune));
-      const T = i === 0 || i === 2 ? this.tune : i === 6 && Math.random() < .6 ? pick(TUNES) : null;
-      if (T) for (const [b, m, d] of i === 2 ? T.slice(0, 3) : T) I.pluck(at(b), m, rnd(.11, .135), .7 + d * .45, { pan: -.12 });
-    }
+    const c = CHORDS[Math.floor(n / 2) % 4];
+    WALK.forEach((k, i) => I.pluck(t + i * EIGHTH + rnd(0, .008), c[k] + (i % 3 === 2 ? 12 : 0), rnd(.05, .075), .9, { pan: i % 2 ? .25 : -.25 }));
+    I.tone(t, hz(c[0] - 24), .12, 1.8, { a: .02 }); if (n % 2 === 0) I.pad(t, c, .03, EIGHTH * 16);
   } };
+const rnd = (a, b) => a + Math.random() * (b - a);
 
 // ================= SOUND EFFECTS =================
 // Each one gets the instruments and a start time. x is an extra number, such as the streak.
@@ -176,7 +149,7 @@ function rig(C, to) {
 }
 let C = null, mus, low, duck, fxs, M, E, bar = 0, next = 0, deep = 0, timer = 0;
 let bar0 = 0; try { bar0 = bar = +sessionStorage.getItem('bkBar') || 0; } catch { /* starts from the top */ }
-const LEVEL = { music: .85, fx: .9 };
+const LEVEL = { music: .63, fx: .9 };
 function mix() {
   if (!C) return; const v = set.vol ** 1.6, t = C.currentTime;
   mus.gain.setTargetAtTime(set.music ? v * LEVEL.music : 0, t, set.music ? .8 : .12); fxs.gain.setTargetAtTime(set.fx ? v * LEVEL.fx : 0, t, .03);
