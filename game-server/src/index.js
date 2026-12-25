@@ -3,7 +3,7 @@
 import "../../game-rules.js";
 const R = globalThis.BKRULES;
 
-const ALLOWED_ORIGINS = ["https://aniyaroy.github.io", "http://localhost:8000"];
+const ALLOWED_ORIGINS = ["https://bodykingdom.org", "https://www.bodykingdom.org", "https://aniyaroy.github.io", "http://localhost:8000"];
 const MAX_FRIENDS = 50, MAX_OPEN_DUELS = 10, SESSION_DAYS = 90, DAY = 864e5;
 const hits = new Map(); // best-effort limit per visitor
 
