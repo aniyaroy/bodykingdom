@@ -81,6 +81,7 @@ async function everything(db, id) {
   };
 }
 const friendRow = (db, x, y) => db.prepare("SELECT * FROM friends WHERE (a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1)").bind(x, y).first();
+const byCode = (db, code) => db.prepare("SELECT id FROM players WHERE code = ?").bind(String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "")).first();
 const int = v => { if (!Number.isInteger(v)) throw new Oops(400, "Bad request"); return v; };
 
 const routes = {
@@ -89,6 +90,10 @@ const routes = {
     let p = await db.prepare("SELECT id FROM players WHERE google_id = ?").bind(gid).first(), isNew = false;
     if (!p) {
       isNew = true;
+      // With INVITE_ONLY, a new player needs another player's code. Only the very first player does not.
+      const host = await byCode(db, body.invite);
+      if (env.INVITE_ONLY === "yes" && !host && (await db.prepare("SELECT 1 FROM players LIMIT 1").first()))
+        throw new Oops(403, body.invite ? "No player has that invite code. Check it and try again." : "You need an invite to join. Ask a friend who plays for their code, type it in, then sign in again.");
       const s = R.fresh();
       // Points earned on this device before signing in come along, up to a limit.
       const old = body.state;
@@ -100,6 +105,7 @@ const routes = {
       await db.prepare("INSERT INTO players (google_id, name, code, state, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT (google_id) DO NOTHING")
         .bind(gid, R.nameOk(body.name) ? body.name : R.makeName(), random(LETTERS, 6), JSON.stringify(s), Date.now()).run();
       p = await db.prepare("SELECT id FROM players WHERE google_id = ?").bind(gid).first();
+      if (host && host.id !== p.id) await db.prepare("INSERT OR IGNORE INTO friends (a, b) VALUES (?, ?)").bind(p.id, host.id).run(); // ask to be friends; they still have to say yes
     }
     const token = random(LETTERS, 40);
     await db.batch([
@@ -120,8 +126,7 @@ const routes = {
     await db.prepare("UPDATE players SET name = ? WHERE id = ?").bind(body.name, me).run();
   },
   async friend(db, me, body) {
-    const code = String(body.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    const p = await db.prepare("SELECT id FROM players WHERE code = ?").bind(code).first();
+    const p = await byCode(db, body.code);
     if (!p) throw new Oops(404, "No player has that code. Check it and try again.");
     if (p.id === me) throw new Oops(400, "That is your own code. Send it to a friend.");
     const f = await friendRow(db, me, p.id);

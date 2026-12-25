@@ -5,6 +5,8 @@ compatibility_date = "2026-12-01"
 [vars]
 # The Client ID of the Google sign-in (see README.md). It is not a secret.
 GOOGLE_CLIENT_ID = ""
+# "yes": a new player needs a code from somebody who already plays (the first player does not). "no": anyone can join.
+INVITE_ONLY = "yes"
 
 [[d1_databases]]
 binding = "DB"

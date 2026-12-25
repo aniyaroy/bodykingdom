@@ -38,6 +38,8 @@ There is no chat and no search for players. Two people become friends only when 
    <meta name="bk-google" content="<client id>">
    ```
 
+**Who can join.** With `INVITE_ONLY = "yes"` in `wrangler.toml`, a new player needs an invite link or code from somebody who already plays. The first person to sign in does not, so sign in yourself right after the first deploy. Set it to `"no"` to let anyone join. Do not count on Google's list of test users for this: [Google does not apply it](https://support.google.com/cloud/answer/15549945) to apps that only ask who somebody is, like this one.
+
 To look at the friends page without any server, set `bk-game` to `demo`. The friends are then made up.
 
 ## How it works
