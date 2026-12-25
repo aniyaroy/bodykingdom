@@ -179,6 +179,20 @@ body.quest #story .tokens .chip{min-height:24px;padding:2px 8px}
 html[data-skin=atlas] .btn{font-size:16px;font-style:italic;letter-spacing:0}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 
+/* mystery of the day */
+#stNote,#stPick{display:none}
+body.myst #stNote:not(:empty){display:block;color:var(--accent);font-weight:600}
+body.myst #stPick:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#stPick .btn{height:auto;min-height:38px;padding:6px 10px;line-height:1.15;text-align:left}
+#stPick .btn:disabled{opacity:.4;text-decoration:line-through;cursor:default}
+body.myst #stAuto,#story .btn[hidden]{display:none}
+#story .btn:disabled{opacity:.4;cursor:default}
+body.myst #story .dots i.seen{background:var(--mute)}
+body.myst #story .tokens .chip{min-height:24px;padding:2px 8px}
+.stars{margin-left:6px;color:#ffd166;letter-spacing:.08em;font-size:13px}.stars i{font-style:normal;color:var(--line2)}
+.ms.daily{border-color:#ffd166;color:#ffd166}.ms.daily.on{background:#ffd166;border-color:#ffd166;color:#1a1405}
+.ms.daily.new::after{content:"";width:7px;height:7px;border-radius:50%;background:#ffd166;box-shadow:0 0 8px #ffd166}.ms.daily.on::after{display:none}
+
 /* feed */
 #feed{position:fixed;right:344px;top:var(--top,86px);display:flex;flex-direction:column;gap:6px;width:230px;pointer-events:none}
 body.scn #feed,body.web #feed{display:none}
@@ -203,7 +217,7 @@ body.scn #feed,body.web #feed{display:none}
 #load small{color:var(--mute);font-size:12px}
 .credit{position:fixed;left:250px;bottom:14px;font-size:10.5px;color:var(--mute);max-width:300px;line-height:1.35;pointer-events:none}
 @media (max-width:1560px){#v_wa{display:none}}@media (max-width:1440px){#v_gl,#v_ox{display:none}.clock{display:none}}@media (max-width:1280px){.brand small{display:none}#v_br{display:none}}
-@media (max-width:1180px){#feed{display:none}#cmd{width:min(760px,calc(100% - 300px));left:calc(50% + 120px)}#story{width:min(560px,calc(100% - 300px));left:calc(50% + 120px)}#dos{width:280px}.credit{display:none}}
+@media (max-width:1180px){#feed{display:none}#cmd{left:250px;right:144px;width:auto;transform:none}#story{width:min(560px,calc(100% - 300px));left:calc(50% + 120px)}#dos{width:280px}.credit{display:none}}
 @media (max-width:860px){
 #top{left:8px;right:8px;top:8px;height:50px;padding:6px 8px 6px 12px;gap:8px}
 .brand b{font-size:16px}.brand small,.vitals,.clock{display:none}
@@ -225,7 +239,8 @@ body.quest #story{top:calc(var(--top,70px) + 4px);bottom:auto}
 .lbl{font-size:10px}
 html[data-skin] .brand b{font-size:16px;letter-spacing:.08em}html[data-skin=atlas] .brand b{font-size:19px;letter-spacing:0}
 .ctl{flex:none}.brand{min-width:0;overflow:hidden;flex:1 1 auto;margin-right:0}.brand b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body:not(.quest) #stTok{display:none!important}
+body:not(.quest):not(.myst) #stTok{display:none!important}
+body.myst #story .meta .stars{display:block;margin:5px 0 0}
 }
 .dosX{display:none;position:absolute;top:8px;right:8px;width:32px;height:32px;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:var(--r);font-size:18px;line-height:1}
 @media (prefers-reduced-motion:reduce){.ev{animation:none}}
@@ -315,7 +330,9 @@ body.dos-none #dos{display:none!important}
   <h3 id="stTitle"></h3>
   <p id="stText"></p>
   <div class="tokens" id="stTok"></div>
-  <div class="nav"><button class="btn" id="stBack">Back</button><div class="dots" id="stDots"></div><button class="btn" id="stAuto" aria-pressed="false">Auto</button><button class="btn pri" id="stNext">Next stop</button></div>
+  <p id="stNote" role="status"></p>
+  <div id="stPick"></div>
+  <div class="nav"><button class="btn" id="stBack">Back</button><div class="dots" id="stDots"></div><button class="btn" id="stAuto" aria-pressed="false">Auto</button><button class="btn" id="stHelp" hidden>Give me choices</button><button class="btn pri" id="stNext">Next stop</button></div>
 </section>
 
 <section id="cmd" class="pn" aria-label="Missions and questions">
@@ -331,6 +348,7 @@ body.dos-none #dos{display:none!important}
 <canvas id="mini" aria-label="Mini map: click to jump"></canvas>
 <div id="tip"></div>
 <script src="simple.js"></script>
+<script src="mysteries.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
