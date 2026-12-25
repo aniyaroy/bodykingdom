@@ -133,6 +133,7 @@ function open(t = 'journey') {
   if (!box) {
     box = document.createElement('section'); box.id = 'game'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Your journey and friends'); document.body.append(box);
     box.addEventListener('click', click); box.addEventListener('submit', submit);
+    box.addEventListener('input', e => { if (e.target.id === 'ginv') invite = e.target.value.trim(); });
     box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); });
     new ResizeObserver(() => box.classList.contains('show') && tab === 'journey' && trail()).observe(box);
   }
@@ -177,10 +178,11 @@ const toMe = () => { const t = box.querySelector('.gtrail'), n = box.querySelect
 const inviteCode = () => (location.hash.match(/^#friend-([A-Za-z0-9]{6})$/) || [])[1] || '';
 function signIn() {
   return hero(level() - 1, `<div class="gcap"><span class="hd">Play with friends</span><h2>Sign in to add friends</h2><p>See which animal each friend has reached, compare points every week, and challenge them to the same five mystery organs.</p>
-   ${DEMO ? '<button class="btn pri" data-a="demoin">Sign in with Google (preview)</button><p class="note">This is a preview, so the button skips Google and the friends are made up. Nothing leaves this browser.</p>' : '<div id="gsi"></div>'}
+   ${DEMO ? '<button class="btn pri" data-a="demoin">Sign in with Google (preview)</button><p class="note">This is a preview, so the button skips Google and the friends are made up. Nothing leaves this browser.</p>' : `<label class="ginv">Invite code from a friend<input id="ginv" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(invite)}"></label><div id="gsi"></div><p class="note">You only need the code the first time you sign in.</p>`}
    ${message ? `<p class="gmsg" role="alert">${esc(message)}</p>` : ''}
    <p class="note">Google checks your password, and we never see it. We save an account number from Google, your points and your friends. We do not save your real name, email or photo. Friends see a made-up name.</p></div>`);
 }
+let invite = inviteCode(); // typed on the sign-in page, or from an invite link
 const wkPts = p => R.weekNow(p, today());
 function friends() {
   if (!G.token || !G.all) return signIn();
@@ -218,7 +220,7 @@ function googleButton() {
   gsi ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = () => { google.accounts.id.initialize({ client_id: GOOGLE, callback: r => login(r.credential) }); ok(); }; s.onerror = () => { gsi = null; no(); }; document.head.append(s); });
   gsi.then(() => { const el = box.querySelector('#gsi'); if (el && !el.firstChild) google.accounts.id.renderButton(el, { theme: 'filled_black', size: 'large', text: 'signin_with' }); }).catch(() => { const el = box.querySelector('#gsi'); if (el) el.textContent = 'Google sign-in could not load. Check your connection and try again.'; });
 }
-const login = credential => act('login', { credential, state: G.state }, x => { G.token = x.token; G.queue = []; G.seen = Math.max(G.seen, level()); save(); chip(); });
+const login = credential => act('login', { credential, state: G.state, invite }, x => { if (inviteCode()) history.replaceState(null, '', location.pathname); G.token = x.token; G.queue = []; G.seen = Math.max(G.seen, level()); save(); chip(); });
 
 const copy = async (text, btn, done) => { const old = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = done; } catch (e) { btn.textContent = text; return; } setTimeout(() => (btn.textContent = old), 1800); };
 const home = () => location.origin.startsWith('http') && !DEMO ? location.origin + location.pathname : 'https://bodykingdom.org/';
