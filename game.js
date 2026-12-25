@@ -221,7 +221,7 @@ function googleButton() {
 const login = credential => act('login', { credential, state: G.state }, x => { G.token = x.token; G.queue = []; G.seen = Math.max(G.seen, level()); save(); chip(); });
 
 const copy = async (text, btn, done) => { const old = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = done; } catch (e) { btn.textContent = text; return; } setTimeout(() => (btn.textContent = old), 1800); };
-const home = () => location.origin.startsWith('http') && !DEMO ? location.origin + location.pathname : 'https://aniyaroy.github.io/bodykingdom/';
+const home = () => location.origin.startsWith('http') && !DEMO ? location.origin + location.pathname : 'https://bodykingdom.org/';
 function click(e) {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.lv) { pickL = +d.lv; draw(); return; }
