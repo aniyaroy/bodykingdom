@@ -176,7 +176,7 @@ html[data-skin=vital] #story h3{font-size:19px;text-transform:none;letter-spacin
 #story .dots i.on{background:var(--accent)}
 #story .dots i.ok{background:#58e39b}#story .dots i.no{background:#ff4d61}
 body.quest #stBack,body.quest #stAuto{display:none}
-body.quest #story{top:calc(var(--top,86px) + 8px);bottom:auto;gap:6px;padding:10px 14px 9px}
+body.quest #story{gap:6px;padding:10px 14px 9px}
 body.quest #story h3{font-size:18px}
 body.quest #story .tokens .chip{min-height:24px;padding:2px 8px}
 .btn{height:36px;padding:0 14px;border:1px solid var(--line2);background:transparent;border-radius:var(--r);font:600 13px/1 var(--f-head);text-transform:var(--head-case);letter-spacing:.06em}
@@ -293,6 +293,21 @@ body.mic #micbar{display:flex}body.mic #age,body.mic #feed,body.mic #mini,body.m
 @media (max-width:1180px){#micbar{left:calc(50% - 25px);width:calc(100% - 570px);gap:8px}#micbar .agei{display:none}}
 @media (max-width:860px){#micbar{left:8px;right:8px;width:auto;transform:none;padding:7px 9px;gap:8px}#micbar .agei{display:block}.micn b{font-size:15px}.mics{width:76px}.mics span{font-size:11px}#micbar .btn{font-size:11px;padding:0 8px}}
 body.dos-none #dos{display:none!important}
+
+/* in the guessing games the card sits on the right, so it never covers the body (app.js: gameSide) */
+@media (min-width:600px){
+body:is(.myst,.quest) #story{left:auto;right:12px;top:var(--top,86px);bottom:auto;transform:none;width:clamp(230px,34vw,300px);max-height:calc(100% - var(--top,86px) - var(--cmdh,140px));overflow:auto}
+body:is(.myst,.quest) #dos{display:none}
+body:is(.myst,.quest) #story .nav{flex-wrap:wrap}
+body:is(.myst,.quest) #story .meta .stars{display:block;margin:5px 0 0}
+}
+@media (min-width:1181px){body:is(.myst,.quest) #story{width:340px}}
+@media (max-width:860px){body:is(.myst,.quest) #story{right:8px}}
+/* phones have no room at the side: a shorter card at the top */
+@media (max-width:599px){
+body.quest #story{padding:8px 12px;gap:4px}body.quest #story .btn{height:32px}
+body.quest #story .nav{margin-top:0}
+}
 </style>
 <link rel="stylesheet" href="game.css">
 <link rel="stylesheet" href="sound.css">
