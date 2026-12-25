@@ -12,4 +12,4 @@ INVITE_ONLY = "yes"
 binding = "DB"
 database_name = "body-kingdom-game"
 # `npx wrangler d1 create body-kingdom-game` prints this id.
-database_id = "PASTE-THE-DATABASE-ID-HERE"
+database_id = "625915e5-397c-4395-9c56-1c1b96e13cf9"
