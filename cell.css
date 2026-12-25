@@ -12,6 +12,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #labels line{stroke:rgba(200,225,255,.6);stroke-width:1}
 .lbl{position:absolute;left:0;top:0;white-space:nowrap;font:600 12px/1 var(--f-head);text-transform:uppercase;letter-spacing:.12em;padding:5px 8px;background:var(--panel-solid);border:1px solid var(--line2)}
 .lbl i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--c)}
+.lbl.mv{z-index:2;padding:4px 7px;border-color:#fff8;color:#fff;letter-spacing:.06em}
 .vs{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font:700 15px/1 var(--f-head);text-transform:uppercase;letter-spacing:.1em;padding:7px 11px;background:var(--panel-solid);border:1px solid #7fd6a0;color:#a9eec0}
 .vs.bad{border-color:#ff86a8;color:#ffb3c8}
 .vs[hidden]{display:none}

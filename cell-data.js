@@ -104,10 +104,10 @@ export const PARTS = [
     st: [['Wrapped in', 'membrane'], ['In plant cells', 'one giant vacuole']], deep: 'When a vesicle merges with the cell membrane and empties outside, that is exocytosis. The reverse, wrapping something up and pulling it in, is endocytosis. Vacuoles are storage sacs. Animal cells have small ones, if any.', to: ['golgi', 'membrane', 'cytoskeleton'],
     plant: { spot: ['Small, plain, round bubbles with nothing drawn inside.', 'Many of them, often near the Golgi or the cell membrane.', 'Mix-up: the central vacuole is one giant sac. Vesicles are small and many.', 'Clue words: transport, storage, carries materials.'], n: 'Vesicles', tx: 0, does: 'Small bubbles that carry cargo around the cell, such as new material for the wall.', st: [['Wrapped in', 'membrane'], ['For storage see', 'the central vacuole']], deep: 'When a plant cell divides, a row of vesicles gathers in the middle and joins up into a cell plate, which becomes the new wall between the two cells.', to: ['golgi', 'membrane', 'cytoskeleton'] } },
   { id: 'mitochondria', n: 'Mitochondria', job: 'The power plants', c: '#ff8450', tx: 1, ic: I('<rect x="3" y="7" width="18" height="10" rx="5"/><path d="M7 7v5M10 17v-5M13 7v5M16 17v-5"/>'),
-    does: 'They use oxygen to turn the energy in food into ATP, the small energy packs that power almost everything the cell does.', like: 'Power plants.',
+    does: 'They use oxygen to release the energy in food and store it in ATP, the small energy packs that power almost everything the cell does.', like: 'Power plants.',
     spot: ['Bean or sausage shapes with a smooth outside.', 'Cut open, the inside has wavy folds, called cristae.', 'Mix-up: chloroplasts are green and have stacks of coins, not folds.', 'Clue words: powerhouse, ATP, energy, cellular respiration.'],
     st: [['In a nerve cell', 'over 1,000'], ['In a bone cell', 'a couple hundred']], deep: 'The folded inner membrane, the cristae, gives lots of room for the enzymes that make ATP. Mitochondria have their own small loop of DNA, almost always inherited from your mother. Mature red blood cells have none.', to: ['cytoplasm', 'lysosomes'],
-    plant: { does: 'They use oxygen to turn sugar into ATP. Plants need them too: chloroplasts make the sugar, and mitochondria release its energy.', st: [['Fuel', 'sugar from the chloroplasts'], ['Working', 'day and night']], deep: 'It is a common mistake to think plants have chloroplasts in place of mitochondria. They have both. Root cells sit in the dark with no working chloroplasts, so they live on sugar sent down from the leaves.', to: ['chloroplasts', 'cytoplasm'] },
+    plant: { does: 'They use oxygen to release the energy in sugar and store it in ATP. Plants need them too: chloroplasts make the sugar, and mitochondria release its energy.', st: [['Fuel', 'sugar from the chloroplasts'], ['Working', 'day and night']], deep: 'It is a common mistake to think plants have chloroplasts in place of mitochondria. They have both. Root cells sit in the dark with no working chloroplasts, so they live on sugar sent down from the leaves.', to: ['chloroplasts', 'cytoplasm'] },
     cancer: { does: 'They still make ATP. Many cancer cells also burn a lot of sugar the quick way, in the cytoplasm, even when there is plenty of oxygen.', st: [['Fast sugar use is called', 'the Warburg effect'], ['Doctors use it in', 'PET scans']], deep: 'In a PET scan the patient gets a tiny amount of sugar with a weak radioactive tag. Hungry tumors take up more of it and light up on the picture. The quick way makes less ATP per sugar, but it leaves building blocks for new cells.' } },
   { id: 'lysosomes', only: ['animal', 'cancer'], n: 'Lysosomes', job: 'The recyclers', c: '#9fe05c', ic: I('<circle cx="12" cy="12" r="8"/><path d="M9 9l2 2M14 8l-1 3M9 15l3-1M15 14l1 2"/>'),
     does: 'Bags of strong digestive enzymes. They break down worn-out parts and germs, and the useful pieces get used again.', like: 'The recycling center.',
@@ -160,8 +160,8 @@ export const MISSIONS = {
     ['Leave the doors open', 'Tunnels called plasmodesmata stay open through the wall, so neighboring cells can still share food and messages.', ['plasmodesmata'], 'tunnel'] ] },
   night: { kind: 'plant', n: 'Power at night', steps: [
     ['Lights out', 'With no sunlight, photosynthesis stops. The chloroplasts break down the starch they saved during the day into sugar.', ['chloroplasts'], 'sun-sugar'],
-    ['Into the power plant', 'Enzymes in the cytoplasm split the sugar. The pieces enter a mitochondrion along with oxygen.', ['mitochondria'], 'mito-in'],
-    ['Make ATP', 'The mitochondrion releases the energy as ATP, just as yours do. Plants run on mitochondria in the daytime as well.', ['mitochondria'], 'atp'],
+    ['Into the power plant', 'Enzymes in the cytoplasm split the sugar into pyruvate. The pyruvate enters a mitochondrion, and so does oxygen.', ['mitochondria'], 'mito-in'],
+    ['Make ATP', 'The mitochondrion breaks the pyruvate down to carbon dioxide and water and stores the energy in ATP, just as yours do. This goes on in the daytime as well.', ['mitochondria'], 'atp'],
     ['Growing in the dark', 'ATP powers repairs and new building through the night, until the sun comes up.', ['cytoplasm', 'mitochondria'], 'atp-out'] ] },
   versus: { kind: 'cancer', n: 'Normal vs cancer cell', steps: [
     ['Side by side', 'Both cells came from the same body and have the same organelles. The cancer cell has changed DNA, and that changes how it looks and acts.', [], 'vs-meet'],
@@ -203,12 +203,13 @@ export const MISSIONS = {
     ['Van to the post office', 'A bubble of ER pinches off with the protein inside and travels to the Golgi apparatus.', ['vesicles', 'golgi'], 'to-golgi'],
     ['Sort and label', 'The protein passes through the stack. Enzymes trim it, add sugars and pack it into a new vesicle with the right address.', ['golgi'], 'in-golgi'],
     ['Delivered', 'The vesicle merges with the cell membrane and lets the protein out. It can now go to work elsewhere in your body.', ['membrane', 'vesicles'], 'export'] ] },
-  energy: { kind: 'animal', n: 'Turn sugar into energy', steps: [
-    ['Sugar at the gate', 'Glucose from your lunch arrives in the blood. Proteins in the cell membrane carry it inside.', ['membrane'], 'sugar-in'],
-    ['First split', 'In the cytoplasm, enzymes cut each glucose in two. This makes a little energy and needs no oxygen.', ['cytoplasm'], 'split'],
-    ['Into the power plant', 'The pieces enter a mitochondrion, along with oxygen you breathed in.', ['mitochondria'], 'mito-in'],
-    ['Make ATP', 'On the folded inner membrane, that energy is used to make lots of ATP. The waste is water and carbon dioxide, which you breathe out.', ['mitochondria'], 'atp'],
-    ['Power everywhere', 'ATP spreads through the cell and runs pumps, motors and builders. Each ATP is used and recharged again and again.', ['cytoplasm', 'mitochondria'], 'atp-out'] ] },
+  energy: { kind: 'animal', n: 'Get energy from sugar', steps: [
+    ['Sugar at the gate', 'Your body digests food into glucose, a simple sugar, and the blood brings it here. Carrier proteins in the membrane let it in. This cell is using sugar, not making it.', ['membrane'], 'sugar-in'],
+    ['Split in two', 'In the cytoplasm, enzymes split each glucose into two smaller molecules called pyruvate. This is glycolysis. It needs no oxygen and gains only 2 ATP.', ['cytoplasm'], 'split'],
+    ['Into the power plant', 'The pyruvate moves into a mitochondrion. Oxygen you breathed in drifts in too.', ['mitochondria'], 'mito-in'],
+    ['Take it apart', 'Inside the mitochondrion, enzymes break the pyruvate down. Its carbon leaves as carbon dioxide, which you breathe out. Its high-energy electrons are saved for the next stop.', ['mitochondria'], 'krebs'],
+    ['Make ATP', 'On the folded inner membrane, those electrons power the machines that make most of the ATP. At the end, oxygen takes the electrons and joins with hydrogen to make water. Total: about 30 ATP per glucose.', ['mitochondria'], 'atp'],
+    ['Power everywhere', 'ATP carries the energy to pumps, motors and builders. Once used it is called ADP, and it gets recharged. The sugar did not turn into energy: its atoms left as carbon dioxide and water.', ['cytoplasm', 'mitochondria'], 'atp-out'] ] },
   virus: { kind: 'animal', n: 'A cold virus breaks in', steps: [
     ['Landing', 'A cold virus drifts up to a cell in your nose. It fits a protein on the membrane like a key in a lock.', ['membrane'], 'v-land'],
     ['Tricked', 'The cell wraps the virus in a bubble and pulls it inside, as if it were food.', ['membrane', 'vesicles'], 'v-in'],
