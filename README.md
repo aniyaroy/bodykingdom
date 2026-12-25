@@ -2,7 +2,7 @@
 
 An interactive, game-style map of the human body. Switch 13 body systems on and off, watch blood, air, food, nerve signals and hormones flow between organs, click any organ for facts, play missions, and test yourself with the Organ quest.
 
-**Play it:** https://aniyaroy.github.io/bodykingdom/
+**Play it:** https://bodykingdom.org/
 
 ## What you can do
 

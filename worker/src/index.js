@@ -4,7 +4,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { SCHEMA, SYSTEM_PROMPT } from "./prompt.js";
 
-const ALLOWED_ORIGINS = ["https://aniyaroy.github.io", "http://localhost:8000"];
+const ALLOWED_ORIGINS = ["https://bodykingdom.org", "https://www.bodykingdom.org", "https://aniyaroy.github.io", "http://localhost:8000"];
 const hits = new Map(); // best-effort per-instance rate limit
 
 function cors(origin) {
