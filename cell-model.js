@@ -533,7 +533,10 @@ export function traveller(kind) {
   if (kind === 'signal') return one([[ball(.17, 2), null, '#7dff9a'], [ball(.1, 2), V(.17, .1, 0), '#d0ffd8']], { glow: .8, bump: 0 });
   if (kind === 'drug') return one([[new THREE.CapsuleGeometry(.13, .24, 6, 14), null, '#ffffff'], [ball(.145, 2), V(0, .13, 0), '#48e0ff']], { glow: .7, bump: 0 });
   if (kind === 'tumorcell') return one([[shell(d => .95 * (1 + .12 * wob(d, 3, 1)), .9, .09, { nf: 48, nt: 30, cOut: '#c95480', cIn: '#4a1c3c', cRim: '#ff9ab4' }), null], [ball(.5, 3), V(0, 0, .05), '#7a5cf0']], { glow: .15, rim: '#ffc0d4', bump: .03 });
-  if (kind === 'co2') return one([[ball(.1, 2), V(-.14, 0, 0), '#9fb4cc'], [ball(.1, 2), null, '#5d6f86'], [ball(.1, 2), V(.14, 0, 0), '#9fb4cc']], { glow: .4, bump: 0 });
+  // carbon atoms are gray and oxygen atoms red, so you can follow glucose (6 carbons) into pyruvate (3) and carbon dioxide (1)
+  if (kind === 'glucose') return one(Array.from({ length: 6 }, (_, i) => [ball(.115, 2), V(Math.cos(i / 6 * 2 * PI) * .2, Math.sin(i / 6 * 2 * PI) * .2, 0), '#c3cfdd']), { glow: .55, bump: 0 });
+  if (kind === 'pyruvate') return one([[ball(.115, 2), V(-.19, -.05, 0), '#c3cfdd'], [ball(.115, 2), V(0, .06, 0), '#c3cfdd'], [ball(.115, 2), V(.19, -.05, 0), '#c3cfdd']], { glow: .55, bump: 0 });
+  if (kind === 'co2') return one([[ball(.1, 2), V(-.17, 0, 0), '#ff5b6e'], [ball(.115, 2), null, '#c3cfdd'], [ball(.1, 2), V(.17, 0, 0), '#ff5b6e']], { glow: .5, bump: 0 });
   if (kind === 'virus') { const g = [[ball(.27, 3), null, '#ff3b5c']]; for (let i = 0; i < 22; i++) { const t = Math.acos(1 - 2 * (i + .5) / 22), f = i * 2.4; g.push([ball(.065, 1), V(Math.sin(t) * Math.cos(f), Math.sin(t) * Math.sin(f), Math.cos(t)).multiplyScalar(.29), '#ff8a9c']); } return one(g, { rim: '#ffd0d8', glow: .45, bump: 0 }); }
   if (kind === 'rna') { const p = []; for (let i = 0; i <= 12; i++) p.push(V((i / 12 - .5) * .9, Math.sin(i * 1.4) * .12, Math.cos(i) * .1)); return one([[tube(p, .05, 50, 7), null, '#ff4d6a']], { rim: '#ffd0d8', glow: .9, bump: 0 }); }
   if (kind === 'worn') return one([[new THREE.CapsuleGeometry(.34, .6, 8, 20), pose(V(0, 0, 0), euler(0, 0, 1.3)), '#8d8078']], { rim: '#ffc9a0', grain: 4, bump: .15, glow: .1 });

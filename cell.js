@@ -349,9 +349,9 @@ const mark = k => document.querySelectorAll('.ms').forEach(b => b.classList.togg
 // ================= MISSIONS =================
 let movers = [];
 const curve = pts => new THREE.CatmullRomCurve3(pts);
-function clearMovers() { hideTwin(); if (cell?.vac) cell.vac.want = 1; if (cell?.crowd) cell.crowd.want = 9; for (const m of movers) { scene.remove(m.o); m.o.geometry.dispose(); m.o.material.dispose(); } movers = []; }
+function clearMovers() { hideTwin(); if (cell?.vac) cell.vac.want = 1; if (cell?.crowd) cell.crowd.want = 9; for (const m of movers) { m.e?.remove(); scene.remove(m.o); m.o.geometry.dispose(); m.o.material.dispose(); } movers = []; }
 // n travellers of one kind along a path; grow makes them appear in place
-function send(kind, pts, n = 1, dur = 5, o = {}) { const c = curve(pts); for (let i = 0; i < n; i++) { const m = cell.flat ? flatten(traveller(kind)) : traveller(kind); scene.add(m); movers.push({ o: m, c, ph: i / n, dur, s: o.s || 1, from: o.from ?? 1, to: o.to ?? 1, hold: o.hold, spin: o.spin ?? .7 }); } }
+function send(kind, pts, n = 1, dur = 5, o = {}) { const c = curve(pts); for (let i = 0; i < n; i++) { const m = cell.flat ? flatten(traveller(kind)) : traveller(kind); scene.add(m); movers.push({ tag: i ? null : o.tag, o: m, c, ph: i / n, dur, s: o.s || 1, from: o.from ?? 1, to: o.to ?? 1, hold: o.hold, spin: o.spin ?? .7 }); } }
 function scatter(kind, from, n, dist, dur, o) { for (let i = 0; i < n; i++) { const a = i * 2.4, q = dist * (.55 + .45 * ((i * 7 % n) / n)), e = V(from.x + Math.cos(a) * q, from.y + Math.sin(a) * q * .85, from.z + .8 + Math.sin(i * 1.7) * .8); e.x = Math.max(-9.6, Math.min(9.6, e.x)); e.y = Math.max(-7.4, Math.min(7.4, e.y)); send(kind, [from, from.clone().lerp(e, .5).add(V(0, 0, .8)), e], 1, dur, o); movers.at(-1).ph = i / n; } }
 // each scene: [camera view, what moves]
 function stage(key) {
@@ -366,11 +366,20 @@ function stage(key) {
     'to-golgi': [{ p: V(3.2, -.9, 1), r: 4.6, az: 0, el: .08 }, () => { send('cargo', [N(3.2, -3.9, 1.8), V(2.4, -1.4, 2.3), V(3.4, .2, 2.1), GC.clone().add(V(-1.0, -.2, .9))], 4, 6, { from: .4 }); }],
     'in-golgi': [{ p: GC, r: 3 * gs, az: -.1, el: .25 }, () => { send('protein', [G(-1.3, -.2, 1.5), G(.1, .3, 1.75), G(1.7, .7, 1.5)], 5, 7, { s: gs }); }],
     export: [{ p: V(8.8, 1.3, 2.4), r: 4, az: -.2, el: .08 }, () => { send('cargo', [GC.clone().add(V(1.6, .6, 1.2)), V(8.4, 1.4, 2.6), gate.clone().add(V(-.5, 0, .1))], 3, 5, { to: 1.1 }); send('protein', [gate, gate.clone().add(V(.8, .2, 1.2)), out], 6, 4, { from: .6 }); }],
-    'sugar-in': [{ p: gate, r: 3.4, az: -.25, el: .08 }, () => send('sugar', [out, gate.clone().add(V(.3, 0, 1)), gate.clone().add(V(-.7, .1, .3)), gate.clone().add(V(-2.4, .6, .2))], 7, 6)],
-    split: [{ p: V(6.8, 3.3, 1.3), r: 3.0, az: 0, el: .1 }, () => { send('sugar', [V(8.9, 1.9, 2.4), V(7.9, 2.6, 2.4), V(7.1, 3.1, 2.3)], 3, 5); send('protein', [V(7.0, 3.1, 2.3), V(6.6, 3.9, 2.3), V(6.2, 4.6, 1.9)], 3, 5, { s: .7 }); send('protein', [V(7.0, 3.1, 2.3), V(6.2, 3.4, 2.5), V(5.6, 4.4, 2.0)], 3, 5, { s: .7 }); }],
-    'mito-in': [{ p: M, r: 2.8, az: .1, el: .05 }, () => { send('protein', [M.clone().add(V(2.6, -1.4, 1.5)), M.clone().add(V(1.3, -.6, .9)), M.clone().add(V(.5, -.1, .2))], 4, 5, { s: .7, to: .5 }); send('oxygen', [M.clone().add(V(-1.8, 2.2, 1.8)), M.clone().add(V(-.9, 1, 1)), M.clone().add(V(-.3, .1, .2))], 6, 5, { to: .5 }); }],
-    atp: [{ p: M, r: 2.2, az: .1, el: .05 }, () => { scatter('atp', M.clone().add(V(0, 0, .15)), 26, 2.4, 3.2); send('co2', [M, M.clone().add(V(.5, 1.3, 1)), M.clone().add(V(.9, 2.6, 1.6))], 4, 5); }],
-    'atp-out': [null, () => { for (const i of kind === 'plant' ? [0, 1, 2, 3] : [0, 1, 3, 4]) scatter('atp', MITO[i][0].clone().add(V(0, 0, .3)), 16, 6, 6, { s: 1.3 }); }],
+    'sugar-in': [{ p: gate, r: 3.4, az: -.25, el: .08 }, () => send('glucose', [out, gate.clone().add(V(.3, 0, 1)), gate.clone().add(V(-.7, .1, .3)), gate.clone().add(V(-2.4, .6, .2))], 6, 8, { tag: 'Glucose' })],
+    split: [{ p: V(6.8, 3.3, 1.3), r: 3.0, az: 0, el: .1 }, () => { // two pyruvates start where each glucose ends
+      const x = V(7.0, 3.1, 2.3); send('glucose', [V(8.9, 1.5, 2.4), V(7.9, 2.4, 2.4), x], 3, 7, { tag: 'Glucose' });
+      send('pyruvate', [x, V(6.9, 4.1, 2.3), V(6.6, 5.2, 1.9)], 3, 7, { tag: 'Pyruvate' }); send('pyruvate', [x, V(6.0, 3.3, 2.5), V(4.9, 3.6, 2.0)], 3, 7);
+      send('atp', [x, V(7.2, 2.2, 2.6), V(6.7, 1.2, 2.6)], 2, 7, { tag: 'ATP' });
+    }],
+    'mito-in': [{ p: M, r: 2.8, az: .1, el: .05 }, () => { send('pyruvate', [A(M, 2.6, -1.8, 1.5), A(M, 1.3, -.8, .9), A(M, .5, -.1, .2)], 4, 7, { tag: 'Pyruvate' }); send('oxygen', [A(M, -2.0, 2.2, 1.8), A(M, -1, 1, 1), A(M, -.4, .1, .2)], 5, 7, { tag: 'Oxygen' }); }],
+    krebs: [{ p: M, r: 2.6, az: .1, el: .05 }, () => { send('pyruvate', [A(M, 2.4, -1.6, 1.4), A(M, 1.1, -.5, .8), A(M, .2, 0, .3)], 3, 7, { to: .4, tag: 'Pyruvate' }); send('co2', [A(M, 0, 0, .3), A(M, -.7, 1.1, 1), A(M, -1.6, 2.3, 1.6)], 5, 7, { from: .4, tag: 'Carbon dioxide' }); }],
+    atp: [{ p: M, r: 2.6, az: .1, el: .05 }, () => {
+      scatter('atp', A(M, 0, 0, .15), 20, 2.4, 5); movers[0].tag = 'ATP';
+      send('oxygen', [A(M, -2.4, 1.9, 1.8), A(M, -1.2, .8, 1), A(M, -.4, .1, .3)], 4, 7, { to: .5, tag: 'Oxygen' }); send('water', [A(M, .3, 0, .3), A(M, 1.1, -1.1, 1), A(M, 2.1, -2.1, 1.6)], 4, 7, { from: .5, tag: 'Water' });
+      if (kind === 'plant') send('co2', [A(M, 0, 0, .3), A(M, .7, 1, 1), A(M, 1.5, 2, 1.6)], 4, 7, { from: .4, tag: 'Carbon dioxide' });
+    }],
+    'atp-out': [null, () => { for (const i of kind === 'plant' ? [0, 1, 2, 3] : [0, 1, 3, 4]) scatter('atp', MITO[i][0].clone().add(V(0, 0, .3)), 16, 6, 6, { s: 1.3 }); movers[0].tag = 'ATP'; }],
     'v-land': [{ p: port, r: 3.2, az: .3, el: -.05 }, () => send('virus', [port.clone().add(V(-2.4, 1.3, 4)), port.clone().add(V(-.9, .6, 1.6)), port.clone().add(V(0, 0, .5))], 3, 7, { s: 1.5 })],
     'v-in': [{ p: port.clone().lerp(pin, .5), r: 3, az: .3, el: -.05 }, () => { const p = [port.clone().add(V(0, 0, .5)), port.clone().add(V(.5, -.2, .6)), pin]; send('virus', p, 1, 6, { s: 1.1 }); send('bubble', p, 1, 6, { s: 1.4 }); }],
     'v-open': [{ p: pin, r: 2.6, az: .2, el: 0 }, () => { send('virus', [pin, pin.clone().add(V(.1, 0, 0))], 1, 5, { to: .1, s: 1.2 }); send('rna', [pin, pin.clone().add(V(.8, -.6, .8)), pin.clone().add(V(1.9, -1.6, .9))], 2, 5, { from: .4 }); }],
@@ -446,6 +455,15 @@ function moveAll(t) {
     m.o.rotation.set(Math.sin(t * m.spin + m.ph * 9) * .5, Math.sin(t * m.spin * .8 + m.ph * 5) * .6, Math.sin(t * m.spin * .5 + m.ph * 7) * .5);
   }
 }
+// a name that follows one molecule of each kind, so nobody has to guess what is moving
+function drawTags() {
+  for (const m of movers) if (m.tag) {
+    if (!m.e) { m.e = document.createElement('div'); m.e.className = 'lbl mv'; m.e.textContent = m.tag; LB.append(m.e); }
+    tmp.copy(m.o.position).project(camera); const x = (tmp.x + 1) / 2 * W, y = (1 - tmp.y) / 2 * H;
+    m.e.style.display = st.labels && m.o.scale.x > .3 && x > free.x && x < free.x + free.w - 60 && y > free.y && y < free.y + free.h ? '' : 'none';
+    m.e.style.transform = `translate(${(x + 14).toFixed(1)}px,${(y - 28).toFixed(1)}px)`;
+  }
+}
 function startScn(k) { if (st.quest) endQuest(true); st.scn = k; st.sel = null; dossier(); mark(k); document.body.classList.add('scn'); showStep(0); }
 function showStep(i) {
   const m = MISSIONS[st.scn]; st.step = i; const [h, x, hl, key] = m.steps[i]; st.hl = hl;
@@ -500,7 +518,7 @@ function frame(now) {
   pace(now - last); const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; T += dt;
   if (!calm) { cell.animate(T); twin?.animate(T); } moveAll(T); placeCamera(dt, T); lights(dt);
   for (const c of [cell, twin]) if (c?.ghost) c.ghost.material.uniforms.k.value = Math.max(0, Math.min(1, (cam.d - 22) / 12));
-  renderer.render(scene, camera); drawTwin(); drawLabels();
+  renderer.render(scene, camera); drawTwin(); drawLabels(); drawTags();
 }
 function start() {
   showLook();
