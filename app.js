@@ -478,9 +478,10 @@ const eyeOn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const eyeOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 6.1A10.8 10.8 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3 3.6M6.6 6.6C3.8 8.3 2 12 2 12s3.6 6 10 6c1.7 0 3.2-.4 4.4-1"/></svg>';
 function buildUI(){
   ageInit();renderRail();renderDossier();
-  $('#missions').innerHTML=`<button class="ms quest" data-scn="QUEST"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Organ quest</button><button class="ms" data-scn="MICRO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12M9 20a6 6 0 0 0 5-10M8 4l4 0M9 4v8h3V4M8 15h5"/></svg>Zoom to cells</button>`+Object.entries(SCN).map(([k,s])=>`<button class="ms" data-scn="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[s.icon]}</svg>${s.name}</button>`).join('');
-  $('#missions').onclick=e=>{const b=e.target.closest('[data-scn]');if(!b)return;if(b.dataset.scn==='QUEST')startQuest();else if(b.dataset.scn==='MICRO'){if(st.quest)endQuest();if(st.scn)endScn();if(st.web)$('#webBtn').click();if(mic)micBack();setFocus(null);st.micList=true;mic?micClose():renderDossier()}else startScn(b.dataset.scn)};
-  $('#ask').onsubmit=e=>{e.preventDefault();ask($('#q').value)};
+  $('#missions').innerHTML=`<button class="ms daily" data-scn="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.7 15.7L21 21M8.4 8.8a2.2 2.2 0 1 1 3 2c-.7.3-.9.7-.9 1.4M10.5 14.6v.1"/></svg>Mystery of the day</button><button class="ms quest" data-scn="QUEST"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Organ quest</button><button class="ms" data-scn="MICRO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12M9 20a6 6 0 0 0 5-10M8 4l4 0M9 4v8h3V4M8 15h5"/></svg>Zoom to cells</button>`+Object.entries(SCN).map(([k,s])=>`<button class="ms" data-scn="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[s.icon]}</svg>${s.name}</button>`).join('');
+  $('#missions').onclick=e=>{const b=e.target.closest('[data-scn]');if(!b)return;if(b.dataset.scn==='daily')startMyst();else if(b.dataset.scn==='QUEST')startQuest();else if(b.dataset.scn==='MICRO'){if(st.quest)endQuest();if(st.scn)endScn();if(st.web)$('#webBtn').click();if(mic)micBack();setFocus(null);st.micList=true;mic?micClose():renderDossier()}else startScn(b.dataset.scn)};
+  $('#ask').onsubmit=e=>{e.preventDefault();if(myst&&!myst.done)mystGuess($('#q').value);else ask($('#q').value)};mystBadge();
+  $('#stPick').onclick=e=>{const b=e.target.closest('[data-pick]');if(b)mystPick(+b.dataset.pick)};$('#stHelp').onclick=mystChoices;
   document.querySelectorAll('#top [data-skin]').forEach(b=>b.onclick=()=>{st.skin=b.dataset.skin;save();applyTheme()});
   document.querySelectorAll('#top [data-mode]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;save();applyTheme()});
   document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{st.speed=+b.dataset.speed;document.querySelectorAll('[data-speed]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
@@ -489,7 +490,7 @@ function buildUI(){
   $('#allOff').onclick=()=>{st.vis.clear();st.vis.add('integumentary');renderRail()};
   $('#webBtn').onclick=()=>{if(st.scn)endScn();st.web=!st.web;webHot=st.focus;$('#webBtn').setAttribute('aria-pressed',st.web);document.body.classList.toggle('web',st.web);$('#webBtn span').textContent=st.web?'Back to body':'Show connections';feedEl.innerHTML='';if(st.web){fitC=computeFit();const aw=fitS*420,ah=fitS*985;fit()}else fit();renderDossier()};
   const zc=f=>{const c=computeFit();zoomAt(c.cx,c.cy,f)};$('#zin').onclick=()=>zc(1.4);$('#zout').onclick=()=>zc(1/1.4);$('#zfit').onclick=()=>fit();
-  $('#stNext').onclick=()=>{if(st.quest){st.quest.i>=st.quest.qs.length?startQuest():nextQ()}else step(1)};$('#stBack').onclick=()=>step(-1);$('#stClose').onclick=()=>{if(st.quest)endQuest();else endScn()};
+  $('#stNext').onclick=()=>{if(myst)mystNext();else if(st.quest){st.quest.i>=st.quest.qs.length?startQuest():nextQ()}else step(1)};$('#stBack').onclick=()=>myst&&myst.view==='end'?mystReplay():step(-1);$('#stClose').onclick=()=>{if(st.quest)endQuest();else endScn()};
   $('#stAuto').onclick=()=>{st.auto=!st.auto;$('#stAuto').setAttribute('aria-pressed',st.auto);$('#stAuto').classList.toggle('pri',st.auto);if(st.auto)armAuto()};
   $('#mini').onclick=e=>{const r=e.target.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*400,y=(e.clientY-r.top)/r.height*980;tgt.x=x;tgt.y=y};
   addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(st.quest)endQuest();else if(st.scn)endScn();else if(mic)micBack();else{select(null);setFocus(null)}}if(e.key==='+'||e.key==='=')zc(1.3);if(e.key==='-')zc(1/1.3);if(e.key==='0')fit()});
@@ -895,19 +896,20 @@ setInterval(()=>{if(!RAW.integumentary||getComputedStyle(mini).display==='none')
 let autoT=null;
 function startScn(k){endQuest(true);endScn(true);st.scn=k;st.step=0;const s=SCN[k];document.querySelectorAll('.ms').forEach(b=>b.classList.toggle('on',b.dataset.scn===k));
   $('#stTok').innerHTML=s.tokens.map(([a,b,c])=>`<span class="chip" style="--c:${c}"><i></i><b style="font-weight:600">${a}</b>&nbsp;${b}</span>`).join('');
-  $('#stDots').innerHTML=s.steps.map(()=>'<i></i>').join('');$('#story').classList.add('show');document.body.classList.add('scn');if(st.web){st.web=false;$('#webBtn').setAttribute('aria-pressed',false);$('#webBtn span').textContent='Show connections'}resetVitals();showStep();feed(s.sys,'Mission started',s.name)}
+  $('#stDots').innerHTML=s.steps.map(()=>'<i></i>').join('');$('#story').classList.add('show');document.body.classList.add('scn');if(st.web){st.web=false;$('#webBtn').setAttribute('aria-pressed',false);$('#webBtn span').textContent='Show connections'}resetVitals();showStep();if(!myst)feed(s.sys,'Mission started',s.name)}
 function showStep(){const s=SCN[st.scn],p=s.steps[st.step];
   $('#stMeta').textContent=`${s.name} · stop ${st.step+1} of ${s.steps.length} · ${p.time}`;$('#stTitle').textContent=p.t;$('#stText').textContent=p.x;$('#stTok').style.display=(st.step===0||st.step===3)&&s.tokens.length?'flex':'none';
   [...$('#stDots').children].forEach((d,i)=>d.classList.toggle('on',i<=st.step));$('#stNext').textContent=st.step===s.steps.length-1?'Finish':'Next stop';$('#stBack').disabled=st.step===0;
+  if(myst)mystCard();
   const sys=p.sys||s.sys;st.focus=sys;st.vis.add(sys);if(sys==='integumentary'||sys==='muscular')st.vis.add(sys);st.hl=p.hl||[];st.sel=null;renderRail();renderDossier();
   focusOn(p.f[0],p.f[1],p.f[2]);flowMul=p.spd||1;st.scnSpd=p.spd;heatMul=p.heat||1;virus=p.virus||0;
   if(p.r&&ROUTES[p.r])bolus={R:ROUTES[p.r],t0:performance.now()+500,d:Math.max(2200,ROUTES[p.r].L*28),c:s.tokens[0]?.[2]||S[sys].c};else bolus=p.r===null&&st.step===0?{p:[200,112],t0:performance.now(),d:1,c:s.tokens[0]?.[2]||S[sys].c}:null;
   if(p.burst)burst={r:p.burst,rev:!!p.brev,t0:performance.now(),c:s.sys==='digestive'?'#ffe08a':S[sys].c};else burst=null;
-  applyFx(p.fx);feed(sys,p.t,p.x.split('. ')[0]+'.');if(st.auto)armAuto()}
+  applyFx(p.fx);if(myst)return;feed(sys,p.t,p.x.split('. ')[0]+'.');if(st.auto)armAuto()}
 function step(d){const s=SCN[st.scn];if(!s)return;if(d>0&&st.step===s.steps.length-1){feed(s.sys,'Mission complete',s.name+'. Try another one.');endScn();return}
   if(d<0)applyFx(s.steps[st.step].fx,-1);st.step=Math.max(0,Math.min(s.steps.length-1,st.step+d));showStep()}
 function armAuto(){clearTimeout(autoT);autoT=setTimeout(()=>{if(st.scn&&st.auto)step(1)},6500)}
-function endScn(silent){clearTimeout(autoT);feedEl.innerHTML='';st.scn=null;st.hl=[];bolus=null;burst=null;virus=0;flowMul=1;heatMul=1;st.scnSpd=0;$('#story').classList.remove('show');document.body.classList.remove('scn');document.querySelectorAll('.ms').forEach(b=>b.classList.remove('on'));if(!silent){resetVitals();st.focus=null;renderRail();renderDossier();fit()}}
+function endScn(silent){clearTimeout(autoT);if(st.scn==='daily')mystOff();feedEl.innerHTML='';st.scn=null;st.hl=[];bolus=null;burst=null;virus=0;flowMul=1;heatMul=1;st.scnSpd=0;$('#story').classList.remove('show');document.body.classList.remove('scn');document.querySelectorAll('.ms').forEach(b=>b.classList.remove('on'));if(!silent){resetVitals();st.focus=null;renderRail();renderDossier();fit()}}
 // ================= ASK THE BODY (AI) =================
 const AI_URL=(document.querySelector('meta[name="bk-ai"]')?.content||'').trim();
 let aiBusy=false;
@@ -924,12 +926,87 @@ async function askAI(q){if(aiBusy)return true;aiBusy=true;const btn=$('#ask butt
     SCN.ai=buildAI(r);if(!SCN.ai.steps.length)return false;$('#q').value='';startScn('ai');if(r.reply)feed(SCN.ai.sys,SCN.ai.name,r.reply);return true}
   catch(e){console.warn(e);return false}
   finally{aiBusy=false;btn.textContent=old;btn.disabled=false}}
-function ask(q){if(micAsk(q||'',!!AI_URL))return;if(AI_URL&&(q||'').trim()){const raw=q.trim();askAI(raw).then(done=>{if(!done)askLocal(raw)});return}askLocal(q)}
-function askLocal(q){q=(q||'').toLowerCase();const m=[[/pizza|food|eat|lunch|digest|burger|meal/,'pizza'],[/run|sprint|exercise|sport|race|jog/,'sprint'],[/cold|sick|virus|flu|germ|fever|sneez/,'cold'],[/water|drink|thirst|pee|urine/,'water'],[/sleep|tired|dream|night|bed/,'sleep'],[/cut|bleed|scab|wound|scrape/,'cut'],[/candy|sugar|sweet|soda|chocolate|insulin/,'candy'],[/scare|afraid|fear|adrenaline|horror|panic/,'scared'],[/breath|hold|underwater|oxygen/,'breath'],[/break|broke|fractur|cast|bone/,'bone'],[/grow|tall|height|puberty/,'grow'],[/quiz|quest|game|test me/,'QUEST']].find(([r])=>r.test(q));
-  if(m){$('#q').value='';if(m[1]==='QUEST')startQuest();else startScn(m[1]);return}
+function ask(q){if(/^\s*(the\s+)?(daily\s+)?mystery( of the day)?\s*$/i.test(q||'')){$('#q').value='';startMyst();return}if(micAsk(q||'',!!AI_URL))return;if(AI_URL&&(q||'').trim()){const raw=q.trim();askAI(raw).then(done=>{if(!done)askLocal(raw)});return}askLocal(q)}
+function askLocal(q){q=(q||'').toLowerCase();const m=[[/pizza|food|eat|lunch|digest|burger|meal/,'pizza'],[/run|sprint|exercise|sport|race|jog/,'sprint'],[/cold|sick|virus|flu|germ|fever|sneez/,'cold'],[/water|drink|thirst|pee|urine/,'water'],[/sleep|tired|dream|night|bed/,'sleep'],[/cut|bleed|scab|wound|scrape/,'cut'],[/candy|sugar|sweet|soda|chocolate|insulin/,'candy'],[/scare|afraid|fear|adrenaline|horror|panic/,'scared'],[/breath|hold|underwater|oxygen/,'breath'],[/break|broke|fractur|cast|bone/,'bone'],[/grow|tall|height|puberty/,'grow'],[/myster|guess|riddle|daily/,'daily'],[/quiz|quest|game|test me/,'QUEST']].find(([r])=>r.test(q));
+  if(m){$('#q').value='';if(m[1]==='daily')startMyst();else if(m[1]==='QUEST')startQuest();else startScn(m[1]);return}
   // organ name search
   const hit=Object.entries(INFO).find(([k,v])=>q&&q.includes(v.n.toLowerCase().split(' ')[0]));if(hit){const k=Object.keys(DATA.outlines).find(x=>(ALIAS[x]||x)===hit[0]);if(k){const o=DATA.outlines[k];setFocus(hit[1].s);select(k);focusOn(o.cx,o.cy,3);$('#q').value='';return}}
   feed('nervous','Not in the prototype yet','This prototype knows 11 missions (try pizza, candy, a cut, a scare or a broken bone), names organs, or say quiz. In the full game, Claude will answer anything and draw it on the map.')}
+
+// ================= MYSTERY OF THE DAY =================
+// The clues live in mysteries.js. They play as a normal mission (SCN.daily) with the answer hidden,
+// and the Ask bar becomes the place to type a guess. Everything is checked here, so it needs no AI.
+const MYST_BACK=6; // how many earlier days can be played again
+let myst=null;
+const ASK_HINT=$('#q').placeholder,ASK_LABEL=$('#q').getAttribute('aria-label');
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+const mystDay=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}; // changes at the player's midnight
+const mystOf=day=>MYSTERIES[day%MYSTERIES.length];
+function mystSaved(){try{return JSON.parse(localStorage.getItem('bkMyst'))||{}}catch(e){return {}}}
+function mystSave(){const m=myst;if(m.ago)return;const s=mystSaved();s.today={day:m.day,shown:m.shown,lost:m.lost,picks:m.picks,out:m.out,done:m.done,stars:m.stars};
+  if(m.done&&s.last!==m.day){s.streak=s.last===m.day-1?(s.streak||0)+1:1;s.last=m.day}
+  try{localStorage.setItem('bkMyst',JSON.stringify(s))}catch(e){}}
+function mystStreak(){const s=mystSaved();return s.last>=mystDay()-1?s.streak||0:0}
+function mystBadge(){$('.ms.daily').classList.toggle('new',mystSaved().last!==mystDay())}
+const mystKeys=hl=>hl.flatMap(k=>k.endsWith('*')?[k.slice(0,-1)+'_l',k.slice(0,-1)+'_r']:[k]);
+function mystScn(m){return {name:'Mystery',icon:'nervous',sys:m.clues[0][0],tokens:[],steps:m.clues.map(([sys,x,hl,burst,o={}])=>{const keys=mystKeys(hl).filter(k=>DATA.outlines[k]);
+  return {t:'',time:'',x,sys,hl:keys,burst:burst.length?burst:undefined,brev:!!o.rev,fx:o.fx||{},spd:o.spd,heat:o.heat,f:aiFocus(keys,burst)}})}}
+function startMyst(ago=0){endQuest(true);endScn(true);if(mic)micClose();const day=mystDay()-ago,m=mystOf(day);
+  const old=ago?null:mystSaved().today,s=old&&old.day===day?old:{};
+  myst={m,day,ago,shown:s.shown||1,lost:s.lost||0,picks:s.picks||null,out:s.out||[],vis:new Set(st.vis),done:!!s.done,stars:s.stars||0,note:'',view:'clues'};
+  SCN.daily=mystScn(m);document.body.classList.add('myst');
+  const q=$('#q');q.value='';
+  startScn('daily');
+  if(myst.done)mystEnd();else{mystAskBar(true);if(matchMedia('(pointer:fine)').matches)q.focus()}}
+function mystAskBar(on){const q=$('#q');q.placeholder=on?'Type your guess':ASK_HINT;q.setAttribute('aria-label',on?'Your guess: what is the body doing?':ASK_LABEL);$('#ask button').textContent=on?'Guess':'Ask'}
+function mystOff(){st.vis=myst.vis;myst=null;$('#stDots').style.visibility='';mystAskBar(false);$('#q').value='';$('#stPick').innerHTML='';$('#stNext').hidden=$('#stBack').disabled=false;$('#stBack').textContent='Back';document.body.classList.remove('myst')}
+const mystStars=()=>Math.max(1,5-(myst.shown-1)-myst.lost-(myst.picks?1:0));
+const starRow=n=>`<span class="stars" role="img" aria-label="${n} of 5 stars">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`;
+const mystWhen=()=>!myst.ago?'Mystery of the day':myst.ago===1?"Yesterday's mystery":`Mystery from ${myst.ago} days ago`;
+const mystChips=l=>{const seen=new Set();$('#stTok').style.display='flex';$('#stTok').innerHTML=l.filter(([n])=>!seen.has(n)&&seen.add(n)).map(([n,c])=>`<span class="chip" style="--c:${c}"><i></i>${n}</span>`).join('')};
+// the story card while a clue is on screen
+function mystCard(){const m=myst,c=SCN.daily.steps[st.step],last=m.shown===c5();m.view='clues';
+  $('#stMeta').innerHTML=`${mystWhen()} · clue ${st.step+1} of ${c5()} ${starRow(m.done?m.stars:mystStars())}`;
+  $('#stTitle').textContent=m.done?cap(m.m.answer):'What is the body doing?';
+  mystChips([[S[c.sys].name+' system',S[c.sys].c],...c.hl.map(k=>[oname(k),'var(--mute)'])]);
+  [...$('#stDots').children].forEach((d,i)=>{d.className=i===st.step?'on':i<m.shown?'seen':''});
+  $('#stDots').style.visibility='';$('#stNote').textContent=m.note;
+  $('#stPick').innerHTML=m.picks&&!m.done?m.picks.map((t,i)=>`<button class="btn" data-pick="${i}"${m.out.includes(i)?' disabled':''}>${t}</button>`).join(''):'';
+  $('#stHelp').hidden=!!m.picks||m.done||m.shown<3;$('#stBack').textContent='Back';$('#stBack').disabled=st.step===0;
+  const nx=$('#stNext');nx.hidden=!m.done&&last&&st.step===c5()-1;nx.textContent=st.step<m.shown-1||(m.done&&st.step<c5()-1)?'Next':m.done?'Answer':'Next clue'}
+const c5=()=>SCN.daily.steps.length;
+function mystNote(t){myst.note=t;mystCard()}
+function mystNext(){const m=myst;if(m.view==='end'){startMyst(m.ago+1);return}
+  if(m.done){st.step<c5()-1?step(1):mystEnd();return}
+  m.note='';if(st.step===m.shown-1&&m.shown<c5()){m.shown++;mystSave()}
+  if(st.step<c5()-1)step(1)}
+function mystReplay(){st.step=0;resetVitals();showStep()}
+function mystChoices(){const m=myst;if(!m||m.done||m.picks)return;const right=cap(m.m.answer),at=m.day%4;m.picks=[...m.m.no];m.picks.splice(at,0,right);m.note='One of these is right.';mystSave();mystRefit()}
+// the card changed height, so frame the organs again without replaying the clue's effects
+function mystRefit(){mystCard();const p=SCN.daily.steps[st.step];focusOn(...p.f)}
+function mystPick(i){const m=myst;if(!m||m.done||!m.picks||m.out.includes(i))return;if(m.picks[i]===cap(m.m.answer))return mystWin();m.out.push(i);m.lost++;mystSave();mystNote(`Not ${m.picks[i][0].toLowerCase()+m.picks[i].slice(1)}. Look at the clues again.`)}
+// ---- checking a typed guess ----
+function editDist(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const r=[i];for(let j=1;j<=b.length;j++)r[j]=Math.min(p[j]+1,r[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=r}return p[b.length]}
+const mystWord=(w,t)=>t.startsWith(w)||(w.length>=5&&[w.length-1,w.length,w.length+1].some(n=>t.length>=n&&t[0]===w[0]&&editDist(t.slice(0,n),w)<=1));
+function mystHas(list,guess){const ts=guess.toLowerCase().replace(/['’]/g,'').split(/[^a-z]+/).filter(Boolean);return list.split('|').some(a=>a.split(' ').every(w=>ts.some(t=>mystWord(w,t))))}
+function mystGuess(q){const m=myst;q=q.trim();if(!q)return;const inp=$('#q');inp.value='';
+  if(mystHas(m.m.ok,q))return mystWin();
+  const near=m.m.near.find(([w])=>mystHas(w,q));
+  if(near){mystNote(near[1]);return}
+  m.lost++;mystSave();const g=q.length>40?q.slice(0,40)+'…':q;
+  mystNote(`“${g}” is not it. ${m.shown<c5()?'Try again, or get the next clue.':m.picks?'Try one of the choices.':'Try again, or ask for choices.'}`)}
+function mystWin(){const m=myst;m.stars=mystStars();m.done=true;m.shown=c5();m.note='';mystSave();mystBadge();$('#q').blur();mystEnd()}
+// the answer: every organ that took part lights up together
+function mystEnd(){const m=myst;m.view='end';mystAskBar(false);bolus=null;burst=null;flowMul=1;heatMul=1;st.scnSpd=0;resetVitals();
+  const steps=SCN.daily.steps,sys=[...new Set(steps.map(p=>p.sys))],n=mystStreak();
+  $('#stMeta').innerHTML=`${mystWhen()} · solved ${starRow(m.stars)}`;$('#stTitle').textContent=`It was ${m.m.answer}!`;$('#stText').textContent=m.m.why;
+  mystChips([...sys.map(s=>[S[s].name,S[s].c]),...(!m.ago&&n>1?[[`${n} days in a row`,'var(--accent)']]:[])]);
+  $('#stPick').innerHTML='';$('#stHelp').hidden=true;
+  $('#stNote').textContent=m.ago?'':'A new mystery arrives tomorrow.';
+  $('#stDots').style.visibility='hidden';
+  $('#stBack').disabled=false;$('#stBack').textContent='See the clues';
+  $('#stNext').hidden=m.ago>=MYST_BACK;$('#stNext').textContent=m.ago?'Play an earlier one':"Play yesterday's";
+  st.focus=null;st.sel=null;st.vis=new Set(m.vis);st.hl=[...new Set(steps.flatMap(p=>p.hl))].filter(k=>k!=='skin');renderRail();renderDossier();fit()}
 
 // ================= QUEST =================
 const QUEST=[
