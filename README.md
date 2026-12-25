@@ -19,6 +19,7 @@ An interactive, game-style map of the human body. Switch 13 body systems on and 
 - **Zoom to tissues and cells**: point at any organ and keep zooming in. The map opens the organ's tissue, then its cells, with labels, facts and a scale bar. In each cells view one cell is cut open to show its organelles, and each organelle links to the cell page. There are 19 kinds of tissue, from villi to rods and cones.
 - **Inside a cell** (`cell.html`): a 3D animal cell, plant cell and cancer cell, cut open, with a switch between them. The cancer cell also shows the tumor cells, blood vessel and killer T cell around it. Turn it, zoom in, click the parts, read how to spot each one in a quiz, follow four missions for each kind (make a protein, how cancer starts, a cold virus breaks in, make sugar from sunlight, wilt and recover and more) and play the Organelle quest. Link straight to a cell or a part with `cell.html#mitochondria`, `cell.html#plant`, `cell.html#cancer` or `cell.html#plant-mitochondria`. "Normal vs cancer cell" puts a healthy cell next to the cancer cell and walks through the differences.
 - **Music and sounds**: calm thumb piano music, a sound for each body system (the heart beats, the stomach gurgles), notes that climb as you zoom in, and happy sounds for right answers, points and new levels. The speaker button in the top bar turns music and effects on or off. All of it is made in code by `sound.js`, so there are no audio files.
+- **How it works** (`architecture.html`): a clickable diagram of every part of the project and what travels between them, with journeys that follow a question or a click from stop to stop. The parts, lines and journeys are lists at the top of `architecture.js`. **Credits** (`credits.html`) names every source, and says which parts have none yet.
 - **Organ quest**: 10 questions, click the answer on the body, and build a streak.
 
 ## Run it locally
@@ -45,7 +46,9 @@ The cell is different: its shapes are generated in the browser by `cell-model.js
 - Tissue and cell close-ups in `img/micro/` are original illustrations, rendered from the scenes in `pipeline/micro/`. Colors are added and sizes are approximate.
 - Animal photos in `img/animals/` come from [iNaturalist open data](https://github.com/inaturalist/inaturalist-open-data). They are cropped, and each stays under its own license (CC0, CC BY 4.0 or CC BY-SA 4.0). The photographer, license and link are in `animals.js` and under each photo in the game. The amoeba is an original drawing.
 - Nerve cell counts: [Wikipedia's list of animals by number of neurons](https://en.wikipedia.org/wiki/List_of_animals_by_number_of_neurons).
-- Facts are based on OpenStax *Anatomy and Physiology 2e*.
+- Facts are based on OpenStax *Anatomy and Physiology 2e*. The book is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Its pictures are not used here. Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction.
+- Heights for the age slider: [CDC growth charts](https://www.cdc.gov/growthcharts/cdc-charts.htm).
+- Not checked against a source yet: the mystery clues and the animal facts other than nerve cell counts.
 - 3D drawing: [three.js](https://threejs.org) r184, MIT License, bundled in `vendor/three/`.
 - Cancer cell facts: the [National Cancer Institute](https://www.cancer.gov/about-cancer/understanding/what-is-cancer) and the [American Cancer Society](https://www.cancer.org/cancer/understanding-cancer.html).
 - Cell counts and sizes: OpenStax chapter 3 and the [BioNumbers](https://bionumbers.hms.harvard.edu) database.

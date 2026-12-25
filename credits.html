@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body Kingdom sources and credits</title>
+<meta name="claude:search" content="The sources and credits page of Body Kingdom, the clickable map of the human body. It names who made the 3D anatomy, which books and health sites the facts lean on, the photographer of every animal picture, the fonts and code libraries, and which parts have no source yet. Dark star map look with a glowing body whose labels link to each source.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="info.css">
+</head>
+<body>
+<header id="top" class="pn">
+  <a class="brand" href="index.html"><b>Body Kingdom</b><small>Sources and credits</small></a>
+  <nav class="seg" aria-label="Parts of Body Kingdom"><a href="index.html">Body</a><a href="cell.html">Cell</a><a href="architecture.html">How it works</a><a href="credits.html" aria-current="page">Credits</a></nav>
+</header>
+
+<main>
+<div id="hero"><div class="wrap">
+  <div>
+    <h1>Built on the work of many people</h1>
+    <p class="lead">Scientists in Japan shared a whole 3D body. Teachers wrote open textbooks. 50 animals were photographed by people who let anyone use the pictures. This page says who they are, what we used and what we changed.</p>
+    <div class="chips"><a class="chip" href="#anatomy">Anatomy</a><a class="chip" href="#facts">Facts</a><a class="chip" href="#animals">Animal photos</a><a class="chip" href="#made">Made for this site</a><a class="chip" href="#code">Code and fonts</a><a class="chip" href="#unsourced">Not sourced yet</a></div>
+  </div>
+  <div id="who">
+    <canvas width="640" height="1568" aria-label="The body from the map"></canvas><svg aria-hidden="true"></svg>
+    <a href="#anatomy" style="--c:#ff4d61;left:0;top:20%" data-to="54,25"><b>Organ shapes</b>BodyParts3D, Japan</a>
+    <a href="#facts" style="--c:#b48cff;right:0;top:9%" data-to="51,6"><b>Organ facts</b>OpenStax textbook</a>
+    <a href="#made" style="--c:#ff9d3c;right:0;top:39%" data-to="53,40"><b>Tissue close-ups</b>Drawn for this site</a>
+    <a href="#facts" style="--c:#58e39b;left:0;top:52%" data-to="38,53"><b>Heights by age</b>CDC growth charts</a>
+    <a href="#code" style="--c:#7fe3ff;right:0;top:70%" data-to="57,70"><b>Lettering</b>Two open fonts</a>
+  </div>
+</div></div>
+
+<section class="band" id="anatomy"><div class="wrap">
+  <h2>The anatomy is real, and it came from Japan</h2>
+  <p class="lead">Every bone, vessel and organ outline in the detailed look passed through three pairs of hands.</p>
+  <div class="chain">
+    <div><span class="hd">Made by</span><h3>BodyParts3D</h3><p>A 3D body, part by part, from the Database Center for Life Science (DBCLS) in Japan.</p><p><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D and its license</a></p></div>
+    <div><span class="hd">Packed by</span><h3>open-anatomy-3d</h3><p>An open source project by MervinR07 that sorted the parts, named them and made them small enough for the web. We used its male model.</p><p><a href="https://github.com/MervinR07/open-anatomy-3d">open-anatomy-3d on GitHub</a></p></div>
+    <div><span class="hd">Changed by us</span><h3>Body Kingdom</h3><p>We flattened it to a front view, shaded it in 12 layers, colored it, and traced outlines and routes. The age slider also stretches it.</p><p><a href="architecture.html#made">See the four steps</a></p></div>
+  </div>
+  <p class="quote">BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Modified by open-anatomy-3d and by Body Kingdom. Our layers in <code>img/</code> and shapes in <code>data.json</code> stay under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, so you may reuse them with this credit.</p>
+</div></section>
+
+<section class="band" id="facts"><div class="wrap">
+  <h2>Where the facts come from</h2>
+  <p class="lead">Claude, an AI, wrote the cards and missions in simple words, using these as references. If a card and its source disagree, trust the source.</p>
+  <ul class="src" id="src"></ul>
+</div></section>
+
+<section class="band" id="animals"><div class="wrap">
+  <h2>50 animals, and the people who met them</h2>
+  <p class="lead">These photos were shared on iNaturalist and come from its <a href="https://github.com/inaturalist/inaturalist-open-data">open data</a>. We cropped them. Each name links to the original.</p>
+  <ul id="zoo"></ul>
+</div></section>
+
+<section class="band" id="made"><div class="wrap two">
+  <div><h2>Made for this site</h2>
+    <ul class="plain">
+      <li><b>Tissue and cell close-ups.</b> 19 tissues, drawn by our own code. They are illustrations, not microscope photos.</li>
+      <li><b>The 3D cells.</b> Animal, plant and cancer cells, built from textbook descriptions. They are not to scale.</li>
+      <li><b>The simple body.</b> Flat shapes placed by hand on top of the real map.</li>
+      <li><b>Music and sounds.</b> Made in code. There are no recordings.</li>
+      <li><b>The amoeba.</b> An original drawing. The human at level 52 is a picture of our own map, so the anatomy credit above covers it.</li>
+    </ul></div>
+  <div id="code"><h2>Code and fonts</h2>
+    <ul class="plain">
+      <li><b>Body Kingdom's code</b> is free to reuse under the <a href="https://github.com/aniyaroy/bodykingdom/blob/main/LICENSE">MIT license</a>. It was written with Claude Code.</li>
+      <li><b><a href="https://threejs.org">three.js</a></b> draws the 3D cells. MIT license.</li>
+      <li><b><a href="https://fonts.google.com/specimen/Saira+Condensed">Saira Condensed</a> and <a href="https://fonts.google.com/specimen/Inter">Inter</a></b> are the two typefaces, from Google Fonts. SIL Open Font License.</li>
+      <li><b>Claude Sonnet 5.6</b> by Anthropic writes the missions when you ask the body a question.</li>
+      <li><b>GitHub</b> hosts the site and <b>Cloudflare</b> runs its servers.</li>
+      <li><b>The Map maker</b> uses NumPy, SciPy, OpenCV, scikit-image, Pillow, pygltflib and glTF Transform.</li>
+    </ul></div>
+</div></section>
+
+<section class="band honest" id="unsourced"><div class="wrap">
+  <h2>What has no source yet</h2>
+  <p class="lead">Good science says what it has not checked. Claude wrote these parts from general knowledge, and nobody has checked them line by line against a source.</p>
+  <ul class="plain">
+    <li><b>Mystery of the day</b>: the clues and explanations.</li>
+    <li><b>Mystery organs</b>: the clues and the extra facts.</li>
+    <li><b>Animal cards</b>: the brain and body facts. Only the nerve cell counts have a source, listed above.</li>
+    <li><b>Ask the body</b>: each answer is written on the spot by AI, and it can be wrong.</li>
+  </ul>
+  <p class="lead">Found a mistake? <a href="https://github.com/aniyaroy/bodykingdom/issues">Tell us on GitHub</a>.</p>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Body Kingdom is for learning. It is not medical advice.</span><span><a href="architecture.html">How it works</a></span><span><a href="https://github.com/aniyaroy/bodykingdom">Code on GitHub</a></span></div></footer>
+<script src="info.js"></script>
+<script src="animals.js"></script>
+<script src="credits.js"></script>
+</body>
+</html>
