@@ -668,7 +668,7 @@ function ageUI(){const a=AGE.age;const t=ageTxt(a);const el=document.getElementB
 function ageInit(){
   let a=13;try{const s=parseFloat(localStorage.getItem('bkAge'));if(s>=0&&s<=90)a=s}catch(e){}
   const bar=document.getElementById('age');
-  bar.innerHTML=`<div class="agetop"><span class="hd">Age</span><b id="ageV"></b><span id="ageS" class="ages"></span><span id="ageH" class="ageh"></span><button id="ageI" class="agei" aria-label="What changes at this age">?</button></div>
+  bar.innerHTML=`<div class="agetop"><span class="hd">Age</span><b id="ageV"></b><span id="ageS" class="ages"></span><span id="ageH" class="ageh"></span><button id="ageI" class="agei" aria-label="What changes at this age">i</button></div>
   <input id="ageR" type="range" min="0" max="100" step="0.1" aria-label="Age of the body">
   <div class="ageticks">${AGE_TICKS.map(([n,v])=>`<button data-age="${v}" style="left:${posFromAge(v)}%">${n}</button>`).join('')}</div>`;
   const r=document.getElementById('ageR');

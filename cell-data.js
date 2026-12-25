@@ -134,9 +134,9 @@ export const PARTS = [
 // What the page says about each kind of cell as a whole.
 export const KINDS = {
   animal: { sub: 'A typical human cell, cut open', stats: [['20 µm', 'wide, about a quarter of a hair'], ['2 m', 'of DNA in the nucleus'], ['10 million', 'ribosomes, roughly']],
-    note: 'TX = in the Texas grade 8 list (TEKS 8.13A). Sizes are not to scale: tiny parts are drawn much bigger so you can see them.' },
+    note: 'Sizes are not to scale: tiny parts are drawn much bigger so you can see them.' },
   plant: { sub: 'A typical plant leaf cell, cut open', stats: [['About 100', 'chloroplasts in one leaf cell'], ['Up to 90%', 'can be the vacuole'], ['3 big extras', 'wall, chloroplasts, vacuole']],
-    note: 'TX = in the Texas grade 8 list (TEKS 8.13A). Sizes are not to scale: tiny parts are drawn much bigger so you can see them.' },
+    note: 'Sizes are not to scale: tiny parts are drawn much bigger so you can see them.' },
   cancer: { sub: 'A cancer cell in a tumor, cut open', stats: [['100+', 'kinds of cancer'], ['Not catching', 'you cannot get it from a hug'], ['85%', 'of US kids with cancer live 5+ years']],
     note: 'You cannot catch cancer from someone. If this makes you think of a person you know, talk with an adult you trust. Sizes and colors are not real.' },
 };

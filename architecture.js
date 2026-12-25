@@ -32,7 +32,7 @@ const ICONS = {
   micro: '<path d="M9 3h4v9H9zM8 12h6M13 7c4 .5 6 3 6 6.5S16 20 12 20M5 20h14M7 16h7"/>',
   photo: '<path d="M3 7h4l2-2.5h6L17 7h4v12H3zM12 9.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z"/>',
 };
-// n name on the map (up to two lines), p in plain words, deep for the curious, f files, on 'friends' or 'address' when it depends on a switch
+// n name on the map (up to two lines), p in plain words, deep for the curious, f files, on 'friends' when it depends on a switch
 const NODES = {
   model: { z: 'work', i: 'cube', n: ['3D body'], d: [102, 115], m: [58, 72], t: '3D body model', p: 'A real 3D body, built by scientists in Japan and packed for the web by an open source project. Every organ shape on the map starts here.', deep: ['The set is BodyParts3D, from the Database Center for Life Science.', 'We use the male model from the <code>open-anatomy-3d</code> package.', 'It was used once, to make the pictures. Visitors never download it.'], link: ['credits.html#anatomy', 'Who made it'] },
   pipe: { z: 'work', i: 'gear', n: ['Map maker'], d: [102, 255], m: [152, 72], t: 'Map maker', p: 'Small Python programs that turn the 3D body into a flat map: pictures to look at, outlines to click and routes to follow.', deep: ['<code>render.py</code> makes one shaded picture per system.', '<code>outlines.py</code> traces the edge of each organ.', '<code>routes.py</code> finds the middle line of blood vessels and other tubes. <code>routes2.py</code> smooths them and adds hand-placed routes.'], f: 'pipeline' },
@@ -45,9 +45,9 @@ const NODES = {
   sound: { z: 'you', i: 'sound', n: ['Sound'], d: [488, 335], m: [330, 392], t: 'Music and sound', p: 'There are no sound files at all. Your browser makes every note, heartbeat and gurgle while you play.', deep: ['It mixes simple waves and filtered noise with the browser\'s Web Audio tools.', 'Everything is in C major, so a click always fits the music.'], f: 'sound.js' },
   game: { z: 'you', i: 'game', n: ['Points', 'and levels'], d: [640, 395], m: [232, 506], t: 'Points and levels', p: 'Counts points for every game and moves you up through 52 levels, from an amoeba to a human.', deep: ['A play is worth 10 points, and a right answer makes it 30. A level takes 300.', 'The website and the friends server run the same rules file, so they always agree.'], f: 'game-rules.js' },
   store: { z: 'you', i: 'store', n: ['Browser', 'memory'], d: [510, 520], m: [336, 506], t: 'Browser memory', p: 'A small notebook inside your own browser. It remembers your points, solved mysteries and settings, even after you close the page.', deep: ['Programmers call it localStorage.', 'It stays on that one device, and clearing the browser\'s data empties it.'] },
-  dns: { z: 'cf', i: 'sign', n: ['Web address'], d: [824, 115], m: [58, 662], t: 'bodykingdom.org', on: 'address', p: 'The signpost. When you type the address, it tells your browser which computers have the website.', deep: ['The name is registered at Cloudflare and points at GitHub Pages.', 'A security certificate gives the page its padlock.'], f: 'CNAME' },
+  dns: { z: 'cf', i: 'sign', n: ['Web address'], d: [824, 115], m: [58, 662], t: 'bodykingdom.org', p: 'The signpost. When you type the address, it tells your browser which computers have the website.', deep: ['The name is registered at Cloudflare and points at GitHub Pages.', 'A security certificate gives the page its padlock.'], f: 'CNAME' },
   ask: { z: 'cf', i: 'ask', n: ['Ask server'], d: [824, 255], m: [152, 662], t: 'Ask the body server', p: 'Takes your question, adds the rules of the map and passes it to Claude. It also guards the secret key.', deep: ['It only answers our own website, up to 6 questions a minute from each visitor and 300 letters each.', 'It gives Claude a list of the organs and routes that exist. The page checks the answer again and drops anything it does not know.', 'There is also a home version that runs on your own computer with Claude Code (<code>local/</code>).'], f: 'worker' },
-  friends: { z: 'cf', i: 'friends', n: ['Friends', 'server'], d: [824, 395], m: [250, 662], t: 'Friends server', on: 'friends', p: 'Lets players sign in, add friends with a code and challenge each other to the same mystery organs.', deep: ['It counts the points itself and sets daily limits, so nobody can just claim a million.', 'Two people are friends only after one has the other\'s code and the other says yes. There is no chat.'], f: 'game-server' },
+  friends: { z: 'cf', i: 'friends', n: ['Friends', 'server'], d: [824, 395], m: [250, 662], t: 'Friends server', on: 'friends', p: 'Lets players sign in, add friends with a code and challenge each other to the same mystery organs.', deep: ['It counts the points itself and sets daily limits, so nobody can just claim a million.', 'For now, a new player needs a code from someone who already plays.', 'Two people are friends only after one has the other\'s code and the other says yes. There is no chat.'], f: 'game-server' },
   d1: { z: 'cf', i: 'db', n: ['Player list'], d: [824, 555], m: [346, 662], t: 'Player list', on: 'friends', p: 'A small database with four tables: players, sign-ins, friendships and challenges.', deep: ['Players have made-up names such as "Cosmic Otter 42", picked from a list.', 'It has no column for a real name, email, photo or password.', '"Delete my account" removes the player\'s records.'], f: 'game-server/schema.sql' },
   fonts: { z: 'out', i: 'type', n: ['Fonts'], d: [1010, 115], m: [70, 814], t: 'Google Fonts', p: 'Sends the two typefaces you are reading: Saira Condensed for titles and Inter for text.', deep: ['If it does not answer, the page uses a font your device already has.'] },
   claude: { z: 'out', i: 'spark', n: ['Claude'], d: [1010, 255], m: [200, 814], t: 'Claude', p: 'The AI that turns "I get stung by a bee" into a mission with 3 to 7 stops for the map to play.', deep: ['The model is Claude Sonnet 5.6, made by Anthropic.', 'It must answer in a fixed form: a title, a time, a few sentences, organs and routes for each stop.', 'AI can be wrong. Treat its missions as a good start, not the last word.'] },
@@ -99,7 +99,7 @@ const TRIPS = [
     ['body', ['pages_body'], 'Bring it to life', 'Color, light and movement are added last, in your browser.']] },
 ];
 const FILES = [
-  ['index.html', 'The body map page and its styles'], ['app.js', 'Draws the map and runs zoom, missions, the quest and the age slider'], ['data.json', 'Outlines and routes, made by the Map maker'], ['simple.js', 'The flat, simple look of the body'],
+  ['index.html', 'The body map page and its styles'], ['help.html', 'Help, with our story, this page and the credits beside it'], ['app.js', 'Draws the map and runs zoom, missions, the quest and the age slider'], ['data.json', 'Outlines and routes, made by the Map maker'], ['simple.js', 'The flat, simple look of the body'],
   ['cell.html', 'The cell page'], ['cell-model.js', 'Builds the 3D cells'], ['cell-data.js', 'Facts, missions and quiz of the cell page'], ['sound.js', 'Music and sound effects'],
   ['mysteries.js', 'The 30 mysteries of the day'], ['organ-mysteries.js', 'Clues for the mystery organs'], ['game.js', 'Levels, animals and friends'], ['game-rules.js', 'Every point and level number'],
   ['pipeline', 'The Map maker and the Tissue studio'], ['worker', 'The Ask server'], ['game-server', 'The friends server and its database'], ['local', 'Ask the body on your own computer'],
@@ -107,9 +107,9 @@ const FILES = [
 
 // ================= WHAT IS SWITCHED ON =================
 // Friends are on once index.html holds the address of the friends server, so this page never needs updating for it.
-const ON = { friends: false, address: /(^|\.)bodykingdom\.org$/.test(location.hostname) };
+const ON = { friends: false };
 const isOn = x => !x.on || ON[x.on];
-const WAIT = { friends: 'Built, not open yet', address: 'Being connected' };
+const WAIT = { friends: 'Built, not open yet' };
 const edgeOn = id => id.split('_').every(k => isOn(NODES[k]));
 
 // ================= DRAWING =================
@@ -118,6 +118,7 @@ const hexPath = r => 'M' + [0, 60, 120, 180, 240, 300].map(a => [r * Math.cos(a 
 let sel = 'body', trip = null, stop = 0, lanes = [];
 
 function draw() {
+  $('#kOff').hidden = Object.values(ON).every(Boolean);
   const k = phone.matches ? 'm' : 'd', r = k === 'd' ? 33 : 27, fs = k === 'd' ? 16 : 14;
   svg.setAttribute('viewBox', k === 'd' ? '0 0 1100 640' : '0 0 400 900');
   let h = '';
@@ -180,7 +181,7 @@ function show() { for (const b of $('#tripRow').children) b.classList.toggle('on
 
 $('#tripRow').innerHTML = TRIPS.map((t, i) => `<button class="ms" data-t="${i}">${t.n}</button>`).join('');
 $('#tripRow').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { play(TRIPS[b.dataset.t]); b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } };
-$('#key').innerHTML = Object.values(KIND).map(([n, c]) => `<span style="--c:${c}"><i></i>${n}</span>`).join('') + '<span><i class="d"></i>Not open yet</span>';
+$('#key').innerHTML = Object.values(KIND).map(([n, c]) => `<span style="--c:${c}"><i></i>${n}</span>`).join('') + '<span id="kOff"><i class="d"></i>Not open yet</span>';
 $('#files').innerHTML = FILES.map(([f, t]) => `<li><a href="${REPO}/${/\./.test(f) ? 'blob' : 'tree'}/main/${f}"><code>${f}</code></a>${t}</li>`).join('');
 svg.onclick = e => { const n = e.target.closest('.nd'); if (n) pick(n.dataset.n); };
 svg.onkeydown = e => { const n = e.target.closest('.nd'); if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(n.dataset.n); } };
