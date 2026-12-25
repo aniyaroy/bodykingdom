@@ -16,7 +16,7 @@ There is no chat and no search for players. Two people become friends only when 
 
 ## Set it up
 
-1. **Google.** In the [Google Cloud console](https://console.cloud.google.com/auth/clients), make a project, then create a client of type **Web application**. Under **Authorized JavaScript origins**, add `https://bodykingdom.org` (and `http://localhost` plus `http://localhost:8000` for testing). Copy the **Client ID**. It is not a secret. The client secret is not needed, so do not copy it anywhere. While the app is in testing, only the test users you list can sign in.
+1. **Google.** In the [Google Cloud console](https://console.cloud.google.com/auth/clients), make a project, then create a client of type **Web application**. Under **Authorized JavaScript origins**, add `https://bodykingdom.org` (and `http://localhost` plus `http://localhost:8000` for testing). Copy the **Client ID**. It is not a secret. The client secret is not needed, so do not copy it anywhere.
 2. **Server.** In this folder:
 
    ```
@@ -37,6 +37,8 @@ There is no chat and no search for players. Two people become friends only when 
    <meta name="bk-game" content="https://body-kingdom-game.<your-name>.workers.dev">
    <meta name="bk-google" content="<client id>">
    ```
+
+**Who can join.** With `INVITE_ONLY = "yes"` in `wrangler.toml`, a new player needs an invite link or code from somebody who already plays. The first person to sign in does not, so sign in yourself right after the first deploy. Set it to `"no"` to let anyone join. Do not count on Google's list of test users for this: [Google does not apply it](https://support.google.com/cloud/answer/15549945) to apps that only ask who somebody is, like this one.
 
 To look at the friends page without any server, set `bk-game` to `demo`. The friends are then made up.
 
