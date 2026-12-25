@@ -1,25 +1,22 @@
 // Points, levels and streaks. The website and the game server (game-server/) both run this exact file,
 // so change the numbers here and nowhere else.
 globalThis.BKRULES = (() => {
-  // play  points just for playing
-  // A right answer is worth 4x that when you needed little help, and 3x otherwise (the total, play points included).
+  // Every play earns PLAY points, and a right answer makes it RIGHT points in total. A level costs PER_LEVEL right
+  // answers, so 10 plays when all are right, and up to 30 when all are wrong.
   // once  counts one time per day for each thing (ref); cap is how many plays a day earn points
+  const PLAY = 10, RIGHT = 30, PER_LEVEL = 10;
   const KINDS = {
-    daily:   { name: "Mystery of the day", play: 50, once: true, cap: 1 },
-    organ:   { name: "Mystery organ", play: 10, cap: 50 },
-    past:    { name: "Earlier mystery", play: 10, once: true, cap: 6 },
-    quest:   { name: "Organ quest question", play: 5, cap: 50 },
-    mission: { name: "Mission finished", play: 20, once: true, cap: 15 },
+    daily:   { name: "Mystery of the day", once: true, cap: 1 },
+    organ:   { name: "Mystery organ", cap: 50 },
+    past:    { name: "Earlier mystery", once: true, cap: 6 },
+    quest:   { name: "Organ quest question", cap: 50 },
+    mission: { name: "Mission finished", once: true, cap: 15 },
   };
-  const DUEL = { win: 100, tie: 50, lose: 25 };
-  const STREAK = 10, STREAK_MAX = 100; // bonus for each extra day in a row, up to the maximum
-  // Each level costs 10% more than the one before.
-  const LEVELS = 52, FIRST = 50, GROW = 1.1;
-  const need = [0];
-  for (let i = 1; i < LEVELS; i++) need.push(need[i - 1] + Math.round(FIRST * GROW ** (i - 1) / 5) * 5);
+  const DUEL = { win: 30, tie: 20, lose: 10 };
+  const STREAK = 5, STREAK_MAX = 30; // bonus for each extra day in a row, up to the maximum
+  const LEVELS = 52, need = Array.from({ length: LEVELS }, (_, i) => i * PER_LEVEL * RIGHT); // points to reach each level
 
   const levelOf = pts => { let l = 1; while (l < LEVELS && pts >= need[l]) l++; return l; };
-  const worth = (kind, r) => { const k = KINDS[kind]; return r ? k.play * (r === 2 ? 3 : 2) : k.play; }; // what a win adds on top of play
   const weekOf = day => Math.floor((day + 3) / 7); // weeks start on Monday
   const fresh = () => ({ pts: 0, wk: 0, wkPts: 0, day: 0, c: {}, streak: 0, last: 0 });
   const roll = (s, day) => { // start a new day or week when it is time
@@ -41,7 +38,7 @@ globalThis.BKRULES = (() => {
     if (!ev.r) {
       if (k.once ? n(id) || n(ev.k + "#") >= k.cap : n(id) >= k.cap) return { gain: 0, bonus: 0 };
       c[id] = n(id) + 1; if (k.once) c[ev.k + "#"] = n(ev.k + "#") + 1;
-      return { gain: add(s, worth(ev.k, 0)), bonus: 0 };
+      return { gain: add(s, PLAY), bonus: 0 };
     }
     if (n(id + "+") >= n(id)) return { gain: 0, bonus: 0 }; // a win needs a play first
     c[id + "+"] = n(id + "+") + 1;
@@ -50,7 +47,7 @@ globalThis.BKRULES = (() => {
       s.streak = s.last === day - 1 ? s.streak + 1 : 1; s.last = day;
       bonus = Math.min(STREAK_MAX, STREAK * (s.streak - 1));
     }
-    return { gain: add(s, worth(ev.k, ev.r) + bonus), bonus };
+    return { gain: add(s, RIGHT - PLAY + bonus), bonus };
   }
   const streakNow = (s, day) => (s.last >= day - 1 ? s.streak : 0);
   const weekNow = (s, day) => (weekOf(day) === s.wk ? s.wkPts : 0);
@@ -61,5 +58,5 @@ globalThis.BKRULES = (() => {
   const makeName = (rnd = Math.random) => `${FIRSTS[Math.floor(rnd() * FIRSTS.length)]} ${LASTS[Math.floor(rnd() * LASTS.length)]} ${10 + Math.floor(rnd() * 90)}`;
   const nameOk = n => { const p = String(n).split(" "); return p.length === 3 && FIRSTS.includes(p[0]) && LASTS.includes(p[1]) && /^[1-9]\d$/.test(p[2]); };
 
-  return { KINDS, DUEL, STREAK, STREAK_MAX, LEVELS, need, levelOf, worth, weekOf, fresh, roll, add, apply, streakNow, weekNow, makeName, nameOk, ORGANS_PER_ROUND: 5 };
+  return { KINDS, PLAY, RIGHT, PER_LEVEL, DUEL, STREAK, STREAK_MAX, LEVELS, need, levelOf, weekOf, fresh, roll, add, apply, streakNow, weekNow, makeName, nameOk, ORGANS_PER_ROUND: 5 };
 })();

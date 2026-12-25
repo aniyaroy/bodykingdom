@@ -37,22 +37,22 @@ try {
   // points, and no double counting
   const ev = (k, ref, r, d = day) => ({ k, ref: String(ref), r, day: d });
   let x = await call("play", { events: [ev("daily", day, 0), ev("daily", day, 2), ev("daily", day, 0), ev("daily", day, 2)] }, a.token);
-  assert.equal(x.me.state.pts, 300 + 50 + 150 + 20); assert.equal(x.me.state.streak, 3);
-  x = await call("play", { events: [ev("organ", "", 1), ev("daily", day + 9, 0, day + 9), ev("nope", "", 0), ev("__proto__", "", 0), null, ev("mission", "pizza", 2)] }, a.token); assert.equal(x.me.state.pts, 520);
+  assert.equal(x.me.state.pts, 300 + 10 + 20 + 10); assert.equal(x.me.state.streak, 3);
+  x = await call("play", { events: [ev("organ", "", 1), ev("daily", day + 9, 0, day + 9), ev("nope", "", 0), ev("__proto__", "", 0), null, ev("mission", "pizza", 2)] }, a.token); assert.equal(x.me.state.pts, 340);
   await Promise.all(Array.from({ length: 5 }, () => call("play", { events: [ev("organ", "", 0)] }, a.token)));
-  x = await call("me", {}, a.token); assert.equal(x.me.state.pts, 570);
+  x = await call("me", {}, a.token); assert.equal(x.me.state.pts, 390);
   // friends need a yes
   assert.equal((await call("friend", { code: "ZZZZZZ" }, a.token)).s, 404); assert.equal((await call("friend", { code: a.me.code }, a.token)).s, 400);
   assert.equal((await call("duel", { to: b.me.id }, a.token)).s, 400);
   x = await call("friend", { code: b.me.code.toLowerCase() }, a.token); assert.equal(x.sent.length, 1); assert.equal(x.friends.length, 0);
   await call("answer", { id: b.me.id, yes: true }, a.token); assert.equal((await call("me", {}, a.token)).friends.length, 0); // can't say yes for them
-  x = await call("answer", { id: a.me.id, yes: true }, b.token); assert.equal(x.friends[0].pts, 570); assert.equal(x.friends[0].streak, 3);
+  x = await call("answer", { id: a.me.id, yes: true }, b.token); assert.equal(x.friends[0].pts, 390); assert.equal(x.friends[0].streak, 3);
   // challenge
   x = await call("duel", { to: b.me.id }, a.token); const d = x.duels[0]; assert.equal((await call("duel", { to: a.me.id }, b.token)).s, 400);
-  x = await call("score", { id: d.id, score: 12 }, a.token); assert.equal(x.me.state.pts, 570);
+  x = await call("score", { id: d.id, score: 12 }, a.token); assert.equal(x.me.state.pts, 390);
   x = await call("me", {}, b.token); assert.equal(x.duels[0].theirs, null); assert.equal(x.duels[0].played, true); assert.equal(x.duels[0].seed, d.seed);
-  x = await call("score", { id: d.id, score: 9 }, b.token); assert.equal(x.duels[0].theirs, 12); assert.equal(x.me.state.pts, 25);
-  await call("score", { id: d.id, score: 15 }, b.token); x = await call("me", {}, a.token); assert.equal(x.me.state.pts, 670); assert.equal(x.duels[0].theirs, 9);
+  x = await call("score", { id: d.id, score: 9 }, b.token); assert.equal(x.duels[0].theirs, 12); assert.equal(x.me.state.pts, 10);
+  await call("score", { id: d.id, score: 15 }, b.token); x = await call("me", {}, a.token); assert.equal(x.me.state.pts, 420); assert.equal(x.duels[0].theirs, 9);
   assert.equal((await call("rename", { name: "Real Person" }, a.token)).s, 400); assert.equal((await call("rename", { name: "Cosmic Otter 42" }, a.token)).me.name, "Cosmic Otter 42");
   await call("logout", {}, again.token); assert.equal((await call("me", {}, again.token)).s, 401);
   await call("leave", {}, a.token); assert.equal((await call("me", {}, a.token)).s, 401); x = await call("me", {}, b.token); assert.equal(x.friends.length + x.duels.length, 0);

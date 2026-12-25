@@ -18,6 +18,7 @@ const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFull
 let G = {};
 try { G = JSON.parse(localStorage.getItem('bkGame')) || {}; } catch (e) {}
 G = { state: R.fresh(), seen: 1, token: null, all: null, queue: [], ...G };
+G.seen = Math.min(G.seen, R.levelOf(G.state.pts)); // in case the level rules changed since the last visit
 const save = () => { try { localStorage.setItem('bkGame', JSON.stringify(G)); } catch (e) {} };
 const level = () => R.levelOf(G.state.pts);
 
@@ -155,7 +156,8 @@ const credit = a => a.photo ? `<small class="gcred">Photo: <a href="https://www.
 // ---- journey ----
 function journey() {
   const i = pickL - 1, a = ANIMALS[i], l = level(), left = R.need[i] - G.state.pts;
-  const st = pickL === l ? 'You are here' : pickL < l ? 'Passed' : `${num(left)} points to go`;
+  const answers = pts => { const n = Math.ceil(pts / R.RIGHT); return `${num(n)} right answer${n === 1 ? '' : 's'}`; };
+  const st = pickL < l ? 'Passed' : pickL > l ? `${answers(left)} to go` : l < R.LEVELS ? `You are here, ${answers(R.need[l] - G.state.pts)} to level ${l + 1}` : 'You are here';
   return hero(i, `<div class="gcap"><span class="hd">Level ${pickL} of ${R.LEVELS} · ${st}</span><h2>${esc(a.n)}</h2>${facts(a)}${credit(a)}</div>`) +
     `<div class="gside"><div class="gtrail"><div class="gmap"></div><p class="note">The order is just for fun. Nobody can really line animals up by how smart they are, because each one is smart in its own way.</p></div></div>`;
 }
@@ -201,11 +203,11 @@ function friends() {
 
 // ---- you ----
 function you() {
-  const x = G.all?.me, K = R.KINDS, row = k => `<tr><th scope="row">${K[k].name}</th><td>${K[k].play}</td><td>${k === 'mission' ? '' : `${K[k].play * 3} or ${K[k].play * 4}`}</td></tr>`;
+  const x = G.all?.me, K = R.KINDS, row = k => `<tr><th scope="row">${K[k].name}</th><td>${R.PLAY}</td><td>${k === 'mission' ? '' : R.RIGHT}</td></tr>`;
   return `<div class="gscroll gyou">${message ? `<p class="gmsg" role="alert">${esc(message)}</p>` : ''}
    ${G.token && x ? `<h3>Player</h3><div class="gname"><b>${esc(x.name)}</b><button class="btn" data-a="dice">New name</button></div><p class="note">Names are made up for you, so nobody shares a real one.</p>` : SOCIAL ? '<h3>Player</h3><p>Your points are saved in this browser. Sign in to keep them on every device and add friends.</p><button class="btn pri" data-tab="friends">Sign in</button>' : '<p>Your points are saved in this browser.</p>'}
    <h3>How to get points</h3><table><thead><tr><th scope="col">Game</th><th scope="col">For playing</th><th scope="col">If you get it right</th></tr></thead><tbody>${['daily', 'organ', 'past', 'quest', 'mission'].map(row).join('')}</tbody></table>
-   <p>You get the bigger number when you need little help. Solve the Mystery of the day on days in a row for up to +${R.STREAK_MAX} extra each day.${SOCIAL ? ` Winning a challenge gives +${R.DUEL.win}.` : ''} Each level takes about 10 percent more points than the last one.</p>
+   <p>${R.PER_LEVEL} right answers take you up one level. Wrong answers still count, but if every answer is wrong it takes ${R.PER_LEVEL * R.RIGHT / R.PLAY}. Solve the Mystery of the day on days in a row for up to +${R.STREAK_MAX} extra each day.${SOCIAL ? ` Winning a challenge gives +${R.DUEL.win}.` : ''}</p>
    <p class="note">Each game gives points for a set number of plays a day. After that you can keep playing for fun.</p>
    ${G.token && x ? `<h3>Account</h3><div class="gbtns"><button class="btn" data-a="out">Sign out</button><button class="btn" data-a="leave">${sure === 'leave' ? 'Yes, delete everything' : 'Delete my account'}</button></div>${sure === 'leave' ? '<p class="gmsg">This deletes your points, friends and challenges for good.</p>' : ''}` : ''}</div>`;
 }
