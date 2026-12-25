@@ -11,6 +11,9 @@ import "../game-rules.js";
 const dir = path.dirname(fileURLToPath(import.meta.url)), store = mkdtempSync(path.join(tmpdir(), "bk-game-"));
 const wr = process.env.WRANGLER ? [process.execPath, [process.env.WRANGLER]] : ["npx", ["wrangler"]];
 const run = a => spawn(wr[0], [...wr[1], ...a], { cwd: dir, env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" }, shell: process.platform === "win32" });
+// mystery organs: every extra clue costs points, a miss still counts as a play, and other star counts are refused
+const organ = r => { const s = BKRULES.fresh(); BKRULES.apply(s, { k: "organ", r: 0 }, 9); if (r) BKRULES.apply(s, { k: "organ", r }, 9); return s.pts; };
+assert.deepEqual([0, 1, 2, 3, 4, -1, 1.5].map(organ), [10, 15, 20, 30, 10, 10, 10]);
 // the pretend Google
 const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
 const jwk = { ...(await crypto.subtle.exportKey("jwk", kp.publicKey)), kid: "test" };

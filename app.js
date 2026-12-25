@@ -1113,7 +1113,7 @@ function organAnswer(k){const q=st.quest;if(!q||q.lock||q.i>=q.organs.length)ret
   if(o.keys.includes(k))return organDone(q.left);
   if(q.left>1)BKSOUND.play('wrong');organWrong(`Not the ${oname(k).toLowerCase()}.`)}
 function organDone(stars,note=''){const q=st.quest,o=q.organs[q.i],k=o.keys[0],b=bbox(k);q.lock=true;q.got[q.i]=stars;BKSOUND.play(stars?'right':'reveal',stars);
-  BKGAME.event('organ');if(stars)BKGAME.event('organ','',stars===3?2:1);
+  BKGAME.event('organ');if(stars)BKGAME.event('organ','',stars);
   st.focus=null;st.hl=o.keys;st.sel=k;renderRail();renderDossier();focusOn((b[0]+b[2])/2,(b[1]+b[3])/2,Math.max(1.2,Math.min(3,600/(b[3]-b[1]+140))));
   $('#stMeta').innerHTML=`${q.duel?'Challenge':'Mystery organ'} ${q.i+1} of ${q.organs.length} ${organStars(stars)}`;
   $('#stTitle').textContent=`${stars?'Yes! ':''}${stars?'I am':'I was'} the ${oname(k).toLowerCase()}`;$('#stText').textContent=`${note} ${o.why}`.trim();
