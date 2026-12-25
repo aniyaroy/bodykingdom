@@ -1,0 +1,13 @@
+name = "body-kingdom-game"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# The Client ID of the Google sign-in (see README.md). It is not a secret.
+GOOGLE_CLIENT_ID = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "body-kingdom-game"
+# `npx wrangler d1 create body-kingdom-game` prints this id.
+database_id = "PASTE-THE-DATABASE-ID-HERE"

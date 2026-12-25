@@ -96,7 +96,7 @@ http.createServer(async (req, res) => {
   if (req.method !== "GET") return send(res, 405, "text/plain", "GET or POST /ask");
   const rel = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
   const file = path.join(ROOT, path.normalize(rel));
-  if (!file.startsWith(ROOT + path.sep) || /[\\/](\.|node_modules|worker|local)/.test(file.slice(ROOT.length)))
+  if (!file.startsWith(ROOT + path.sep) || /[\\/](\.|node_modules|worker|local|game-server)/.test(file.slice(ROOT.length)))
     return send(res, 404, "text/plain", "Not found");
   try {
     let data = await readFile(file);

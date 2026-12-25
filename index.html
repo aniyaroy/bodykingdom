@@ -6,6 +6,10 @@
 <title>Body Kingdom</title>
 <!-- Address of the "Ask the body" AI server (see worker/README.md). Leave empty to use only the built-in missions. -->
 <meta name="bk-ai" content="https://body-kingdom-ask.bodykingdom.workers.dev">
+<!-- Friends: address of the game server and the Google sign-in Client ID (see game-server/README.md).
+     Leave both empty to keep points and levels on the player's own device, without friends. -->
+<meta name="bk-game" content="">
+<meta name="bk-google" content="">
 <meta name="claude:search" content="Body Kingdom is an interactive strategy-game style map of the human body built from real 3D anatomy data. You switch 13 body systems on and off, watch blood, air, food, nerve signals and hormones flow between organs, click any organ for facts, and play scenarios such as following a slice of pizza through the body. It looks like a dark sci-fi star map. Zoom into any organ to see its tissue and then its cells, and switch at the top to a page about the inside of a cell.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -290,6 +294,7 @@ body.mic #micbar{display:flex}body.mic #age,body.mic #feed,body.mic #mini,body.m
 @media (max-width:860px){#micbar{left:8px;right:8px;width:auto;transform:none;padding:7px 9px;gap:8px}#micbar .agei{display:block}.micn b{font-size:15px}.mics{width:76px}.mics span{font-size:11px}#micbar .btn{font-size:11px;padding:0 8px}}
 body.dos-none #dos{display:none!important}
 </style>
+<link rel="stylesheet" href="game.css">
 </head>
 <body>
 <div id="load"><div><b>Body Kingdom</b><u><i id="bar"></i></u><small id="loadTxt">Loading anatomy…</small></div></div>
@@ -300,6 +305,7 @@ body.dos-none #dos{display:none!important}
   <div class="brand"><b>Body Kingdom</b><small>Subject: sample body, age 13 · Explorer level</small></div>
   <div class="vitals" id="vitals"></div>
   <div class="ctl">
+    <button id="lvl"></button>
     <nav class="seg place" aria-label="Part of Body Kingdom"><a href="index.html" aria-current="page">Body</a><a href="cell.html">Cell</a></nav>
     <button id="simpleBtn" aria-pressed="false" aria-label="Simple look" title="Switch between the detailed body and a simpler one"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="5" r="2.6"/><path d="M12 9.5v6M6.5 11.5h11M12 15.5l-3.5 6M12 15.5l3.5 6"/></svg><span>Simple</span></button>
     <div class="seg" role="group" aria-label="Time speed">
@@ -349,6 +355,10 @@ body.dos-none #dos{display:none!important}
 <div id="tip"></div>
 <script src="simple.js"></script>
 <script src="mysteries.js"></script>
+<script src="organ-mysteries.js"></script>
+<script src="game-rules.js"></script>
+<script src="animals.js"></script>
+<script src="game.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

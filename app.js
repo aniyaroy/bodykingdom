@@ -250,7 +250,7 @@ async function boot(){
   for(const [k,o] of Object.entries(DATA.outlines)){if(o.d)PATHS[k]=new Path2D(o.d)}
   for(const [k,p] of Object.entries(DATA.routes))ROUTES[k]=resample(p);
   REAL={outlines:DATA.outlines,routes:DATA.routes,heat:DATA.heat};if(st.simple)simpleSwap();
-  initParticles();buildUI();resize();fit(true);
+  BKGAME.ready();initParticles();buildUI();resize();fit(true);
   $('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),500);
   feed('circulatory','Body online','All 13 systems are running. Pick a mission or click an organ.');
   requestAnimationFrame(frame);
@@ -478,8 +478,8 @@ const eyeOn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const eyeOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 6.1A10.8 10.8 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3 3.6M6.6 6.6C3.8 8.3 2 12 2 12s3.6 6 10 6c1.7 0 3.2-.4 4.4-1"/></svg>';
 function buildUI(){
   ageInit();renderRail();renderDossier();
-  $('#missions').innerHTML=`<button class="ms daily" data-scn="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.7 15.7L21 21M8.4 8.8a2.2 2.2 0 1 1 3 2c-.7.3-.9.7-.9 1.4M10.5 14.6v.1"/></svg>Mystery of the day</button><button class="ms quest" data-scn="QUEST"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Organ quest</button><button class="ms" data-scn="MICRO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12M9 20a6 6 0 0 0 5-10M8 4l4 0M9 4v8h3V4M8 15h5"/></svg>Zoom to cells</button>`+Object.entries(SCN).map(([k,s])=>`<button class="ms" data-scn="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[s.icon]}</svg>${s.name}</button>`).join('');
-  $('#missions').onclick=e=>{const b=e.target.closest('[data-scn]');if(!b)return;if(b.dataset.scn==='daily')startMyst();else if(b.dataset.scn==='QUEST')startQuest();else if(b.dataset.scn==='MICRO'){if(st.quest)endQuest();if(st.scn)endScn();if(st.web)$('#webBtn').click();if(mic)micBack();setFocus(null);st.micList=true;mic?micClose():renderDossier()}else startScn(b.dataset.scn)};
+  $('#missions').innerHTML=`<button class="ms daily" data-scn="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.7 15.7L21 21M8.4 8.8a2.2 2.2 0 1 1 3 2c-.7.3-.9.7-.9 1.4M10.5 14.6v.1"/></svg>Mystery of the day</button><button class="ms organs" data-scn="ORGANS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON.circulatory}<path d="M10.4 10.2a1.7 1.7 0 1 1 2.4 1.6c-.6.3-.8.6-.8 1.1M12 15.3v.1"/></svg>Mystery organs</button><button class="ms quest" data-scn="QUEST"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Organ quest</button><button class="ms" data-scn="MICRO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12M9 20a6 6 0 0 0 5-10M8 4l4 0M9 4v8h3V4M8 15h5"/></svg>Zoom to cells</button>`+Object.entries(SCN).map(([k,s])=>`<button class="ms" data-scn="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[s.icon]}</svg>${s.name}</button>`).join('');
+  $('#missions').onclick=e=>{const b=e.target.closest('[data-scn]');if(!b)return;if(b.dataset.scn==='daily')startMyst();else if(b.dataset.scn==='QUEST')startQuest();else if(b.dataset.scn==='ORGANS')startOrgans();else if(b.dataset.scn==='MICRO'){if(st.quest)endQuest();if(st.scn)endScn();if(st.web)$('#webBtn').click();if(mic)micBack();setFocus(null);st.micList=true;mic?micClose():renderDossier()}else startScn(b.dataset.scn)};
   $('#ask').onsubmit=e=>{e.preventDefault();if(myst&&!myst.done)mystGuess($('#q').value);else ask($('#q').value)};mystBadge();
   $('#stPick').onclick=e=>{const b=e.target.closest('[data-pick]');if(b)mystPick(+b.dataset.pick)};$('#stHelp').onclick=mystChoices;
   document.querySelectorAll('#top [data-skin]').forEach(b=>b.onclick=()=>{st.skin=b.dataset.skin;save();applyTheme()});
@@ -490,7 +490,7 @@ function buildUI(){
   $('#allOff').onclick=()=>{st.vis.clear();st.vis.add('integumentary');renderRail()};
   $('#webBtn').onclick=()=>{if(st.scn)endScn();st.web=!st.web;webHot=st.focus;$('#webBtn').setAttribute('aria-pressed',st.web);document.body.classList.toggle('web',st.web);$('#webBtn span').textContent=st.web?'Back to body':'Show connections';feedEl.innerHTML='';if(st.web){fitC=computeFit();const aw=fitS*420,ah=fitS*985;fit()}else fit();renderDossier()};
   const zc=f=>{const c=computeFit();zoomAt(c.cx,c.cy,f)};$('#zin').onclick=()=>zc(1.4);$('#zout').onclick=()=>zc(1/1.4);$('#zfit').onclick=()=>fit();
-  $('#stNext').onclick=()=>{if(myst)mystNext();else if(st.quest){st.quest.i>=st.quest.qs.length?startQuest():nextQ()}else step(1)};$('#stBack').onclick=()=>myst&&myst.view==='end'?mystReplay():step(-1);$('#stClose').onclick=()=>{if(st.quest)endQuest();else endScn()};
+  $('#stNext').onclick=()=>{if(myst)mystNext();else if(st.quest?.organs)organNext();else if(st.quest){st.quest.i>=st.quest.qs.length?startQuest():nextQ()}else step(1)};$('#stBack').onclick=()=>myst&&myst.view==='end'?mystReplay():step(-1);$('#stClose').onclick=()=>{if(st.quest)endQuest();else endScn()};
   $('#stAuto').onclick=()=>{st.auto=!st.auto;$('#stAuto').setAttribute('aria-pressed',st.auto);$('#stAuto').classList.toggle('pri',st.auto);if(st.auto)armAuto()};
   $('#mini').onclick=e=>{const r=e.target.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*400,y=(e.clientY-r.top)/r.height*980;tgt.x=x;tgt.y=y};
   addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(st.quest)endQuest();else if(st.scn)endScn();else if(mic)micBack();else{select(null);setFocus(null)}}if(e.key==='+'||e.key==='=')zc(1.3);if(e.key==='-')zc(1/1.3);if(e.key==='0')fit()});
@@ -906,7 +906,7 @@ function showStep(){const s=SCN[st.scn],p=s.steps[st.step];
   if(p.r&&ROUTES[p.r])bolus={R:ROUTES[p.r],t0:performance.now()+500,d:Math.max(2200,ROUTES[p.r].L*28),c:s.tokens[0]?.[2]||S[sys].c};else bolus=p.r===null&&st.step===0?{p:[200,112],t0:performance.now(),d:1,c:s.tokens[0]?.[2]||S[sys].c}:null;
   if(p.burst)burst={r:p.burst,rev:!!p.brev,t0:performance.now(),c:s.sys==='digestive'?'#ffe08a':S[sys].c};else burst=null;
   applyFx(p.fx);if(myst)return;feed(sys,p.t,p.x.split('. ')[0]+'.');if(st.auto)armAuto()}
-function step(d){const s=SCN[st.scn];if(!s)return;if(d>0&&st.step===s.steps.length-1){feed(s.sys,'Mission complete',s.name+'. Try another one.');endScn();return}
+function step(d){const s=SCN[st.scn];if(!s)return;if(d>0&&st.step===s.steps.length-1){BKGAME.event('mission',st.scn);feed(s.sys,'Mission complete',s.name+'. Try another one.');endScn();return}
   if(d<0)applyFx(s.steps[st.step].fx,-1);st.step=Math.max(0,Math.min(s.steps.length-1,st.step+d));showStep()}
 function armAuto(){clearTimeout(autoT);autoT=setTimeout(()=>{if(st.scn&&st.auto)step(1)},6500)}
 function endScn(silent){clearTimeout(autoT);if(st.scn==='daily')mystOff();feedEl.innerHTML='';st.scn=null;st.hl=[];bolus=null;burst=null;virus=0;flowMul=1;heatMul=1;st.scnSpd=0;$('#story').classList.remove('show');document.body.classList.remove('scn');document.querySelectorAll('.ms').forEach(b=>b.classList.remove('on'));if(!silent){resetVitals();st.focus=null;renderRail();renderDossier();fit()}}
@@ -927,8 +927,8 @@ async function askAI(q){if(aiBusy)return true;aiBusy=true;const btn=$('#ask butt
   catch(e){console.warn(e);return false}
   finally{aiBusy=false;btn.textContent=old;btn.disabled=false}}
 function ask(q){if(/^\s*(the\s+)?(daily\s+)?mystery( of the day)?\s*$/i.test(q||'')){$('#q').value='';startMyst();return}if(micAsk(q||'',!!AI_URL))return;if(AI_URL&&(q||'').trim()){const raw=q.trim();askAI(raw).then(done=>{if(!done)askLocal(raw)});return}askLocal(q)}
-function askLocal(q){q=(q||'').toLowerCase();const m=[[/pizza|food|eat|lunch|digest|burger|meal/,'pizza'],[/run|sprint|exercise|sport|race|jog/,'sprint'],[/cold|sick|virus|flu|germ|fever|sneez/,'cold'],[/water|drink|thirst|pee|urine/,'water'],[/sleep|tired|dream|night|bed/,'sleep'],[/cut|bleed|scab|wound|scrape/,'cut'],[/candy|sugar|sweet|soda|chocolate|insulin/,'candy'],[/scare|afraid|fear|adrenaline|horror|panic/,'scared'],[/breath|hold|underwater|oxygen/,'breath'],[/break|broke|fractur|cast|bone/,'bone'],[/grow|tall|height|puberty/,'grow'],[/myster|guess|riddle|daily/,'daily'],[/quiz|quest|game|test me/,'QUEST']].find(([r])=>r.test(q));
-  if(m){$('#q').value='';if(m[1]==='daily')startMyst();else if(m[1]==='QUEST')startQuest();else startScn(m[1]);return}
+function askLocal(q){q=(q||'').toLowerCase();const m=[[/pizza|food|eat|lunch|digest|burger|meal/,'pizza'],[/run|sprint|exercise|sport|race|jog/,'sprint'],[/cold|sick|virus|flu|germ|fever|sneez/,'cold'],[/water|drink|thirst|pee|urine/,'water'],[/sleep|tired|dream|night|bed/,'sleep'],[/cut|bleed|scab|wound|scrape/,'cut'],[/candy|sugar|sweet|soda|chocolate|insulin/,'candy'],[/scare|afraid|fear|adrenaline|horror|panic/,'scared'],[/breath|hold|underwater|oxygen/,'breath'],[/break|broke|fractur|cast|bone/,'bone'],[/grow|tall|height|puberty/,'grow'],[/myster\w* organ|who am i/,'ORGANS'],[/myster|guess|riddle|daily/,'daily'],[/quiz|quest|game|test me/,'QUEST']].find(([r])=>r.test(q));
+  if(m){$('#q').value='';if(m[1]==='daily')startMyst();else if(m[1]==='QUEST')startQuest();else if(m[1]==='ORGANS')startOrgans();else startScn(m[1]);return}
   // organ name search
   const hit=Object.entries(INFO).find(([k,v])=>q&&q.includes(v.n.toLowerCase().split(' ')[0]));if(hit){const k=Object.keys(DATA.outlines).find(x=>(ALIAS[x]||x)===hit[0]);if(k){const o=DATA.outlines[k];setFocus(hit[1].s);select(k);focusOn(o.cx,o.cy,3);$('#q').value='';return}}
   feed('nervous','Not in the prototype yet','This prototype knows 11 missions (try pizza, candy, a cut, a scare or a broken bone), names organs, or say quiz. In the full game, Claude will answer anything and draw it on the map.')}
@@ -957,7 +957,10 @@ function startMyst(ago=0){endQuest(true);endScn(true);if(mic)micClose();const da
   SCN.daily=mystScn(m);document.body.classList.add('myst');
   const q=$('#q');q.value='';
   startScn('daily');
+  mystPoints(0);if(myst.done)mystPoints(myst.stars);
   if(myst.done)mystEnd();else{mystAskBar(true);if(matchMedia('(pointer:fine)').matches)q.focus()}}
+// points: 0 stars for playing, 1 to 5 for solving (the rules keep it to once a day)
+const mystPoints=n=>BKGAME.event(myst.ago?'past':'daily',myst.day,n?(n>3?2:1):0);
 function mystAskBar(on){const q=$('#q');q.placeholder=on?'Type your guess':ASK_HINT;q.setAttribute('aria-label',on?'Your guess: what is the body doing?':ASK_LABEL);$('#ask button').textContent=on?'Guess':'Ask'}
 function mystOff(){st.vis=myst.vis;myst=null;$('#stDots').style.visibility='';mystAskBar(false);$('#q').value='';$('#stPick').innerHTML='';$('#stNext').hidden=$('#stBack').disabled=false;$('#stBack').textContent='Back';document.body.classList.remove('myst')}
 const mystStars=()=>Math.max(1,5-(myst.shown-1)-myst.lost-(myst.picks?1:0));
@@ -995,7 +998,7 @@ function mystGuess(q){const m=myst;q=q.trim();if(!q)return;const inp=$('#q');inp
   if(near){mystNote(near[1]);return}
   m.lost++;mystSave();const g=q.length>40?q.slice(0,40)+'…':q;
   mystNote(`“${g}” is not it. ${m.shown<c5()?'Try again, or get the next clue.':m.picks?'Try one of the choices.':'Try again, or ask for choices.'}`)}
-function mystWin(){const m=myst;m.stars=mystStars();m.done=true;m.shown=c5();m.note='';mystSave();mystBadge();$('#q').blur();mystEnd()}
+function mystWin(){const m=myst;m.stars=mystStars();m.done=true;m.shown=c5();m.note='';mystSave();mystBadge();$('#q').blur();mystEnd();mystPoints(m.stars)}
 // the answer: every organ that took part lights up together
 function mystEnd(){const m=myst;m.view='end';mystAskBar(false);bolus=null;burst=null;flowMul=1;heatMul=1;st.scnSpd=0;resetVitals();
   const steps=SCN.daily.steps,sys=[...new Set(steps.map(p=>p.sys))],n=mystStreak();
@@ -1003,6 +1006,7 @@ function mystEnd(){const m=myst;m.view='end';mystAskBar(false);bolus=null;burst=
   mystChips([...sys.map(s=>[S[s].name,S[s].c]),...(!m.ago&&n>1?[[`${n} days in a row`,'var(--accent)']]:[])]);
   $('#stPick').innerHTML='';$('#stHelp').hidden=true;
   $('#stNote').textContent=m.ago?'':'A new mystery arrives tomorrow.';
+  if(!m.ago){const b=document.createElement('button');b.className='btn';b.textContent='Share';b.onclick=()=>BKGAME.share(b,m.stars);$('#stNote').append(b)}
   $('#stDots').style.visibility='hidden';
   $('#stBack').disabled=false;$('#stBack').textContent='See the clues';
   $('#stNext').hidden=m.ago>=MYST_BACK;$('#stNext').textContent=m.ago?'Play an earlier one':"Play yesterday's";
@@ -1039,13 +1043,13 @@ function bbox(k){if(BB[k])return BB[k];const n=(DATA.outlines[k].d.match(/-?[\d.
 function questView(sys){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const keys=[...new Set(QUEST.filter(q=>q[2]===sys).flatMap(q=>q[1]))];for(const k of keys){if(!DATA.outlines[k])continue;const b=bbox(k);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3])}
   if(x1<x0)return fit();const z=Math.max(1,Math.min(3.2,985/(y1-y0+120),420/(x1-x0+120)));focusOn((x0+x1)/2,(y0+y1)/2,z)}
 // forgiving pick for the quest: if the click misses, look in rings around it
-function pickNear(sx,sy){let k=pick(sx,sy);if(k&&DATA.outlines[k].g!=='integumentary')return k;for(const r of [7,14,22])for(let a=0;a<12;a++){const kk=pick(sx+r*Math.cos(a*Math.PI/6),sy+r*Math.sin(a*Math.PI/6));if(kk&&DATA.outlines[kk].g!=='integumentary')return kk}return null}
+function pickNear(sx,sy){if(st.quest?.organs)return organAt(sx,sy);let k=pick(sx,sy);if(k&&DATA.outlines[k].g!=='integumentary')return k;for(const r of [7,14,22])for(let a=0;a<12;a++){const kk=pick(sx+r*Math.cos(a*Math.PI/6),sy+r*Math.sin(a*Math.PI/6));if(kk&&DATA.outlines[kk].g!=='integumentary')return kk}return null}
 function startQuest(){endScn(true);clearTimeout(questT);const qs=[...QUEST].sort(()=>Math.random()-.5).slice(0,10);
   let best=0;try{best=+localStorage.getItem('bk3q')||0}catch(e){}
   st.quest={qs,i:0,score:0,streak:0,best,tries:0,res:[],lock:false};
   if(st.web){st.web=false;$('#webBtn').setAttribute('aria-pressed',false);$('#webBtn span').textContent='Show connections'}
   document.querySelectorAll('.ms').forEach(b=>b.classList.toggle('on',b.dataset.scn==='QUEST'));
-  $('#story').classList.add('show');document.body.classList.add('scn','quest');feedEl.innerHTML='';showQ()}
+  $('#story').classList.add('show');document.body.classList.add('scn','quest');feedEl.innerHTML='';BKGAME.hold(true);showQ()}
 function questHud(){const q=st.quest;$('#stTok').style.display='flex';
   $('#stTok').innerHTML=`<span class="chip" style="--c:var(--accent)"><i></i><b style="font-weight:600">Score</b>&nbsp;${q.score}</span><span class="chip" style="--c:#ffb15c"><i></i><b style="font-weight:600">Streak</b>&nbsp;×${q.streak}</span><span class="chip" style="--c:#58e39b"><i></i><b style="font-weight:600">Best</b>&nbsp;${q.best}</span>`;
   $('#stDots').innerHTML=q.qs.map((_,i)=>`<i class="${q.res[i]===1?'ok':q.res[i]===0?'no':i===q.i?'on':''}"></i>`).join('')}
@@ -1053,20 +1057,74 @@ function showQ(){const q=st.quest,[txt,keys,sys]=q.qs[q.i];q.tries=0;q.lock=fals
   st.focus=sys;st.vis.add(sys);st.hl=[];st.sel=null;renderRail();renderDossier();questView(sys);
   $('#stMeta').textContent=`Quest · question ${q.i+1} of ${q.qs.length}`;$('#stTitle').textContent=txt;
   $('#stText').textContent=`Hint: ${S[sys].name} system.${q.i===0?' Point at an organ until it lights up, then click.':''}`;$('#stNext').textContent='Skip';questHud()}
-function questAnswer(k){const q=st.quest;if(!q||q.lock||q.i>=q.qs.length)return;const [txt,keys,sys]=q.qs[q.i];
+function questAnswer(k){if(st.quest?.organs)return organAnswer(k);const q=st.quest;if(!q||q.lock||q.i>=q.qs.length)return;const [txt,keys,sys]=q.qs[q.i];
   if(!k){$('#stText').textContent='Click right on an organ. Zoom in with the mouse wheel if it is small.';return}
-  if(keys.includes(k)){q.lock=true;const first=q.tries===0;q.streak=first?q.streak+1:0;const pts=first?100*q.streak:50;q.score+=pts;q.res[q.i]=first?1:0;
+  if(keys.includes(k)){q.lock=true;const first=q.tries===0;q.streak=first?q.streak+1:0;const pts=first?100*q.streak:50;q.score+=pts;q.res[q.i]=first?1:0;BKGAME.event('quest');BKGAME.event('quest','',first?2:1);
     st.hl=[k];select(k);$('#stText').textContent=`Right! That's the ${oname(k)}. +${pts}${first&&q.streak>1?` (streak ×${q.streak})`:''}`;questHud();questT=setTimeout(nextQ,1700)}
   else{q.tries++;q.streak=0;st.hl=[k];select(k);
-    if(q.tries>=2){q.lock=true;q.res[q.i]=0;st.hl=[keys[0]];select(keys[0]);const o=DATA.outlines[keys[0]];focusOn(o.cx,o.cy,2.6);$('#stText').textContent=`That's the ${oname(k)}. The answer is the ${oname(keys[0])}, shown on the map.`;questHud();questT=setTimeout(nextQ,2600)}
+    if(q.tries>=2){q.lock=true;q.res[q.i]=0;BKGAME.event('quest');st.hl=[keys[0]];select(keys[0]);const o=DATA.outlines[keys[0]];focusOn(o.cx,o.cy,2.6);$('#stText').textContent=`That's the ${oname(k)}. The answer is the ${oname(keys[0])}, shown on the map.`;questHud();questT=setTimeout(nextQ,2600)}
     else{$('#stText').textContent=`That's the ${oname(k)}. Try once more.`;questHud()}}}
 function nextQ(){const q=st.quest;if(!q)return;clearTimeout(questT);if(q.i<q.qs.length&&q.res[q.i]===undefined){q.res[q.i]=0;q.streak=0}q.i++;
-  if(q.i>=q.qs.length){q.lock=true;const right=q.res.filter(x=>x===1).length;const nb=q.score>q.best;if(nb){q.best=q.score;try{localStorage.setItem('bk3q',q.score)}catch(e){}}
+  if(q.i>=q.qs.length){BKGAME.hold(false);q.lock=true;const right=q.res.filter(x=>x===1).length;const nb=q.score>q.best;if(nb){q.best=q.score;try{localStorage.setItem('bk3q',q.score)}catch(e){}}
     st.hl=[];st.sel=null;st.focus=null;renderRail();renderDossier();fit();
     $('#stMeta').textContent='Quest complete';$('#stTitle').textContent=nb?`New best: ${q.score} points!`:`${q.score} points`;
     $('#stText').textContent=`${right} of ${q.qs.length} on the first try. ${right>=9?'Future doctor!':right>=6?'Nice work. Play again to beat your best.':'Try a mission to learn more, then play again.'}`;$('#stNext').textContent='Play again';questHud();return}
   showQ()}
-function endQuest(silent){clearTimeout(questT);if(!st.quest)return;st.quest=null;st.hl=[];$('#story').classList.remove('show');document.body.classList.remove('scn','quest');document.querySelectorAll('.ms').forEach(b=>b.classList.remove('on'));if(!silent){st.focus=null;st.sel=null;renderRail();renderDossier();fit()}}
+function endQuest(silent){clearTimeout(questT);if(!st.quest)return;if(st.quest.vis)st.vis=st.quest.vis;st.quest=null;$('#stNext').hidden=false;BKGAME.hold(false);st.hl=[];$('#story').classList.remove('show');document.body.classList.remove('scn','quest');document.querySelectorAll('.ms').forEach(b=>b.classList.remove('on'));if(!silent){st.focus=null;st.sel=null;renderRail();renderDossier();fit()}}
+
+// ================= MYSTERY ORGANS =================
+// "Who am I?" Five organs in a round, three clues each, from organ-mysteries.js. The player clicks the organ on the map.
+// A challenge between friends is the same round with a shared seed, so both get the same organs.
+const ORG_VIS=['circulatory','respiratory','digestive','urinary','nervous','endocrine','immune','sensory'];
+function shuffled(n,seed){const a=[...Array(n).keys()];let x=seed>>>0;const rnd=()=>{x=(x+0x6D2B79F5)>>>0;let t=Math.imul(x^x>>>15,1|x);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startOrgans(duel){endQuest(true);endScn(true);if(mic)micClose();
+  const n=BKRULES.ORGANS_PER_ROUND;let ids;
+  if(duel)ids=shuffled(ORGANS.length,duel.seed).slice(0,n);
+  else{let seen=[];try{seen=JSON.parse(localStorage.getItem('bkOrgans'))||[]}catch(e){} // new ones first, then around again
+    const mix=shuffled(ORGANS.length,Math.random()*2**31);ids=mix.filter(i=>!seen.includes(i));if(ids.length<n){seen=[];ids=[...ids,...mix.filter(i=>!ids.includes(i))]}
+    ids=ids.slice(0,n);try{localStorage.setItem('bkOrgans',JSON.stringify([...seen,...ids]))}catch(e){}}
+  st.quest={organs:ids.map(i=>ORGANS[i]),i:0,left:3,got:[],lock:false,duel,vis:new Set(st.vis)};
+  if(st.web){st.web=false;$('#webBtn').setAttribute('aria-pressed',false);$('#webBtn span').textContent='Show connections'}
+  document.querySelectorAll('.ms').forEach(b=>b.classList.toggle('on',b.dataset.scn==='ORGANS'));
+  $('#story').classList.add('show');document.body.classList.add('scn','quest');feedEl.innerHTML='';BKGAME.hold(true);organShow()}
+const organStars=n=>`<span class="stars" role="img" aria-label="${n} of 3 stars">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
+function organHud(){const q=st.quest;$('#stTok').style.display='flex';const s=q.got.reduce((a,b)=>a+b,0);
+  $('#stTok').innerHTML=`<span class="chip" style="--c:#ffd166"><i></i><b style="font-weight:600">Stars</b>&nbsp;${s} of ${q.organs.length*3}</span>`;
+  $('#stDots').innerHTML=q.organs.map((_,i)=>`<i class="${i<q.got.length?(q.got[i]?'ok':'no'):i===q.i?'on':''}"></i>`).join('')}
+function organClues(note){const q=st.quest,o=q.organs[q.i],shown=Math.min(3,4-q.left);
+  $('#stMeta').innerHTML=`${q.duel?'Challenge':'Mystery organ'} ${q.i+1} of ${q.organs.length} ${organStars(q.left)}`;$('#stTitle').textContent='Who am I?';
+  $('#stText').innerHTML=o.clues.slice(0,shown).map(t=>`<span class="cl">${t}</span>`).join('');
+  if(note){const n=document.createElement('b');n.textContent=note;$('#stText').prepend(n)}
+  $('#stNext').hidden=false;$('#stNext').textContent=q.left>1?'Next clue':'Show me';organHud()}
+function organShow(){const q=st.quest;q.left=3;q.lock=false;st.focus=null;st.vis=new Set(ORG_VIS);st.hl=[];st.sel=null;renderRail();renderDossier();
+  organClues(q.i===0?'Click the organ on the body.':'');organView()}
+const organView=()=>focusOn(200,280,1.75); // head to hips, in the space the card leaves
+function organWrong(note){const q=st.quest,o=q.organs[q.i];q.left--;
+  if(!q.left){organDone(0,note);return}
+  if(q.left===1){st.focus=o.sys;st.hl=[];renderRail();renderDossier();const b=bbox(o.keys[0]);focusOn(200,Math.max(150,Math.min(520,(b[1]+b[3])/2)),1.7);note=`${note} It is in the ${S[o.sys].name.toLowerCase()} system.`.trim()}
+  organClues(note);if(q.left===2)organView()}
+// only organs from the list can be picked, the smallest one under the pointer first
+function organAt(sx,sy){const keys=[...new Set(ORGANS.filter(o=>!st.focus||o.sys===st.focus).flatMap(o=>o.keys))].filter(k=>PATHS[k]).sort((a,b)=>DATA.outlines[a].area-DATA.outlines[b].area);ctx.setTransform(1,0,0,1,0,0);
+  for(const r of [0,6,12,18])for(let a=0;a<(r?12:1);a++){const [x,y]=iwp(...s2w(sx+r*Math.cos(a*Math.PI/6),sy+r*Math.sin(a*Math.PI/6)));const k=keys.find(k=>ctx.isPointInPath(PATHS[k],x,y));if(k)return k}return null}
+function organAnswer(k){const q=st.quest;if(!q||q.lock||q.i>=q.organs.length)return;const o=q.organs[q.i];
+  if(!k){organClues('Point at an organ until it lights up, then click.');return}
+  if(o.keys.includes(k))return organDone(q.left);
+  organWrong(`Not the ${oname(k).toLowerCase()}.`)}
+function organDone(stars,note=''){const q=st.quest,o=q.organs[q.i],k=o.keys[0],b=bbox(k);q.lock=true;q.got[q.i]=stars;
+  BKGAME.event('organ');if(stars)BKGAME.event('organ','',stars===3?2:1);
+  st.focus=null;st.hl=o.keys;st.sel=k;renderRail();renderDossier();focusOn((b[0]+b[2])/2,(b[1]+b[3])/2,Math.max(1.2,Math.min(3,600/(b[3]-b[1]+140))));
+  $('#stMeta').innerHTML=`${q.duel?'Challenge':'Mystery organ'} ${q.i+1} of ${q.organs.length} ${organStars(stars)}`;
+  $('#stTitle').textContent=`${stars?'Yes! ':''}${stars?'I am':'I was'} the ${oname(k).toLowerCase()}`;$('#stText').textContent=`${note} ${o.why}`.trim();
+  $('#stNext').hidden=false;$('#stNext').textContent=q.i===q.organs.length-1?'See my score':'Next organ';organHud()}
+function organNext(){const q=st.quest;
+  if(q.i>=q.organs.length){if(q.duel){const d=q.duel,s=q.got.reduce((a,b)=>a+b,0);endQuest();BKGAME.duelDone(d.id,s)}else startOrgans();return}
+  if(!q.lock){organWrong('');return}
+  q.i++;if(q.i<q.organs.length){organShow();return}
+  const s=q.got.reduce((a,b)=>a+b,0),max=q.organs.length*3;st.hl=[];st.sel=null;st.focus=null;st.vis=new Set(ORG_VIS);renderRail();renderDossier();fit();if(!q.duel)BKGAME.hold(false);
+  $('#stMeta').textContent=q.duel?`Challenge with ${q.duel.name}`:'Mystery organs';$('#stTitle').textContent=`${s} of ${max} stars`;
+  $('#stText').textContent=q.duel?'Now see how your friend did.':s===max?'Perfect! You needed only the first clue every time.':s>=max*.6?'Great work. Fewer clues give more points.':'Play again. New organs are waiting, and every round gives points.';
+  $('#stNext').textContent=q.duel?'See the result':'Play again';organHud()}
+window.BKMAP={organs:startOrgans};
 // go
 boot().catch(err=>{loadTxt.textContent='Could not load the anatomy files. Try reloading.';console.error(err)});
 }
