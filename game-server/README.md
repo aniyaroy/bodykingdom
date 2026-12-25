@@ -16,7 +16,7 @@ There is no chat and no search for players. Two people become friends only when 
 
 ## Set it up
 
-1. **Google.** In the [Google Cloud console](https://console.cloud.google.com/auth/clients), make a project, then create a client of type **Web application**. Under **Authorized JavaScript origins**, add `https://bodykingdom.org` (and `http://localhost` plus `http://localhost:8000` for testing). Copy the **Client ID**. It is not a secret. The client secret is not needed, so do not copy it anywhere. While the app is in testing, only the test users you list can sign in.
+1. **Google.** In the [Google Cloud console](https://console.cloud.google.com/auth/clients), make a project, then create a client of type **Web application**. Under **Authorized JavaScript origins**, add `https://bodykingdom.org` (and `http://localhost` plus `http://localhost:8000` for testing). Copy the **Client ID**. It is not a secret. The client secret is not needed, so do not copy it anywhere.
 2. **Server.** In this folder:
 
    ```

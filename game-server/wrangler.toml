@@ -4,7 +4,7 @@ compatibility_date = "2026-12-01"
 
 [vars]
 # The Client ID of the Google sign-in (see README.md). It is not a secret.
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "200262980792-jttqlbr7p40hmcnu63j65gr3olhem8m6.apps.googleusercontent.com"
 # "yes": a new player needs a code from somebody who already plays (the first player does not). "no": anyone can join.
 INVITE_ONLY = "yes"
 
