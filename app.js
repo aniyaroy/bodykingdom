@@ -504,7 +504,7 @@ $('#sys').addEventListener('click',e=>{const f=e.target.closest('[data-focus]'),
   if(f){const id=f.dataset.focus;setFocus(st.focus===id?null:id)}});
 function setFocus(id,keepWeb){st.micList=false;st.focus=id;if(id)st.vis.add(id);if(st.web&&!keepWeb)webHot=id;st.sel=null;renderRail();renderDossier();
   if(id&&!st.web&&!st.scn){const s=S[id];const zoomMap={circulatory:1,respiratory:2,digestive:1.8,nervous:1,sensory:3.2,endocrine:1.2,immune:1.6,lymphatic:1,urinary:1.9,skeletal:1,muscular:1,integumentary:1,reproductive:2.4};const z=zoomMap[id]||1;z>1.05?focusOn(s.hub[0],s.hub[1],z):fit()}
-  if(id){const links=LINKS.filter(l=>l[0]===id||l[1]===id);feed(id,S[id].name+' system',`Connected to ${links.length} other systems.`)}}
+  if(id){BKSOUND.body(id);const links=LINKS.filter(l=>l[0]===id||l[1]===id);feed(id,S[id].name+' system',`Connected to ${links.length} other systems.`)}}
 function select(k){st.sel=k;if(k)st.micList=false;renderDossier()}
 const bars=(st)=>st.map(([a,b,p])=>`<div class="st"><span>${a}</span><b>${b}</b><u style="--p:${Math.round(p*100)}%"></u></div>`).join('');
 const depthRow=(cur)=>`<div class="hd">Zoom level</div><div class="depth">${['Body','System','Organ','Tissue','Cells'].map((d,i)=>`<button ${i===cur?'aria-current="true"':''} data-depth="${i}">${d}</button>`).join('')}</div>`;
@@ -798,7 +798,7 @@ function micOpen(k,x,y){fitC=computeFit();const id=micFor(k),m=MICRO[id];const z
   const ft=Math.max(.62,Math.min(1,(W/2-4)/(half*z1*1.04*Math.max(-m.c.box[0],m.c.box[1]))));
   mic={k,id,m,x,y,h:half,ft,bx:Math.max(-m.c.box[0],m.c.box[1]),z0:fitS*MIC_IN,z1,z2:z1/m.cl*ft,t1:0,t2:0,lvl:0,cx:x+m.at[0]*half,cy:y-m.at[1]*half};
   mic.zc=z1*Math.min(1.7,Math.sqrt(mic.z2/z1));mic.max=mic.z2/ft*2.2;st.sel=k;st.hover=null;tip.style.display='none';micLoad(id);micLoad(id+'-cells');document.body.classList.add('mic');renderMicBar();renderDossier()}
-function micClose(){if(!mic)return;mic=null;st.micOpen=false;document.body.classList.remove('mic');renderDossier()}
+function micClose(){if(!mic)return;mic=null;BKSOUND.depth(0);st.micOpen=false;document.body.classList.remove('mic');renderDossier()}
 // called whenever the zoom target grows: opens a tissue view when it is close enough
 function micTry(sx,sy){if(mic||st.web||st.scn||st.quest||tgt.s<fitS*MIC_IN)return;let k=pick(sx,sy);
   // over a gap: use the closest structure around the pointer
@@ -816,7 +816,7 @@ function micClamp(c){const t1=sstep(mic.z0,mic.z1,c.s),t2=sstep(mic.zc,mic.z2,c.
   const f=(v,m,half,asp,lim)=>{let r=h*asp-half;r+=(Math.min(r,lim*q)-r)*t2;const w=r>0?Math.max(m-r,Math.min(m+r,v)):m;return v+(w-v)*t1};c.x=f(c.x,mx,W/2/c.s,MIC_ASP,mic.bx*.6);c.y=f(c.y,my,H/2/c.s,1,.35);return [t1,t2]}
 function micStep(){if(!mic)return;if(cam.s<mic.z0*.98&&tgt.s<mic.z0){micClose();return}
   micClamp(tgt);[mic.t1,mic.t2]=micClamp(cam);const l=mic.t1<.5?0:mic.t2<.5?3:4;
-  if(l!==mic.lvl){mic.lvl=l;renderDossier();renderMicBar();if(l)feed(micSys(mic.k),mic.m[l===3?'t':'c'].n,l===3?'Keep zooming to see its cells.':'You are down at the cells.')}}
+  if(l!==mic.lvl){BKSOUND.play(l<mic.lvl?'rise':l===4?'cells':'tissue',0,.6);if(l===3&&!mic.lvl)setTimeout(()=>mic&&BKSOUND.body(micSys(mic.k)),500);BKSOUND.depth([0,0,0,.45,1][l]);mic.lvl=l;renderDossier();renderMicBar();if(l)feed(micSys(mic.k),mic.m[l===3?'t':'c'].n,l===3?'Keep zooming to see its cells.':'You are down at the cells.')}}
 const micReady=()=>mic&&micImg[mic.id]?.ok;
 function drawMicro(now){const a=micImg[mic.id],b=micImg[mic.id+'-cells'];if(!a?.ok||mic.t1<=0)return;
   ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);const [sx,sy]=w2s(mic.x,mic.y);
@@ -882,10 +882,10 @@ cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerI
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));tgt.x=drag.cx-dx/cam.s;tgt.y=drag.cy-dy/cam.s;cam.x=tgt.x;cam.y=tgt.y;return}
   if(st.web)return;if(mic){st.hover=null;cv.classList.remove('hot');tip.style.display='none';return}const k=st.quest?pickNear(e.clientX,e.clientY):pick(e.clientX,e.clientY);st.hover=k;cv.classList.toggle('hot',!!k);
   if(k&&!st.quest){const o=DATA.outlines[k];const key=ALIAS[k]||k;const sid=INFO[key]?.s||Object.keys(S).find(i=>S[i].layer===o.g);tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';tip.innerHTML=`<b>${INFO[key]?.n||o.label.replace(/ \((L|R)\)$/,'')}</b><span>${S[sid]?.name||''}</span>`}else tip.style.display='none'});
-const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size===0){cv.classList.remove('drag');if(drag&&moved<5&&!st.web&&!mic){const k=pick(e.clientX,e.clientY);if(st.quest){questAnswer(pickNear(e.clientX,e.clientY));drag=null;return}select(k);if(k){const o=DATA.outlines[k];const key=ALIAS[k]||k;feed(INFO[key]?.s||'circulatory',INFO[key]?.n||o.label,'Selected. See the card on the right.')}}drag=null}};
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size===0){cv.classList.remove('drag');if(drag&&moved<5&&!st.web&&!mic){const k=pick(e.clientX,e.clientY);if(st.quest){questAnswer(pickNear(e.clientX,e.clientY));drag=null;return}select(k);if(k){BKSOUND.body(micSys(k));const o=DATA.outlines[k];const key=ALIAS[k]||k;feed(INFO[key]?.s||'circulatory',INFO[key]?.n||o.label,'Selected. See the card on the right.')}}drag=null}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{tip.style.display='none';st.hover=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
-function zoomAt(sx,sy,f){const [wx,wy]=s2w(sx,sy);const ns=Math.max(fitS*.6,Math.min(mic?mic.max:fitS*8,tgt.s*f));tgt.x=wx-(sx-W/2)/ns;tgt.y=wy-(sy-H/2)/ns;tgt.s=ns;if(f>1)micTry(sx,sy)}
+function zoomAt(sx,sy,f){const [wx,wy]=s2w(sx,sy);const ns=Math.max(fitS*.6,Math.min(mic?mic.max:fitS*8,tgt.s*f));tgt.x=wx-(sx-W/2)/ns;tgt.y=wy-(sy-H/2)/ns;tgt.s=ns;BKSOUND.zoom(ns/fitS);if(f>1)micTry(sx,sy)}
 
 // ================= MINIMAP =================
 const mini=$('#mini'),mx=mini.getContext('2d');
@@ -894,7 +894,7 @@ setInterval(()=>{if(!RAW.integumentary||getComputedStyle(mini).display==='none')
 
 // ================= SCENARIOS =================
 let autoT=null;
-function startScn(k){endQuest(true);endScn(true);st.scn=k;st.step=0;const s=SCN[k];document.querySelectorAll('.ms').forEach(b=>b.classList.toggle('on',b.dataset.scn===k));
+function startScn(k){BKSOUND.play('start');endQuest(true);endScn(true);st.scn=k;st.step=0;const s=SCN[k];document.querySelectorAll('.ms').forEach(b=>b.classList.toggle('on',b.dataset.scn===k));
   $('#stTok').innerHTML=s.tokens.map(([a,b,c])=>`<span class="chip" style="--c:${c}"><i></i><b style="font-weight:600">${a}</b>&nbsp;${b}</span>`).join('');
   $('#stDots').innerHTML=s.steps.map(()=>'<i></i>').join('');$('#story').classList.add('show');document.body.classList.add('scn');if(st.web){st.web=false;$('#webBtn').setAttribute('aria-pressed',false);$('#webBtn span').textContent='Show connections'}resetVitals();showStep();if(!myst)feed(s.sys,'Mission started',s.name)}
 function showStep(){const s=SCN[st.scn],p=s.steps[st.step];
@@ -905,8 +905,8 @@ function showStep(){const s=SCN[st.scn],p=s.steps[st.step];
   focusOn(p.f[0],p.f[1],p.f[2]);flowMul=p.spd||1;st.scnSpd=p.spd;heatMul=p.heat||1;virus=p.virus||0;
   if(p.r&&ROUTES[p.r])bolus={R:ROUTES[p.r],t0:performance.now()+500,d:Math.max(2200,ROUTES[p.r].L*28),c:s.tokens[0]?.[2]||S[sys].c};else bolus=p.r===null&&st.step===0?{p:[200,112],t0:performance.now(),d:1,c:s.tokens[0]?.[2]||S[sys].c}:null;
   if(p.burst)burst={r:p.burst,rev:!!p.brev,t0:performance.now(),c:s.sys==='digestive'?'#ffe08a':S[sys].c};else burst=null;
-  applyFx(p.fx);if(myst)return;feed(sys,p.t,p.x.split('. ')[0]+'.');if(st.auto)armAuto()}
-function step(d){const s=SCN[st.scn];if(!s)return;if(d>0&&st.step===s.steps.length-1){BKGAME.event('mission',st.scn);feed(s.sys,'Mission complete',s.name+'. Try another one.');endScn();return}
+  applyFx(p.fx);if(st.step)BKSOUND.body(sys);if(myst)return;feed(sys,p.t,p.x.split('. ')[0]+'.');if(st.auto)armAuto()}
+function step(d){const s=SCN[st.scn];if(!s)return;if(d>0&&st.step===s.steps.length-1){BKSOUND.play('done');BKGAME.event('mission',st.scn);feed(s.sys,'Mission complete',s.name+'. Try another one.');endScn();return}
   if(d<0)applyFx(s.steps[st.step].fx,-1);st.step=Math.max(0,Math.min(s.steps.length-1,st.step+d));showStep()}
 function armAuto(){clearTimeout(autoT);autoT=setTimeout(()=>{if(st.scn&&st.auto)step(1)},6500)}
 function endScn(silent){clearTimeout(autoT);if(st.scn==='daily')mystOff();feedEl.innerHTML='';st.scn=null;st.hl=[];bolus=null;burst=null;virus=0;flowMul=1;heatMul=1;st.scnSpd=0;$('#story').classList.remove('show');document.body.classList.remove('scn');document.querySelectorAll('.ms').forEach(b=>b.classList.remove('on'));if(!silent){resetVitals();st.focus=null;renderRail();renderDossier();fit()}}
@@ -987,7 +987,7 @@ function mystReplay(){st.step=0;resetVitals();showStep()}
 function mystChoices(){const m=myst;if(!m||m.done||m.picks)return;const right=cap(m.m.answer),at=m.day%4;m.picks=[...m.m.no];m.picks.splice(at,0,right);m.note='One of these is right.';mystSave();mystRefit()}
 // the card changed height, so frame the organs again without replaying the clue's effects
 function mystRefit(){mystCard();const p=SCN.daily.steps[st.step];focusOn(...p.f)}
-function mystPick(i){const m=myst;if(!m||m.done||!m.picks||m.out.includes(i))return;if(m.picks[i]===cap(m.m.answer))return mystWin();m.out.push(i);m.lost++;mystSave();mystNote(`Not ${m.picks[i][0].toLowerCase()+m.picks[i].slice(1)}. Look at the clues again.`)}
+function mystPick(i){const m=myst;if(!m||m.done||!m.picks||m.out.includes(i))return;if(m.picks[i]===cap(m.m.answer))return mystWin();BKSOUND.play('wrong');m.out.push(i);m.lost++;mystSave();mystNote(`Not ${m.picks[i][0].toLowerCase()+m.picks[i].slice(1)}. Look at the clues again.`)}
 // ---- checking a typed guess ----
 function editDist(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const r=[i];for(let j=1;j<=b.length;j++)r[j]=Math.min(p[j]+1,r[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=r}return p[b.length]}
 const mystWord=(w,t)=>t.startsWith(w)||(w.length>=5&&[w.length-1,w.length,w.length+1].some(n=>t.length>=n&&t[0]===w[0]&&editDist(t.slice(0,n),w)<=1));
@@ -995,10 +995,10 @@ function mystHas(list,guess){const ts=guess.toLowerCase().replace(/['’]/g,'').
 function mystGuess(q){const m=myst;q=q.trim();if(!q)return;const inp=$('#q');inp.value='';
   if(mystHas(m.m.ok,q))return mystWin();
   const near=m.m.near.find(([w])=>mystHas(w,q));
-  if(near){mystNote(near[1]);return}
-  m.lost++;mystSave();const g=q.length>40?q.slice(0,40)+'…':q;
+  if(near){BKSOUND.play('close');mystNote(near[1]);return}
+  BKSOUND.play('wrong');m.lost++;mystSave();const g=q.length>40?q.slice(0,40)+'…':q;
   mystNote(`“${g}” is not it. ${m.shown<c5()?'Try again, or get the next clue.':m.picks?'Try one of the choices.':'Try again, or ask for choices.'}`)}
-function mystWin(){const m=myst;m.stars=mystStars();m.done=true;m.shown=c5();m.note='';mystSave();mystBadge();$('#q').blur();mystEnd();mystPoints(m.stars)}
+function mystWin(){const m=myst;BKSOUND.play('solved');m.stars=mystStars();m.done=true;m.shown=c5();m.note='';mystSave();mystBadge();$('#q').blur();mystEnd();mystPoints(m.stars)}
 // the answer: every organ that took part lights up together
 function mystEnd(){const m=myst;m.view='end';mystAskBar(false);bolus=null;burst=null;flowMul=1;heatMul=1;st.scnSpd=0;resetVitals();
   const steps=SCN.daily.steps,sys=[...new Set(steps.map(p=>p.sys))],n=mystStreak();
@@ -1059,13 +1059,13 @@ function showQ(){const q=st.quest,[txt,keys,sys]=q.qs[q.i];q.tries=0;q.lock=fals
   $('#stText').textContent=`Hint: ${S[sys].name} system.${q.i===0?' Point at an organ until it lights up, then click.':''}`;$('#stNext').textContent='Skip';questHud()}
 function questAnswer(k){if(st.quest?.organs)return organAnswer(k);const q=st.quest;if(!q||q.lock||q.i>=q.qs.length)return;const [txt,keys,sys]=q.qs[q.i];
   if(!k){$('#stText').textContent='Click right on an organ. Zoom in with the mouse wheel if it is small.';return}
-  if(keys.includes(k)){q.lock=true;const first=q.tries===0;q.streak=first?q.streak+1:0;const pts=first?100*q.streak:50;q.score+=pts;q.res[q.i]=first?1:0;BKGAME.event('quest');BKGAME.event('quest','',first?2:1);
+  if(keys.includes(k)){q.lock=true;const first=q.tries===0;q.streak=first?q.streak+1:0;BKSOUND.play('right',Math.max(0,q.streak-1));const pts=first?100*q.streak:50;q.score+=pts;q.res[q.i]=first?1:0;BKGAME.event('quest');BKGAME.event('quest','',first?2:1);
     st.hl=[k];select(k);$('#stText').textContent=`Right! That's the ${oname(k)}. +${pts}${first&&q.streak>1?` (streak ×${q.streak})`:''}`;questHud();questT=setTimeout(nextQ,1700)}
-  else{q.tries++;q.streak=0;st.hl=[k];select(k);
+  else{q.tries++;q.streak=0;BKSOUND.play(q.tries>=2?'reveal':'wrong');st.hl=[k];select(k);
     if(q.tries>=2){q.lock=true;q.res[q.i]=0;BKGAME.event('quest');st.hl=[keys[0]];select(keys[0]);const o=DATA.outlines[keys[0]];focusOn(o.cx,o.cy,2.6);$('#stText').textContent=`That's the ${oname(k)}. The answer is the ${oname(keys[0])}, shown on the map.`;questHud();questT=setTimeout(nextQ,2600)}
     else{$('#stText').textContent=`That's the ${oname(k)}. Try once more.`;questHud()}}}
 function nextQ(){const q=st.quest;if(!q)return;clearTimeout(questT);if(q.i<q.qs.length&&q.res[q.i]===undefined){q.res[q.i]=0;q.streak=0}q.i++;
-  if(q.i>=q.qs.length){BKGAME.hold(false);q.lock=true;const right=q.res.filter(x=>x===1).length;const nb=q.score>q.best;if(nb){q.best=q.score;try{localStorage.setItem('bk3q',q.score)}catch(e){}}
+  if(q.i>=q.qs.length){BKGAME.hold(false);BKSOUND.play('done');q.lock=true;const right=q.res.filter(x=>x===1).length;const nb=q.score>q.best;if(nb){q.best=q.score;try{localStorage.setItem('bk3q',q.score)}catch(e){}}
     st.hl=[];st.sel=null;st.focus=null;renderRail();renderDossier();fit();
     $('#stMeta').textContent='Quest complete';$('#stTitle').textContent=nb?`New best: ${q.score} points!`:`${q.score} points`;
     $('#stText').textContent=`${right} of ${q.qs.length} on the first try. ${right>=9?'Future doctor!':right>=6?'Nice work. Play again to beat your best.':'Try a mission to learn more, then play again.'}`;$('#stNext').textContent='Play again';questHud();return}
@@ -1109,8 +1109,8 @@ function organAt(sx,sy){const keys=[...new Set(ORGANS.filter(o=>!st.focus||o.sys
 function organAnswer(k){const q=st.quest;if(!q||q.lock||q.i>=q.organs.length)return;const o=q.organs[q.i];
   if(!k){organClues('Point at an organ until it lights up, then click.');return}
   if(o.keys.includes(k))return organDone(q.left);
-  organWrong(`Not the ${oname(k).toLowerCase()}.`)}
-function organDone(stars,note=''){const q=st.quest,o=q.organs[q.i],k=o.keys[0],b=bbox(k);q.lock=true;q.got[q.i]=stars;
+  if(q.left>1)BKSOUND.play('wrong');organWrong(`Not the ${oname(k).toLowerCase()}.`)}
+function organDone(stars,note=''){const q=st.quest,o=q.organs[q.i],k=o.keys[0],b=bbox(k);q.lock=true;q.got[q.i]=stars;BKSOUND.play(stars?'right':'reveal',stars);
   BKGAME.event('organ');if(stars)BKGAME.event('organ','',stars===3?2:1);
   st.focus=null;st.hl=o.keys;st.sel=k;renderRail();renderDossier();focusOn((b[0]+b[2])/2,(b[1]+b[3])/2,Math.max(1.2,Math.min(3,600/(b[3]-b[1]+140))));
   $('#stMeta').innerHTML=`${q.duel?'Challenge':'Mystery organ'} ${q.i+1} of ${q.organs.length} ${organStars(stars)}`;
@@ -1120,7 +1120,7 @@ function organNext(){const q=st.quest;
   if(q.i>=q.organs.length){if(q.duel){const d=q.duel,s=q.got.reduce((a,b)=>a+b,0);endQuest();BKGAME.duelDone(d.id,s)}else startOrgans();return}
   if(!q.lock){organWrong('');return}
   q.i++;if(q.i<q.organs.length){organShow();return}
-  const s=q.got.reduce((a,b)=>a+b,0),max=q.organs.length*3;st.hl=[];st.sel=null;st.focus=null;st.vis=new Set(ORG_VIS);renderRail();renderDossier();fit();if(!q.duel)BKGAME.hold(false);
+  BKSOUND.play('done');const s=q.got.reduce((a,b)=>a+b,0),max=q.organs.length*3;st.hl=[];st.sel=null;st.focus=null;st.vis=new Set(ORG_VIS);renderRail();renderDossier();fit();if(!q.duel)BKGAME.hold(false);
   $('#stMeta').textContent=q.duel?`Challenge with ${q.duel.name}`:'Mystery organs';$('#stTitle').textContent=`${s} of ${max} stars`;
   $('#stText').textContent=q.duel?'Now see how your friend did.':s===max?'Perfect! You needed only the first clue every time.':s>=max*.6?'Great work. Fewer clues give more points.':'Play again. New organs are waiting, and every round gives points.';
   $('#stNext').textContent=q.duel?'See the result':'Play again';organHud()}

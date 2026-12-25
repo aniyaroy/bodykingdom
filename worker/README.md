@@ -32,7 +32,7 @@ Commit and push, and the site uses it within a minute or two.
 
 - `src/catalog.json` lists every organ key, system and route on the map. It's built from `data.json`, so rebuild it if the map changes.
 - The server asks `claude-sonnet-5-6` (low effort, structured JSON output) for a mission that uses only those names. The page checks the answer again and drops anything it doesn't recognize.
-- The server only answers requests from `https://aniyaroy.github.io` and `http://localhost:8000`, limits each visitor to 6 questions a minute, and caps questions at 300 characters.
+- The server only answers requests from `https://bodykingdom.org`, `https://www.bodykingdom.org`, `https://aniyaroy.github.io` and `http://localhost:8000`, limits each visitor to 6 questions a minute, and caps questions at 300 characters.
 - Questions that aren't about the body, or aren't suitable for kids, get a short, friendly redirect instead of a mission.
 
 ## Cost
