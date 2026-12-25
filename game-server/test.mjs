@@ -22,7 +22,7 @@ const u = x => Buffer.from(typeof x === "string" ? x : JSON.stringify(x)).toStri
 const google = async (sub, o = {}) => { const t = u({ alg: "RS256", kid: "test" }) + "." + u({ iss: "https://accounts.google.com", aud: "test-client", sub, exp: Date.now() / 1000 + 600, email: "someone@example.com", ...o }); return t + "." + Buffer.from(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(t))).toString("base64url"); };
 
 await new Promise((ok, no) => run(["d1", "execute", "body-kingdom-game", "--local", "--persist-to", store, "--file", "schema.sql"]).on("close", c => (c ? no(new Error("schema failed")) : ok())));
-const dev = run(["dev", "--port", "8798", "--persist-to", store, "--var", "GOOGLE_CLIENT_ID:test-client", "--var", "GOOGLE_CERTS:http://127.0.0.1:8799/"]);
+const dev = run(["dev", "--port", "8798", "--persist-to", store, "--var", "GOOGLE_CLIENT_ID:test-client", "--var", "INVITE_ONLY:yes", "--var", "GOOGLE_CERTS:http://127.0.0.1:8799/"]);
 let log = ""; dev.stdout.on("data", d => (log += d)); dev.stderr.on("data", d => (log += d));
 const call = async (name, body = {}, token, origin = "http://localhost:8000") => { const r = await fetch("http://127.0.0.1:8798/" + name, { method: "POST", headers: { Origin: origin, "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify(body) }); return { s: r.status, ...(await r.json()) }; };
 try {
@@ -33,7 +33,12 @@ try {
   for (const o of [{ aud: "other" }, { iss: "evil" }, { exp: 1 }]) assert.equal((await call("login", { credential: await google("1", o) })).s, 401);
   const good = await google("1"); assert.equal((await call("login", { credential: good.slice(0, -6) + "AAAAAA" })).s, 401);
   assert.equal((await call("login", { credential: "x" })).s, 401);
-  const a = await call("login", { credential: good, state: { pts: 300, day, wkPts: 300, streak: 2, last: day - 1, c: {} } }), b = await call("login", { credential: await google("2") });
+  const a = await call("login", { credential: good, state: { pts: 300, day, wkPts: 300, streak: 2, last: day - 1, c: {} } });
+  // only the first player can join without an invite
+  assert.equal((await call("login", { credential: await google("2") })).s, 403); assert.equal((await call("login", { credential: await google("2"), invite: "ZZZZZZ" })).s, 403);
+  const guest = await call("login", { credential: await google("3"), invite: a.me.code.toLowerCase() }); assert.ok(guest.isNew); assert.equal(guest.sent[0].id, a.me.id); assert.equal(guest.friends.length, 0);
+  await call("leave", {}, guest.token);
+  const b = await call("login", { credential: await google("2"), invite: a.me.code }); await call("unfriend", { id: a.me.id }, b.token);
   assert.ok(a.isNew && a.token && a.me.state.pts === 300 && BKRULES.nameOk(a.me.name));
   assert.ok(!JSON.stringify(a).includes("example.com") && !JSON.stringify(a).includes("google"));
   const again = await call("login", { credential: await google("1") }); assert.equal(again.isNew, false); assert.equal(again.me.id, a.me.id);
