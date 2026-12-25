@@ -230,7 +230,7 @@ const lift = e => {
   const touch = e.pointerType === 'touch';
   if (st.quest) { answer(hitNear(e.clientX, e.clientY, QUEST[st.quest.order[st.quest.i]][1], touch ? [8, 16, 24] : [6, 12])); return; }
   if (st.scn) return;
-  const h = hitNear(e.clientX, e.clientY, null, touch ? [8, 16] : []); select(h ? h.id : null, h?.point);
+  const h = hitNear(e.clientX, e.clientY, null, touch ? [8, 16] : []); select(h ? h.id : null, h?.point); if (h) BKSOUND.part(h.id);
 };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
 cv.addEventListener('pointerleave', () => { st.hover = null; tip.style.display = 'none'; });
@@ -246,7 +246,7 @@ function zoomBy(f, x, y) {
   const max = twin ? distFor(view.w, view.h) : fitD(), d = Math.max(3.2, Math.min(max, tgt.d * f)), k = d / tgt.d;
   if (k < 1) { const h = x === undefined ? null : hitAt(x, y); if (h) for (const a of 'xyz') tgt[a] += (h.point[a] - tgt[a]) * (1 - k); }
   else { const u = Math.min(1, (d - tgt.d) / Math.max(.01, max - tgt.d)); for (const a of 'xyz') tgt[a] *= 1 - u; }
-  tgt.d = d;
+  tgt.d = d; BKSOUND.zoom(max / d);
 }
 $('#zin').onclick = () => zoomBy(.72); $('#zout').onclick = () => zoomBy(1.4);
 const whole = () => { if (st.scn) endScn(); select(null); };
@@ -324,7 +324,7 @@ function lists() {
 }
 function setKind(k, id = null) {
   if (st.scn) endScn(); if (st.quest) endQuest();
-  if (k !== kind) { st.sel = st.hover = null; view = null; setWords(k); lists(); if (renderer) { useCell(k); makeLabels(); sharpness(); } }
+  if (k !== kind) { BKSOUND.play('cells'); st.sel = st.hover = null; view = null; setWords(k); lists(); if (renderer) { useCell(k); makeLabels(); sharpness(); } }
   select(id);
 }
 function select(id, point) {
@@ -339,7 +339,7 @@ function select(id, point) {
 }
 document.addEventListener('click', e => {
   if (e.target.id === 'dosX') { select(null); return; }
-  const go = e.target.closest('[data-go]'); if (go) { if (st.scn) endScn(); select(go.dataset.go); return; }
+  const go = e.target.closest('[data-go]'); if (go) { if (st.scn) endScn(); select(go.dataset.go); BKSOUND.part(go.dataset.go); return; }
   const kd = e.target.closest('[data-kind]'); if (kd) { if (kd.dataset.kind !== kind) setKind(kd.dataset.kind, PARTS.some(p => p.id === st.sel && fits(p, kd.dataset.kind)) ? st.sel : null); return; }
   const ms = e.target.closest('[data-ms]'); if (ms) { ms.dataset.ms === 'quest' ? startQuest() : startScn(ms.dataset.ms); }
 });
@@ -464,12 +464,13 @@ function drawTags() {
     m.e.style.transform = `translate(${(x + 14).toFixed(1)}px,${(y - 28).toFixed(1)}px)`;
   }
 }
-function startScn(k) { if (st.quest) endQuest(true); st.scn = k; st.sel = null; dossier(); mark(k); document.body.classList.add('scn'); showStep(0); }
+function startScn(k) { if (st.quest) endQuest(true); st.scn = k; st.sel = null; dossier(); mark(k); document.body.classList.add('scn'); BKSOUND.play('start'); showStep(0); }
 function showStep(i) {
   const m = MISSIONS[st.scn]; st.step = i; const [h, x, hl, key] = m.steps[i]; st.hl = hl;
   $('#stMeta').textContent = `${m.n} · stop ${i + 1} of ${m.steps.length}`; $('#stTitle').textContent = h; $('#stText').textContent = x;
   $('#stDots').innerHTML = m.steps.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('');
   $('#stBack').disabled = !i; $('#stNext').textContent = i === m.steps.length - 1 ? 'Finish' : 'Next stop';
+  if (i && hl[0]) BKSOUND.part(hl[0]);
   if (cell) { clearMovers(); const [v, go] = stage(key); view = v; go(); reframe(); }
 }
 function endScn() { clearMovers(); st.scn = null; st.hl = []; mark(null); document.body.classList.remove('scn'); view = null; reframe(); }
@@ -477,7 +478,7 @@ function endScn() { clearMovers(); st.scn = null; st.hl = []; mark(null); docume
 // ================= QUIZ =================
 function startQuest() {
   if (st.scn) endScn(); if (!cell) return;
-  st.sel = null; dossier(); mark('quest'); document.body.classList.add('quest');
+  st.sel = null; dossier(); mark('quest'); document.body.classList.add('quest'); BKSOUND.play('start');
   const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // ten questions, always with the ones that only fit this kind of cell
   const own = [], any = []; QUEST.forEach((q, i) => { if (!q[2]) any.push(i); else if (q[2] === kind) own.push(i); else if (q[2].includes(kind)) any.push(i); });
@@ -490,10 +491,12 @@ function ask() {
   $('#stMeta').textContent = `Organelle quest · question ${q.i + 1} of ${q.order.length}`; $('#stTitle').textContent = QUEST[q.order[q.i]][0]; $('#stText').textContent = `Click the answer on the cell. You can ${cell.flat ? 'zoom in and drag it around' : 'turn it and zoom in'}.`; $('#stNext').textContent = 'Skip';
   view = null; reframe();
 }
+// right answers in a row before this one
+function run() { const r = st.quest.res; let n = 0; while (r[r.length - 1 - n] === 1) n++; return n; }
 function answer(h) {
   const q = st.quest; if (q.done || q.i >= q.order.length || !h) return; const want = QUEST[q.order[q.i]][1];
-  if (want.includes(h.id)) { settle(q.tries ? 0 : 1, `${q.tries ? 'Found it' : 'Yes'}. ${P[want[0]].n}: ${P[want[0]].does}`, want[0], h.point); return; }
-  q.tries++; if (q.tries >= 3) settle(0, `It was here. ${P[want[0]].n}: ${P[want[0]].does}`, want[0]);
+  if (want.includes(h.id)) { BKSOUND.play('right', q.tries ? 0 : run()); settle(q.tries ? 0 : 1, `${q.tries ? 'Found it' : 'Yes'}. ${P[want[0]].n}: ${P[want[0]].does}`, want[0], h.point); return; }
+  q.tries++; BKSOUND.play(q.tries >= 3 ? 'reveal' : 'wrong'); if (q.tries >= 3) settle(0, `It was here. ${P[want[0]].n}: ${P[want[0]].does}`, want[0]);
   else $('#stText').textContent = `That is ${h.id === 'cytoplasm' ? 'the cytoplasm' : P[h.id].n}. Look for this: ${P[want[0]].spot[0]}`;
 }
 function settle(ok, text, id, point) {
@@ -503,11 +506,11 @@ function settle(ok, text, id, point) {
 function nextQ() {
   const q = st.quest; if (q.i >= q.order.length) { startQuest(); return; } if (!q.done) q.res[q.i] = 0; q.i++;
   if (q.i < q.order.length) { ask(); return; }
-  const n = q.res.filter(Boolean).length, best = Math.max(n, +store.get('bkCellBest') || 0); store.set('bkCellBest', best); st.hl = []; dots(); view = null;
+  const n = q.res.filter(Boolean).length, best = Math.max(n, +store.get('bkCellBest') || 0); store.set('bkCellBest', best); BKSOUND.play('done'); st.hl = []; dots(); view = null;
   $('#stMeta').textContent = 'Organelle quest · finished'; $('#stTitle').textContent = `${n} out of ${q.order.length} on the first try`; $('#stText').textContent = `Your best so far is ${best}. Press End to read about the parts, then try again.`; $('#stNext').textContent = 'Play again'; reframe();
 }
 function endQuest() { st.quest = null; st.hl = []; mark(null); document.body.classList.remove('quest'); view = null; reframe(); }
-$('#stNext').onclick = () => { if (st.quest) nextQ(); else if (st.step < MISSIONS[st.scn].steps.length - 1) showStep(st.step + 1); else endScn(); };
+$('#stNext').onclick = () => { if (st.quest) nextQ(); else if (st.step < MISSIONS[st.scn].steps.length - 1) showStep(st.step + 1); else { BKSOUND.play('done'); endScn(); } };
 $('#stBack').onclick = () => { if (st.scn && st.step) showStep(st.step - 1); };
 $('#stClose').onclick = () => { st.quest ? endQuest() : endScn(); };
 
@@ -521,7 +524,7 @@ function frame(now) {
   renderer.render(scene, camera); drawTwin(); drawLabels(); drawTags();
 }
 function start() {
-  showLook();
+  showLook(); BKSOUND.depth(.6); // the same music, heard from inside a cell
   if (!renderer) { // no 3D on this device: the list and the facts still work
     document.body.classList.add('no3d'); $('#loadTxt').textContent = 'This device cannot show the 3D cell, but you can still read about every part in the list.'; lists(); $('#kind').remove(); $('#simpleBtn').remove(); resize(); dossier(); return;
   }
