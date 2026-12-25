@@ -176,7 +176,14 @@ html[data-skin=vital] #story h3{font-size:19px;text-transform:none;letter-spacin
 #story .dots i.on{background:var(--accent)}
 #story .dots i.ok{background:#58e39b}#story .dots i.no{background:#ff4d61}
 body.quest #stBack,body.quest #stAuto{display:none}
-body.quest #story{top:calc(var(--top,86px) + 8px);bottom:auto;gap:6px;padding:10px 14px 9px}
+body.quest #story{gap:6px;padding:10px 14px 9px}
+/* in the guessing games the card sits in the right column, in place of the organ card, so it never covers the body */
+@media (min-width:861px){
+body:is(.myst,.quest) #story{left:auto;right:12px;top:var(--top,86px);bottom:auto;transform:none;width:var(--gamew,340px);max-height:calc(100% - var(--top,86px) - var(--cmdh,140px));overflow:auto}
+body:is(.myst,.quest) #dos{display:none}
+body:is(.myst,.quest) #story .nav{flex-wrap:wrap}
+body:is(.myst,.quest) #story .meta .stars{display:block;margin:5px 0 0}
+}
 body.quest #story h3{font-size:18px}
 body.quest #story .tokens .chip{min-height:24px;padding:2px 8px}
 .btn{height:36px;padding:0 14px;border:1px solid var(--line2);background:transparent;border-radius:var(--r);font:600 13px/1 var(--f-head);text-transform:var(--head-case);letter-spacing:.06em}
@@ -221,7 +228,7 @@ body.scn #feed,body.web #feed{display:none}
 #load small{color:var(--mute);font-size:12px}
 .credit{position:fixed;left:250px;bottom:14px;font-size:10.5px;color:var(--mute);max-width:300px;line-height:1.35;pointer-events:none}
 @media (max-width:1560px){#v_wa{display:none}}@media (max-width:1440px){#v_gl,#v_ox{display:none}.clock{display:none}}@media (max-width:1280px){.brand small{display:none}#v_br{display:none}}
-@media (max-width:1180px){#feed{display:none}#cmd{left:250px;right:144px;width:auto;transform:none}#story{width:min(560px,calc(100% - 300px));left:calc(50% + 120px)}#dos{width:280px}.credit{display:none}}
+@media (max-width:1180px){#feed{display:none}#cmd{left:250px;right:144px;width:auto;transform:none}#story{width:min(560px,calc(100% - 300px));left:calc(50% + 120px)}#dos{width:280px}:root{--gamew:300px}.credit{display:none}}
 @media (max-width:860px){
 #top{left:8px;right:8px;top:8px;height:50px;padding:6px 8px 6px 12px;gap:8px}
 .brand b{font-size:16px}.brand small,.vitals,.clock{display:none}
@@ -239,6 +246,7 @@ body.dos-open #dos{display:flex}#dos h2{font-size:22px;padding-right:34px}#dos p
 #story h3{font-size:18px!important}#story p{font-size:13px}
 body.scn #rail,body.scn #dos{display:none!important}
 body.quest #story{top:calc(var(--top,70px) + 4px);bottom:auto}
+body:is(.myst,.quest) .missions,body.quest #cmd{display:none}
 #mini,#zoom,#feed{display:none}
 .lbl{font-size:10px}
 html[data-skin] .brand b{font-size:16px;letter-spacing:.08em}html[data-skin=atlas] .brand b{font-size:19px;letter-spacing:0}
