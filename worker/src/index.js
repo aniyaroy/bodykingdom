@@ -46,14 +46,8 @@ export default {
         system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
         messages: [{ role: "user", content: q }],
       };
-      let response;
-      try {
-        // On a safety decline, the API retries the same request on a fallback model.
-        response = await client.beta.messages.create({ ...request, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
-      } catch (err) {
-        if (!(err instanceof Anthropic.BadRequestError) || !/fallback/i.test(err.message)) throw err;
-        response = await client.messages.create(request); // fallbacks not offered for this model
-      }
+      // Sonnet 5.6 only, by choice: no fallback model, so a safety decline gets the reply below.
+      const response = await client.messages.create(request);
       if (response.stop_reason === "refusal") {
         return json({ ok: false, reply: "Let's stick to questions about how the body works." }, 200, origin);
       }
