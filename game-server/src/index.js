@@ -25,12 +25,13 @@ const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no I, O, 0 or 1
 
 // ---------- sign in with Google ----------
 // Google checks the password and gives the browser a signed note. Here we check Google's signature on it.
-let certs = { keys: [], until: 0 };
+let certs = { keys: [], until: 0, asked: 0 };
 async function googleKey(kid, env) {
-  if (Date.now() > certs.until || !certs.keys.some(k => k.kid === kid)) {
+  // An unknown key can mean Google changed its keys, or a made-up note. Look again at most once every 10 seconds.
+  if (Date.now() > certs.until || (!certs.keys.some(k => k.kid === kid) && Date.now() - certs.asked > 10_000)) {
     const r = await fetch(env.GOOGLE_CERTS || "https://www.googleapis.com/oauth2/v3/certs");
     if (!r.ok) throw new Oops(502, "Google sign-in is not answering. Try again in a moment.");
-    certs = { keys: (await r.json()).keys, until: Date.now() + 36e5 };
+    certs = { keys: (await r.json()).keys, until: Date.now() + 36e5, asked: Date.now() };
   }
   return certs.keys.find(k => k.kid === kid);
 }
@@ -103,7 +104,7 @@ const routes = {
         if (old.c && typeof old.c === "object") for (const [k, v] of Object.entries(old.c).slice(0, 80)) if (/^[A-Za-z0-9:#+]{1,30}$/.test(k) && Number.isInteger(v)) s.c[k] = Math.max(0, Math.min(99, v));
       }
       await db.prepare("INSERT INTO players (google_id, name, code, state, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT (google_id) DO NOTHING")
-        .bind(gid, R.nameOk(body.name) ? body.name : R.makeName(), random(LETTERS, 6), JSON.stringify(s), Date.now()).run();
+        .bind(gid, R.nameOk(body.name) ? String(body.name) : R.makeName(), random(LETTERS, 6), JSON.stringify(s), Date.now()).run();
       p = await db.prepare("SELECT id FROM players WHERE google_id = ?").bind(gid).first();
       if (host && host.id !== p.id) await db.prepare("INSERT OR IGNORE INTO friends (a, b) VALUES (?, ?)").bind(p.id, host.id).run(); // ask to be friends; they still have to say yes
     }
@@ -123,7 +124,7 @@ const routes = {
   },
   async rename(db, me, body) {
     if (!R.nameOk(body.name)) throw new Oops(400, "Pick one of the suggested names.");
-    await db.prepare("UPDATE players SET name = ? WHERE id = ?").bind(body.name, me).run();
+    await db.prepare("UPDATE players SET name = ? WHERE id = ?").bind(String(body.name), me).run();
   },
   async friend(db, me, body) {
     const p = await byCode(db, body.code);
@@ -185,10 +186,11 @@ export default {
     if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: "Not allowed" }, 403);
     const now = Date.now(), ip = request.headers.get("CF-Connecting-IP") || "?";
     const recent = (hits.get(ip) || []).filter(t => now - t < 60_000);
-    if (recent.length >= 120) return json({ error: "Slow down a little and try again." }, 429);
-    recent.push(now); hits.set(ip, recent); if (hits.size > 5000) hits.clear();
+    const name = new URL(request.url).pathname.slice(1), guess = name === "login" || name === "friend" ? "guess " + ip : ""; // where codes could be guessed
+    const tries = guess ? (hits.get(guess) || []).filter(t => now - t < 60_000) : [];
+    if (recent.length >= 120 || tries.length >= 20) return json({ error: "Slow down a little and try again." }, 429);
+    recent.push(now); hits.set(ip, recent); if (guess) { tries.push(now); hits.set(guess, tries); } if (hits.size > 5000) hits.clear();
     try {
-      const name = new URL(request.url).pathname.slice(1);
       if (!Object.hasOwn(routes, name)) throw new Oops(404, "Not found");
       const text = await request.text(); if (text.length > 20_000) throw new Oops(413, "Too much");
       let body; try { body = JSON.parse(text || "{}"); } catch { throw new Oops(400, "Bad request"); }
