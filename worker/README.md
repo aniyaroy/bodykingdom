@@ -32,9 +32,13 @@ Commit and push, and the site uses it within a minute or two.
 
 - `src/catalog.json` lists every organ key, system and route on the map. It's built from `data.json`, so rebuild it if the map changes.
 - The server asks `claude-sonnet-5-6` (low effort, structured JSON output) for a mission that uses only those names. The page checks the answer again and drops anything it doesn't recognize.
-- The server only answers requests from `https://bodykingdom.org`, `https://www.bodykingdom.org`, `https://aniyaroy.github.io` and `http://localhost:8000`, limits each visitor to 6 questions a minute, and caps questions at 300 characters.
+- The server only answers requests from `https://bodykingdom.org`, `https://www.bodykingdom.org`, `https://aniyaroy.github.io` and `http://localhost:8000`, limits each visitor to 6 new questions a minute, and caps questions at 300 characters.
 - Questions that aren't about the body, or aren't suitable for kids, get a short, friendly redirect instead of a mission.
+- **Saved answers:** when a question has been asked before, the server sends the same mission again without calling Claude. Capital letters, punctuation and openings like "what happens when" don't matter, so "What happens when I eat pizza?" and "I eat pizza" share one answer. Other wording, such as "I ate a pizza", counts as a new question.
+- Answers are kept for 90 days in Cloudflare KV storage, under a one-way code made from the question. The question and the visitor are not stored. Redirects are never saved. Changing the model, the rules or the answer format starts fresh.
+
+The first `npx wrangler deploy` creates the storage and writes its id into `wrangler.toml`. Commit that change. To check the server on your own computer without spending anything, run `npm test`, which uses a pretend Claude.
 
 ## Cost
 
-Each question is one Claude Sonnet 5.6 request, roughly 1 to 3.5 cents. The long list of organs is cached, so most of a request's input is billed at the cached rate. Check real costs on the Usage page of the Claude Console after a few days, and keep the spend limit on.
+Each question is one Claude Sonnet 5.6 request, roughly 1 to 3.5 cents. The long list of organs is cached, so most of a request's input is billed at the cached rate. A repeated question costs nothing. Check real costs on the Usage page of the Claude Console after a few days, and keep the spend limit on.

@@ -2,3 +2,7 @@ name = "body-kingdom-ask"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
+
+# Saved answers for repeated questions. The first `wrangler deploy` creates the storage and writes its id here.
+[[kv_namespaces]]
+binding = "ANSWERS"

@@ -1,0 +1,59 @@
+// Runs the server on this computer with a pretend Claude, and checks that repeated questions reuse the saved answer.
+//   npm install && npm test
+import { spawn } from "node:child_process";
+import http from "node:http";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { answerKey, normalize, readAnswer, saveAnswer } from "./src/answers.js";
+
+// Which questions count as the same
+for (const q of ["What happens when I eat pizza?", "what happens if i eat pizza", "  I eat   PIZZA!! ", "What happens to my body when I eat pizza"]) assert.equal(normalize(q), "i eat pizza");
+assert.equal(normalize("What happens if I don’t sleep?"), normalize("what happens when i don't sleep"));
+assert.notEqual(normalize("I run 1.5 miles"), normalize("I run 15 miles"));
+assert.notEqual(normalize("I eat pizza"), normalize("I don't eat pizza"));
+assert.equal(normalize("what happens when"), "what happens when");
+assert.notEqual(await answerKey("I eat pizza", ["model-a"]), await answerKey("I eat pizza", ["model-b"]));
+assert.match(await answerKey("I eat pizza", []), /^a:[0-9a-f]{64}$/);
+// Broken storage never gets in the way
+const broken = { get: async () => { throw new Error("down"); }, put: async () => { throw new Error("full"); } };
+const warn = console.warn; console.warn = () => {};
+assert.equal(await readAnswer(broken, "k"), null);
+await saveAnswer(broken, "k", {});
+console.warn = warn;
+
+// The pretend Claude counts how often it is asked
+let asked = 0;
+const fake = http.createServer(async (req, res) => {
+  let body = ""; for await (const c of req) body += c;
+  const q = JSON.parse(body).messages[0].content; asked++;
+  const ok = !q.includes("France");
+  const mission = { ok, reply: "Answer " + asked, name: "Test", sys: "digestive", steps: ok ? [{ t: "Stop", time: "0 seconds", x: "Text", sys: "digestive", hl: ["stomach"], burst: [], rev: false, fx: { hr: 0, br: 0, ox: 0, en: 0, gl: 0, tp: 0, wa: 0 } }] : [] };
+  res.setHeader("content-type", "application/json");
+  res.end(JSON.stringify({ id: "msg_test", type: "message", role: "assistant", model: "test", content: [{ type: "text", text: JSON.stringify(mission) }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } }));
+}).listen(8797);
+
+const dir = path.dirname(fileURLToPath(import.meta.url));
+const dev = spawn("npx", ["wrangler", "dev", "--port", "8796", "--persist-to", mkdtempSync(path.join(tmpdir(), "bk-ask-")), "--var", "ANTHROPIC_API_KEY:test", "--var", "ANTHROPIC_BASE_URL:http://127.0.0.1:8797"], { cwd: dir, env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" }, shell: process.platform === "win32", detached: process.platform !== "win32" });
+let log = ""; dev.stdout.on("data", (d) => (log += d)); dev.stderr.on("data", (d) => (log += d));
+const ask = async (q) => { const r = await fetch("http://127.0.0.1:8796/", { method: "POST", headers: { Origin: "http://localhost:8000", "Content-Type": "application/json" }, body: JSON.stringify({ q }) }); return { status: r.status, ...(await r.json()) }; };
+try {
+  for (let i = 0; ; i++) { try { await ask(""); break; } catch (e) { if (i > 60) throw e; await new Promise((r) => setTimeout(r, 500)); } }
+  const first = await ask("What happens when I eat pizza?");
+  assert.equal(first.status, 200); assert.equal(asked, 1);
+  // Asking again, even in other words and many times, returns the same mission without Claude or the visitor limit
+  for (let i = 0; i < 10; i++) assert.deepEqual(await ask(i % 2 ? "i eat pizza" : "what happens if I eat pizza"), first);
+  assert.equal(asked, 1);
+  // Redirects are not saved
+  await ask("capital of France"); await ask("capital of France");
+  assert.equal(asked, 3);
+  // New questions still count toward 6 a minute, and a saved answer still works after that
+  for (let i = 0; i < 3; i++) assert.equal((await ask("new question " + i)).status, 200);
+  assert.equal((await ask("one too many")).status, 429);
+  assert.equal(asked, 6);
+  assert.deepEqual(await ask("I eat pizza"), first);
+  console.log("All good");
+} catch (e) { console.error(log); throw e; }
+finally { if (process.platform === "win32") spawn("taskkill", ["/pid", String(dev.pid), "/t", "/f"]); else process.kill(-dev.pid); fake.close(); fake.closeAllConnections(); }
