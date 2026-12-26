@@ -37,7 +37,7 @@ Commit and push, and the site uses it within a minute or two.
 - **Saved answers:** when a question has been asked before, the server sends the same mission again without calling Claude. Capital letters, punctuation and openings like "what happens when" don't matter, so "What happens when I eat pizza?" and "I eat pizza" share one answer. Other wording, such as "I ate a pizza", counts as a new question.
 - Answers are kept for 90 days in Cloudflare KV storage, under a one-way code made from the question. The question and the visitor are not stored. Redirects are never saved. Changing the model, the rules or the answer format starts fresh.
 
-The first `npx wrangler deploy` creates the storage and writes its id into `wrangler.toml`. Commit that change. To check the server on your own computer without spending anything, run `npm test`, which uses a pretend Claude.
+The storage's id is in `wrangler.toml`. To run the server on your own Cloudflare account, remove that `id` line, and the first `npx wrangler deploy` creates new storage. To check the server on your own computer without spending anything, run `npm test`, which uses a pretend Claude.
 
 ## Cost
 

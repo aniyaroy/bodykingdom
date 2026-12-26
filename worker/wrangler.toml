@@ -3,6 +3,8 @@ main = "src/index.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Saved answers for repeated questions. The first `wrangler deploy` creates the storage and writes its id here.
+# Saved answers for repeated questions. The id names the storage on Cloudflare; it is not a secret.
+# On another Cloudflare account, remove the id line and the first deploy creates new storage.
 [[kv_namespaces]]
 binding = "ANSWERS"
+id = "d1a22dab72eb488c9b3f94de5b116b89"
