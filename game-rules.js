@@ -3,11 +3,12 @@
 globalThis.BKRULES = (() => {
   // Every play earns PLAY points, and a right answer makes it RIGHT points in total. A level costs PER_LEVEL right
   // answers, so 10 plays when all are right, and up to 30 when all are wrong.
+  // stars: what a right answer is worth in total with 1, 2 or 3 stars left, so every extra clue costs points
   // once  counts one time per day for each thing (ref); cap is how many plays a day earn points
   const PLAY = 10, RIGHT = 30, PER_LEVEL = 10;
   const KINDS = {
     daily:   { name: "Mystery of the day", once: true, cap: 1 },
-    organ:   { name: "Mystery organ", cap: 50 },
+    organ:   { name: "Mystery organ", cap: 50, stars: [15, 20, RIGHT] },
     past:    { name: "Earlier mystery", once: true, cap: 6 },
     quest:   { name: "Organ quest question", cap: 50 },
     mission: { name: "Mission finished", once: true, cap: 15 },
@@ -25,11 +26,12 @@ globalThis.BKRULES = (() => {
   };
   const add = (s, n) => { s.pts += n; s.wkPts += n; return n; };
 
-  // One thing happened: { k: kind, ref, r } where r is 0 played, 1 right, 2 right with little help.
+  // One thing happened: { k: kind, ref, r } where r is 0 played, 1 right, 2 right with little help
+  // (for a kind with stars, r is the number of stars).
   // Changes the player's state s and returns { gain, bonus }.
   function apply(s, ev, day) {
     const k = Object.hasOwn(KINDS, ev.k) && KINDS[ev.k], ref = String(ev.ref ?? "");
-    if (!k || ![0, 1, 2].includes(ev.r) || !/^[A-Za-z0-9]{0,20}$/.test(ref)) return { gain: 0, bonus: 0 };
+    if (!k || !Number.isInteger(ev.r) || ev.r < 0 || ev.r > (k.stars ? k.stars.length : 2) || !/^[A-Za-z0-9]{0,20}$/.test(ref)) return { gain: 0, bonus: 0 };
     roll(s, day); day = s.day;
     if (ev.k === "daily" && +ref !== day) return { gain: 0, bonus: 0 };
     if (ev.k === "past" && !(+ref < day && +ref >= day - 6)) return { gain: 0, bonus: 0 };
@@ -47,7 +49,7 @@ globalThis.BKRULES = (() => {
       s.streak = s.last === day - 1 ? s.streak + 1 : 1; s.last = day;
       bonus = Math.min(STREAK_MAX, STREAK * (s.streak - 1));
     }
-    return { gain: add(s, RIGHT - PLAY + bonus), bonus };
+    return { gain: add(s, (k.stars ? k.stars[ev.r - 1] : RIGHT) - PLAY + bonus), bonus };
   }
   const streakNow = (s, day) => (s.last >= day - 1 ? s.streak : 0);
   const weekNow = (s, day) => (weekOf(day) === s.wk ? s.wkPts : 0);

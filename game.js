@@ -34,7 +34,7 @@ function event(k, ref = '', r = 0) {
   clearTimeout(toastT); toastT = setTimeout(toast, 250);
 }
 function toast() {
-  BKSOUND.play('points', gained >= R.RIGHT - R.PLAY ? 1 : 0);
+  BKSOUND.play('points', gained > R.PLAY ? 1 : 0);
   bubble?.remove(); bubble = document.createElement('div'); bubble.className = 'gain'; bubble.setAttribute('role', 'status');
   bubble.innerHTML = `<b>+${num(gained)}</b><span>${esc(why)}</span>`; document.body.append(bubble); gained = 0;
   const me = bubble; setTimeout(() => me.remove(), 2600); if (!held) setTimeout(celebrate, 1100);
@@ -215,11 +215,12 @@ function nameBox(name) {
     <div class="gbtns"><button class="btn pri">Save name</button><button type="button" class="btn" data-a="dice">Surprise me</button><button type="button" class="btn" data-a="noname">Cancel</button></div></form>`;
 }
 function you() {
-  const x = G.all?.me, K = R.KINDS, row = k => `<tr><th scope="row">${K[k].name}</th><td>${R.PLAY}</td><td>${k === 'mission' ? '' : R.RIGHT}</td></tr>`;
+  const x = G.all?.me, K = R.KINDS, row = k => `<tr><th scope="row">${K[k].name}</th><td>${R.PLAY}</td><td>${k === 'mission' ? '' : K[k].stars ? [...K[k].stars].reverse().join(', ') : R.RIGHT}</td></tr>`;
   return `<div class="gscroll gyou">${message ? `<p class="gmsg" role="alert">${esc(message)}</p>` : ''}
    ${G.token && x ? `<h3>Player</h3>${nameBox(x.name)}` : SOCIAL ? '<h3>Player</h3><p>Your points are saved in this browser. Sign in to keep them on every device and add friends.</p><button class="btn pri" data-tab="friends">Sign in</button>' : '<p>Your points are saved in this browser.</p>'}
    <h3>How to get points</h3><table><thead><tr><th scope="col">Game</th><th scope="col">For playing</th><th scope="col">If you get it right</th></tr></thead><tbody>${['daily', 'organ', 'past', 'quest', 'mission'].map(row).join('')}</tbody></table>
-   <p>${R.PER_LEVEL} right answers take you up one level. Wrong answers still count, but if every answer is wrong it takes ${R.PER_LEVEL * R.RIGHT / R.PLAY}. Solve the Mystery of the day on days in a row for up to +${R.STREAK_MAX} extra each day.${SOCIAL ? ` Winning a challenge gives +${R.DUEL.win}.` : ''}</p>
+   <p>In Mystery organs you get ${R.KINDS.organ.stars[2]} points with one clue, ${R.KINDS.organ.stars[1]} with two and ${R.KINDS.organ.stars[0]} with all three.</p>
+   <p>${R.PER_LEVEL} right answers worth ${R.RIGHT} points take you up one level. Wrong answers still count, but if every answer is wrong it takes ${R.PER_LEVEL * R.RIGHT / R.PLAY}. Solve the Mystery of the day on days in a row for up to +${R.STREAK_MAX} extra each day.${SOCIAL ? ` Winning a challenge gives +${R.DUEL.win}.` : ''}</p>
    <p class="note">Each game gives points for a set number of plays a day. After that you can keep playing for fun.</p>
    ${G.token && x ? `<h3>Account</h3><div class="gbtns"><button class="btn" data-a="out">Sign out</button><button class="btn" data-a="leave">${sure === 'leave' ? 'Yes, delete everything' : 'Delete my account'}</button></div>${sure === 'leave' ? '<p class="gmsg">This deletes your points, friends and challenges for good.</p>' : ''}` : ''}</div>`;
 }
