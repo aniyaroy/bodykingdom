@@ -44,6 +44,7 @@ const NODES = {
   body: { z: 'you', i: 'body', n: ['Body map'], d: [640, 180], m: [200, 392], t: 'Body map', p: 'The main page. It paints 12 picture layers on top of each other, runs lights along the routes and listens for your clicks.', deep: ['Everything is drawn on one canvas, many times a second.', 'The age slider stretches the head, trunk and legs by different amounts, along with every organ, outline and route.', 'Missions are lists of stops: which organs to light, which routes to run and what to say.'], f: 'app.js', link: ['index.html', 'Open the body'] },
   sound: { z: 'you', i: 'sound', n: ['Sound'], d: [488, 335], m: [330, 392], t: 'Music and sound', p: 'There are no sound files at all. Your browser makes every note, heartbeat and gurgle while you play.', deep: ['It mixes simple waves and filtered noise with the browser\'s Web Audio tools.', 'Everything is in C major, so a click always fits the music.'], f: 'sound.js' },
   game: { z: 'you', i: 'game', n: ['Points', 'and levels'], d: [640, 395], m: [232, 506], t: 'Points and levels', p: 'Counts points for every game and moves you up through 52 levels, from an amoeba to a human.', deep: ['A play is worth 10 points, and a right answer makes it 30. A level takes 300.', 'The website and the friends server run the same rules file, so they always agree.'], f: 'game-rules.js' },
+  inside: { z: 'you', i: 'micro', n: ['Animal', 'explorer'], d: [655, 535], m: [116, 506], t: 'Animal explorer', p: 'A see-through map of an animal you have reached. You can click its organs, zoom into its cells and follow missions.', deep: ['The first six are an amoeba, a sponge, a moon jelly, a monarch butterfly, an ant and a red-eyed tree frog.', 'Small Python programs draw them from outlines. They are original illustrations, so colors are added.', 'It reads your level from the browser memory to know which animals are open.'], f: 'animal.js', link: ['animal.html', 'Look inside'] },
   store: { z: 'you', i: 'store', n: ['Browser', 'memory'], d: [510, 520], m: [336, 506], t: 'Browser memory', p: 'A small notebook inside your own browser. It remembers your points, solved mysteries and settings, even after you close the page.', deep: ['Programmers call it localStorage.', 'It stays on that one device, and clearing the browser\'s data empties it.'] },
   dns: { z: 'cf', i: 'sign', n: ['Web address'], d: [824, 115], m: [58, 662], t: 'bodykingdom.org', p: 'The signpost. When you type the address, it tells your browser which computers have the website.', deep: ['The name is registered at Cloudflare and points at GitHub Pages.', 'A security certificate gives the page its padlock.'], f: 'CNAME' },
   ask: { z: 'cf', i: 'ask', n: ['Ask server'], d: [824, 255], m: [152, 662], t: 'Ask the body server', p: 'Takes your question, adds the rules of the map and passes it to Claude. It also guards the secret key.', deep: ['It only answers our own website, up to 6 new questions a minute from each visitor and 300 letters each.', 'If someone already asked the same thing, it sends the saved answer and does not ask Claude again.', 'It gives Claude a list of the organs and routes that exist. The page checks the answer again and drops anything it does not know.', 'There is also a home version that runs on your own computer with Claude Code (<code>local/</code>).'], f: 'worker' },
@@ -59,7 +60,7 @@ const EDGES = {
   model_pipe: ['make'], pipe_repo: ['make'], micro_repo: ['make'], inat_repo: ['make', { m: [240, 165] }],
   repo_pages: ['page'], pages_cell: ['page'], pages_body: ['page', { d: [470, 60] }], dns_body: ['page'], fonts_body: ['page', { d: [840, -20], m: [10, 560] }], cell_body: ['page'],
   body_ask: ['ask'], ask_claude: ['ask'],
-  body_game: ['play'], body_sound: ['play'], game_store: ['play'],
+  body_game: ['play'], body_sound: ['play'], game_store: ['play'], game_inside: ['play'],
   game_friends: ['id'], friends_d1: ['id'], google_game: ['id', { d: [850, 510], m: [305, 660] }], google_friends: ['id'],
 };
 // Journeys. Each stop: part, lines to light (- in front runs it backwards), title, text.
@@ -100,9 +101,9 @@ const TRIPS = [
 ];
 const FILES = [
   ['index.html', 'The body map page and its styles'], ['help.html', 'Help, with our story, this page and the credits beside it'], ['app.js', 'Draws the map and runs zoom, missions, the quest and the age slider'], ['data.json', 'Outlines and routes, made by the Map maker'], ['simple.js', 'The flat, simple look of the body'],
-  ['cell.html', 'The cell page'], ['cell-model.js', 'Builds the 3D cells'], ['cell-data.js', 'Facts, missions and quiz of the cell page'], ['sound.js', 'Music and sound effects'],
+  ['cell.html', 'The cell page'], ['cell-model.js', 'Builds the 3D cells'], ['cell-data.js', 'Facts, missions and quiz of the cell page'], ['animal.html', 'The animal explorer'], ['inside-data.js', 'Facts and missions of the animal explorer'], ['sound.js', 'Music and sound effects'],
   ['mysteries.js', 'The 30 mysteries of the day'], ['organ-mysteries.js', 'Clues for the mystery organs'], ['game.js', 'Levels, animals and friends'], ['game-rules.js', 'Every point and level number'],
-  ['pipeline', 'The Map maker and the Tissue studio'], ['worker', 'The Ask server'], ['game-server', 'The friends server and its database'], ['local', 'Ask the body on your own computer'],
+  ['pipeline', 'The Map maker, the Tissue studio and the animal drawings'], ['worker', 'The Ask server'], ['game-server', 'The friends server and its database'], ['local', 'Ask the body on your own computer'],
 ];
 
 // ================= WHAT IS SWITCHED ON =================

@@ -24,6 +24,9 @@
 .lvtxt h2,.gcap h2{margin:0;font:700 40px/1 var(--f-head);text-transform:var(--head-case);letter-spacing:.03em}
 .lvpass{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.lvpass small{width:100%;color:var(--mute);font-size:12px}
 
+.gin,.lvtxt a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}.gcap .gin{color:var(--accent-ink)}
+.gsee{position:absolute;right:12px;top:56px;width:24px;height:24px;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2303121a' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='5'/%3E%3Cpath d='M15 15l4 4'/%3E%3C/svg%3E") center/18px;border:2px solid var(--bg)}.gn.lock .gsee{filter:grayscale(1) brightness(.75)}
+
 /* full-screen page */
 #game{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:var(--bg)}#game.show{display:flex}
 .gtop{display:flex;align-items:center;gap:20px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel-solid)}

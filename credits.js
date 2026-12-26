@@ -12,6 +12,11 @@ const SOURCES = [
   ['Molecular Biology of the Cell', 'https://www.ncbi.nlm.nih.gov/books/NBK26882/', 'How cells get energy from sugar, step by step. Read on the NCBI Bookshelf.', 'Used as a reference'],
   ['BioNumbers, Harvard', 'https://bionumbers.hms.harvard.edu', 'Counts and sizes of things inside cells.', 'Used as a reference'],
   ['Wikipedia: animals by number of neurons', 'https://en.wikipedia.org/wiki/List_of_animals_by_number_of_neurons', 'Nerve cell counts on the animal cards.', '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>'],
+  ['Biology 2e, OpenStax', 'https://openstax.org/books/biology-2e/pages/28-1-phylum-porifera', 'How a sponge is built and how it feeds, for the animal explorer. Facts only, no text or pictures.', 'Used as a reference'],
+  ['UC Museum of Paleontology, Berkeley', 'https://ucmp.berkeley.edu/cnidaria/scyphozoa.html', 'The parts of a jellyfish.', 'Used as a reference'],
+  ['Jellyfish nerve nets, eLife', 'https://elifesciences.org/articles/50084', 'How a moon jelly sends the signal for a swim stroke.', 'Open research article'],
+  ['Ant eyes, Scientific Reports', 'https://www.nature.com/articles/s41598-018-23652-4', 'The small lenses in an ant eye.', 'Open research article'],
+  ['Wikipedia', 'https://en.wikipedia.org/wiki/Insect_physiology', 'Insect organs, and the pages on the amoeba, stinging cells, ants, frogs and the monarch butterfly.', 'Used as a reference'],
 ];
 const LIC = { 'CC0': ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'], 'CC-BY': ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'], 'CC-BY-SA': ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'] };
 $('#src').innerHTML = SOURCES.map(([n, u, t, l]) => `<li><a href="${u}"><b>${n}</b></a><p>${t}</p><span>${l}</span></li>`).join('');
