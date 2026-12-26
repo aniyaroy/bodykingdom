@@ -127,14 +127,14 @@ function demo(name, b) {
 if (DEMO) { flush = () => { G.queue = []; return Promise.resolve(); }; }
 
 // ---------- the full-screen page ----------
-let box = null, tab = 'journey', pickL = 1, who = null, opener = null, sure = false;
+let box = null, tab = 'journey', pickL = 1, who = null, opener = null, sure = false, nm = null; // nm: the name being put together, as [word, creature, number]
 const TABS = () => [['journey', 'Journey'], ...(SOCIAL ? [['friends', 'Friends']] : []), ['you', SOCIAL ? 'You' : 'Points']];
 function open(t = 'journey') {
-  opener ||= document.activeElement; tab = t; pickL = level(); who = null; sure = false; message = '';
+  opener ||= document.activeElement; tab = t; pickL = level(); who = null; sure = false; nm = null; message = '';
   if (!box) {
     box = document.createElement('section'); box.id = 'game'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Your journey and friends'); document.body.append(box);
     box.addEventListener('click', click); box.addEventListener('submit', submit);
-    box.addEventListener('input', e => { if (e.target.id === 'ginv') invite = e.target.value.trim(); });
+    box.addEventListener('input', e => { if (e.target.id === 'ginv') invite = e.target.value.trim(); if (nm && e.target.dataset.nm) { nm[e.target.dataset.nm] = e.target.value; box.querySelector('.gname b').textContent = nm.join(' '); } });
     box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); });
     new ResizeObserver(() => box.classList.contains('show') && tab === 'journey' && trail()).observe(box);
   }
@@ -194,7 +194,7 @@ function friends() {
   const out = d => d.theirs === null ? 'Waiting for them to play' : d.mine > d.theirs ? `You won, +${R.DUEL.win}` : d.mine === d.theirs ? `A tie, +${R.DUEL.tie}` : `They won, you got +${R.DUEL.lose}`;
   return hero(l - 1, `<div class="gcap"><span class="hd">${p.me ? 'What your friends see' : 'Friend'}</span><h2>${esc(p.name)}</h2><p class="gis">Level ${l} · ${esc(a.n)}</p>
     <div class="gstats"><div><b>${num(p.pts)}</b><span>points</span></div><div><b>${num(wkPts(p))}</b><span>this week</span></div><div><b>${stk}</b><span>day streak</span></div><div><b>${p.last >= today() ? 'Yes' : 'No'}</b><span>solved today's mystery</span></div></div>
-    ${p.me ? '' : `<div class="gbtns"><button class="btn pri" data-duel="${p.id}"${busyWith ? ' disabled' : ''}>${busyWith ? 'Challenge open' : 'Challenge'}</button><button class="btn" data-unf="${p.id}">${sure === p.id ? 'Yes, remove this friend' : 'Remove friend'}</button></div>`}${credit(a)}</div>`) +
+    ${p.me ? '<div class="gbtns"><button class="btn" data-a="name">Change name</button></div>' : `<div class="gbtns"><button class="btn pri" data-duel="${p.id}"${busyWith ? ' disabled' : ''}>${busyWith ? 'Challenge open' : 'Challenge'}</button><button class="btn" data-unf="${p.id}">${sure === p.id ? 'Yes, remove this friend' : 'Remove friend'}</button></div>`}${credit(a)}</div>`) +
    `<div class="gside"><div class="gscroll">${DEMO ? '<p class="note">Preview: these friends are made up.</p>' : ''}${message ? `<p class="gmsg" role="alert">${esc(message)}</p>` : ''}
     ${x.asks.map(f => `<div class="gask"><b>${esc(f.name)}</b> wants to be your friend.<span class="gbtns"><button class="btn pri" data-yes="${f.id}">Accept</button><button class="btn" data-no="${f.id}">No thanks</button></span></div>`).join('')}
     ${open.map(d => `<div class="gask">${d.byMe ? `Your challenge to <b>${esc(d.name)}</b> is ready.` : `<b>${esc(d.name)}</b> challenged you.`} Five mystery organs, same ones for both.<span class="gbtns"><button class="btn pri" data-go="${d.id}">Play</button></span></div>`).join('')}
@@ -206,10 +206,18 @@ function friends() {
 }
 
 // ---- you ----
+// Players pick from the lists in game-rules.js and never type, so no real or rude names get in. The server checks this too.
+function nameBox(name) {
+  if (!nm) return `<div class="gname"><b>${esc(name)}</b><button class="btn" data-a="name">Change name</button></div><p class="note">This is the name your friends see. It is made up, so nobody shares a real one.</p>`;
+  const pick = (i, label, list) => `<label>${label}<select data-nm="${i}">${list.map(w => `<option${w === nm[i] ? ' selected' : ''}>${w}</option>`).join('')}</select></label>`;
+  return `<form class="gnew"><div class="gname"><b aria-live="polite">${esc(nm.join(' '))}</b></div>
+    <div class="gpick">${pick(0, 'First word', R.FIRSTS)}${pick(1, 'Second word', R.LASTS)}${pick(2, 'Number', Array.from({ length: 90 }, (_, i) => String(i + 10)))}</div>
+    <div class="gbtns"><button class="btn pri">Save name</button><button type="button" class="btn" data-a="dice">Surprise me</button><button type="button" class="btn" data-a="noname">Cancel</button></div></form>`;
+}
 function you() {
   const x = G.all?.me, K = R.KINDS, row = k => `<tr><th scope="row">${K[k].name}</th><td>${R.PLAY}</td><td>${k === 'mission' ? '' : K[k].stars ? [...K[k].stars].reverse().join(', ') : R.RIGHT}</td></tr>`;
   return `<div class="gscroll gyou">${message ? `<p class="gmsg" role="alert">${esc(message)}</p>` : ''}
-   ${G.token && x ? `<h3>Player</h3><div class="gname"><b>${esc(x.name)}</b><button class="btn" data-a="dice">New name</button></div><p class="note">Names are made up for you, so nobody shares a real one.</p>` : SOCIAL ? '<h3>Player</h3><p>Your points are saved in this browser. Sign in to keep them on every device and add friends.</p><button class="btn pri" data-tab="friends">Sign in</button>' : '<p>Your points are saved in this browser.</p>'}
+   ${G.token && x ? `<h3>Player</h3>${nameBox(x.name)}` : SOCIAL ? '<h3>Player</h3><p>Your points are saved in this browser. Sign in to keep them on every device and add friends.</p><button class="btn pri" data-tab="friends">Sign in</button>' : '<p>Your points are saved in this browser.</p>'}
    <h3>How to get points</h3><table><thead><tr><th scope="col">Game</th><th scope="col">For playing</th><th scope="col">If you get it right</th></tr></thead><tbody>${['daily', 'organ', 'past', 'quest', 'mission'].map(row).join('')}</tbody></table>
    <p>In Mystery organs you get ${R.KINDS.organ.stars[2]} points with one clue, ${R.KINDS.organ.stars[1]} with two and ${R.KINDS.organ.stars[0]} with all three.</p>
    <p>${R.PER_LEVEL} right answers worth ${R.RIGHT} points take you up one level. Wrong answers still count, but if every answer is wrong it takes ${R.PER_LEVEL * R.RIGHT / R.PLAY}. Solve the Mystery of the day on days in a row for up to +${R.STREAK_MAX} extra each day.${SOCIAL ? ` Winning a challenge gives +${R.DUEL.win}.` : ''}</p>
@@ -232,18 +240,24 @@ function click(e) {
   if (d.unf) { const id = +d.unf; if (sure === id) { sure = false; who = null; act('unfriend', { id }); } else { sure = id; draw(); } return; }
   if (d.a === 'leave') { if (sure === 'leave') { sure = false; act('leave', {}, () => { signedOut(); G.state = R.fresh(); G.seen = 1; save(); chip(); }); } else { sure = 'leave'; draw(); } return; }
   sure = false;
-  if (d.tab) { tab = d.tab; pickL = level(); message = ''; draw(); if (tab === 'journey') toMe(); box.querySelector(`[data-tab=${tab}]`).focus(); }
+  if (d.tab) { tab = d.tab; nm = null; pickL = level(); message = ''; draw(); if (tab === 'journey') toMe(); box.querySelector(`[data-tab=${tab}]`).focus(); }
   else if (d.who) { who = +d.who; draw(); box.querySelector('.ghero').scrollIntoView({ block: 'nearest' }); }
   else if (d.duel) act('duel', { to: +d.duel });
   else if (d.yes || d.no) act('answer', { id: +(d.yes || d.no), yes: !!d.yes });
   else if (d.go) { const du = G.all.duels.find(x => x.id === +d.go); if (du) { close(); BKMAP.organs({ id: du.id, seed: du.seed, name: du.name }); } }
   else if (d.a === 'close') close();
   else if (d.a === 'demoin') login('demo');
-  else if (d.a === 'dice') act('rename', { name: R.makeName() });
+  else if (d.a === 'name') { nm = G.all.me.name.split(' '); tab = 'you'; message = ''; draw(); box.querySelector('[data-nm]').focus(); }
+  else if (d.a === 'dice') { nm = R.makeName().split(' '); draw(); box.querySelector('[data-a=dice]').focus(); }
+  else if (d.a === 'noname') { nm = null; message = ''; draw(); box.querySelector('[data-a=name]').focus(); }
   else if (d.a === 'invite') copy(`Be my friend on Body Kingdom! ${home()}#friend-${G.all.me.code}`, b, 'Copied');
   else if (d.a === 'out') { call('logout').catch(() => {}); signedOut(); G.state = R.fresh(); G.seen = 1; save(); chip(); draw(); }
 }
-function submit(e) { e.preventDefault(); const c = e.target.code.value.trim(); if (c) act('friend', { code: c }, () => { if (inviteCode()) history.replaceState(null, '', location.pathname); }); }
+function submit(e) {
+  e.preventDefault();
+  if (nm) { act('rename', { name: nm.join(' ') }, () => { nm = null; }).then(() => box.querySelector('[data-a=name]')?.focus()); return; }
+  const c = e.target.code.value.trim(); if (c) act('friend', { code: c }, () => { if (inviteCode()) history.replaceState(null, '', location.pathname); });
+}
 
 // after a challenge round
 function duelDone(id, score) { open('friends'); act('score', { id, score }, () => { who = null; }); }

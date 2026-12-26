@@ -60,5 +60,5 @@ globalThis.BKRULES = (() => {
   const makeName = (rnd = Math.random) => `${FIRSTS[Math.floor(rnd() * FIRSTS.length)]} ${LASTS[Math.floor(rnd() * LASTS.length)]} ${10 + Math.floor(rnd() * 90)}`;
   const nameOk = n => { const p = String(n).split(" "); return p.length === 3 && FIRSTS.includes(p[0]) && LASTS.includes(p[1]) && /^[1-9]\d$/.test(p[2]); };
 
-  return { KINDS, PLAY, RIGHT, PER_LEVEL, DUEL, STREAK, STREAK_MAX, LEVELS, need, levelOf, weekOf, fresh, roll, add, apply, streakNow, weekNow, makeName, nameOk, ORGANS_PER_ROUND: 5 };
+  return { KINDS, PLAY, RIGHT, PER_LEVEL, DUEL, STREAK, STREAK_MAX, LEVELS, need, levelOf, weekOf, fresh, roll, add, apply, streakNow, weekNow, makeName, nameOk, FIRSTS, LASTS, ORGANS_PER_ROUND: 5 };
 })();
