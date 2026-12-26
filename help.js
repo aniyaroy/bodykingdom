@@ -12,7 +12,7 @@ const TOUR = [
   [50.7, 85.5, 'Organ quest', 'Ten questions. Answer by clicking the body, and keep your streak alive.'],
   [69, 85.5, 'Missions', 'Follow one event through the body, such as eating pizza, sprinting or getting scared. Slide sideways for more.'],
   [23.7, 95, 'Ask the body', 'Type anything that can happen to a body. AI turns it into a mission on the map.'],
-  [69, 9.3, 'Your level', 'Every game earns points. Click here to see the 52 animals you climb past, from amoeba to human, and to find your friends.'],
+  [69, 9.3, 'Your level', 'Every game earns points. Click here to see the 52 animals you climb past, from amoeba to human, to look inside some of them, and to find your friends.'],
   [75.3, 9.3, 'Help', 'Brings you back here, to our story and to the credits.'],
   [79, 9.3, 'Body or cell', 'Switch to a 3D cell that you can turn and open up.'],
   [84.5, 9.3, 'Simple look', 'Swaps the detailed body for a clean, flat drawing.'],

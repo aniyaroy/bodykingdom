@@ -60,7 +60,7 @@ function celebrate() {
   const from = G.seen, a = ANIMALS[l - 1]; G.seen = l; save(); BKSOUND.play('level');
   const d = document.createElement('div'); d.className = 'lvup'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Level up');
   const passed = ANIMALS.slice(from, l - 1).map((_, i) => hex(from + i)).slice(-8).join('');
-  d.innerHTML = `<div class="lvcard"><div class="lvpic" style="background-image:url(${pic(l - 1)})"></div><div class="lvtxt"><span class="hd">Level up · level ${l} of ${R.LEVELS}</span><h2>${esc(a.n)}</h2><p>${esc(a.brain)}</p>${passed ? `<div class="lvpass"><small>You also passed</small>${passed}</div>` : ''}<div class="gbtns"><button class="btn pri" data-a="ok">Keep playing</button><button class="btn" data-a="see">See my journey</button></div></div></div>`;
+  d.innerHTML = `<div class="lvcard"><div class="lvpic" style="background-image:url(${pic(l - 1)})"></div><div class="lvtxt"><span class="hd">Level up · level ${l} of ${R.LEVELS}</span><h2>${esc(a.n)}</h2><p>${esc(a.brain)}</p>${passed ? `<div class="lvpass"><small>You also passed</small>${passed}</div>` : ''}<div class="gbtns"><button class="btn pri" data-a="ok">Keep playing</button>${inside(l - 1) ? `<a class="btn" href="animal.html#${a.k}">Look inside</a>` : ''}<button class="btn" data-a="see">See my journey</button></div></div></div>`;
   document.body.append(d); const back = document.activeElement;
   const shut = () => { d.remove(); back?.focus?.(); };
   d.onclick = e => { const b = e.target.closest('[data-a]'); if (b || e.target === d) { shut(); if (b?.dataset.a === 'see') open('journey'); } };
@@ -157,11 +157,19 @@ const LIC = { CC0: 'https://creativecommons.org/publicdomain/zero/1.0/', 'CC-BY'
 const credit = a => a.photo ? `<small class="gcred">Photo: <a href="https://www.inaturalist.org/photos/${a.photo}" target="_blank" rel="noopener">${esc(a.by)}</a>, <a href="${LIC[a.lic]}" target="_blank" rel="noopener">${a.lic.replace('CC-', 'CC ')}</a>, cropped</small>` : a.k === 'amoeba' ? '<small class="gcred">Drawn for Body Kingdom, with added color</small>' : '<small class="gcred">The body on your map. Anatomy: BodyParts3D, CC BY 4.0</small>';
 
 // ---- journey ----
+// The button that opens an animal in animal.html. It opens for animals the player has reached (all of them when <meta name="bk-unlock"> is "all").
+const inside = i => INSIDE_READY.includes(ANIMALS[i].k), opened = i => i < level() || meta('bk-unlock') === 'all';
+function lookInside(i) {
+  const a = ANIMALS[i];
+  if (a.k === 'human') return i < level() ? '<button class="btn pri" data-a="close">Explore the body</button>' : '';
+  if (!inside(i)) return i < level() ? '<p class="note">You cannot look inside this one yet. More animals are on the way.</p>' : '';
+  return opened(i) ? `<a class="btn pri gin" href="animal.html#${a.k}">Look inside: organs and cells</a>` : `<p class="note">Reach level ${i + 1} to look inside this one.</p>`;
+}
 function journey() {
   const i = pickL - 1, a = ANIMALS[i], l = level(), left = R.need[i] - G.state.pts;
   const answers = pts => { const n = Math.ceil(pts / R.RIGHT); return `${num(n)} right answer${n === 1 ? '' : 's'}`; };
   const st = pickL < l ? 'Passed' : pickL > l ? `${answers(left)} to go` : l < R.LEVELS ? `You are here, ${answers(R.need[l] - G.state.pts)} to level ${l + 1}` : 'You are here';
-  return hero(i, `<div class="gcap"><span class="hd">Level ${pickL} of ${R.LEVELS} · ${st}</span><h2>${esc(a.n)}</h2>${facts(a)}${credit(a)}</div>`) +
+  return hero(i, `<div class="gcap"><span class="hd">Level ${pickL} of ${R.LEVELS} · ${st}</span><h2>${esc(a.n)}</h2>${lookInside(i)}${facts(a)}${credit(a)}</div>`) +
     `<div class="gside"><div class="gtrail"><div class="gmap"></div><p class="note">The order is just for fun. Nobody can really line animals up by how smart they are, because each one is smart in its own way.</p></div></div>`;
 }
 function trail() {
@@ -171,7 +179,7 @@ function trail() {
   const pts = ANIMALS.map((_, i) => at(i)), path = k => pts.slice(0, k).map(p => p.map(v => v.toFixed(1)).join()).join(' ');
   m.style.height = Math.ceil(ANIMALS.length / cols) * dy + 10 + 'px';
   m.innerHTML = `<svg width="${w}" height="100%" aria-hidden="true"><polyline points="${path(ANIMALS.length)}"/><polyline class="done" points="${path(l)}"/></svg>` +
-    ANIMALS.map((a, i) => `<button class="gn${i + 1 > l ? ' lock' : i + 1 === l ? ' now' : ''}" data-lv="${i + 1}" aria-pressed="${i + 1 === pickL}" style="left:${pts[i][0]}px;top:${pts[i][1]}px" aria-label="Level ${i + 1}, ${esc(a.n)}${i + 1 > l ? ', not reached yet' : ''}">${hex(i)}<b>${i + 1}</b><span>${esc(a.n)}</span></button>`).join('');
+    ANIMALS.map((a, i) => `<button class="gn${i + 1 > l ? ' lock' : i + 1 === l ? ' now' : ''}" data-lv="${i + 1}" aria-pressed="${i + 1 === pickL}" style="left:${pts[i][0]}px;top:${pts[i][1]}px" aria-label="Level ${i + 1}, ${esc(a.n)}${i + 1 > l ? ', not reached yet' : ''}${inside(i) ? ', has an inside view' : ''}">${hex(i)}${inside(i) ? '<em class="gsee" aria-hidden="true"></em>' : ''}<b>${i + 1}</b><span>${esc(a.n)}</span></button>`).join('');
 }
 const toMe = () => { const t = box.querySelector('.gtrail'), n = box.querySelector('.gn.now'); if (t && n) t.scrollTop = Math.max(0, n.offsetTop - t.clientHeight / 2); };
 
@@ -271,6 +279,7 @@ window.BKGAME = { event, hold, open, duelDone, share, ready() {
   document.getElementById('lvl').onclick = () => open(document.getElementById('lvl').classList.contains('ping') ? 'friends' : 'journey');
   chip(); if (G.token) flush().then(() => call('me')).then(take).catch(e => e.status === 401 && signedOut());
   if (SOCIAL && inviteCode()) open('friends');
+  if (location.hash === '#journey') { history.replaceState(null, '', location.pathname); open('journey'); } // back from animal.html
   addEventListener('online', flush);
 } };
 }

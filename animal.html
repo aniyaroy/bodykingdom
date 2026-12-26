@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body Kingdom: inside an animal</title>
+<!-- Animals open when the player reaches their level. "all" opens every one, for previews. -->
+<meta name="bk-unlock" content="">
+<meta name="claude:search" content="Look inside the animals of Body Kingdom: an amoeba, a sponge, a moon jelly, a monarch butterfly, an ant and a red-eyed tree frog. Switch between the outside and a see-through view, click organs for facts and how they compare with a person, zoom into their cells and follow short missions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="cell.css">
+<link rel="stylesheet" href="sound.css">
+<link rel="stylesheet" href="animal.css">
+</head>
+<body>
+<div id="load"><div><b>Inside an animal</b><small id="loadTxt">Loading…</small></div></div>
+<canvas id="stage" tabindex="0" aria-label="See-through animal. Drag to move, scroll to zoom, click an organ for details. Every organ is also in the list."></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<header id="top" class="pn">
+  <div class="brand"><b id="name">Body Kingdom</b><small id="sub"></small></div>
+  <div class="ctl">
+    <button class="tg" id="skinBtn" aria-pressed="false">Outside</button>
+    <button class="tg" id="lblBtn" aria-pressed="true">Labels</button>
+    <a id="helpBtn" href="help.html" aria-label="Help, story and credits" title="Help, story and credits">?</a>
+    <nav class="seg" aria-label="Part of Body Kingdom"><a href="index.html#journey">Journey</a><a href="index.html">Body</a><a href="cell.html">Cell</a></nav>
+  </div>
+</header>
+
+<nav id="kind" class="pn" aria-label="Animals"></nav>
+
+<nav id="rail" class="pn" aria-label="Parts of the animal">
+  <div class="row"><span class="hd" id="railHd">Parts</span><button id="whole">Whole animal</button></div>
+  <ul id="list"></ul>
+  <div class="note" id="note"></div>
+</nav>
+
+<aside id="dos" class="pn" aria-live="polite"></aside>
+
+<section id="story" class="pn" aria-live="polite">
+  <div class="meta"><span class="hd" id="stMeta"></span><button class="btn" id="stClose">End</button></div>
+  <h3 id="stTitle"></h3>
+  <p id="stText"></p>
+  <div class="nav"><button class="btn" id="stBack">Back</button><div class="dots" id="stDots"></div><button class="btn pri" id="stNext">Next stop</button></div>
+</section>
+
+<section id="cmd" class="pn" aria-label="Missions"><div class="missions" id="missions"></div></section>
+
+<div id="zoom" class="pn">
+  <button id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
+  <button id="zfit" aria-label="Show the whole animal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</div>
+<div id="tip"></div>
+<script src="sound.js"></script>
+<script src="game-rules.js"></script>
+<script src="animals.js"></script>
+<script src="inside-data.js"></script>
+<script src="animal.js"></script>
+</body>
+</html>
