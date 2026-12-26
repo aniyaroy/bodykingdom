@@ -62,6 +62,9 @@ try {
   x = await call("score", { id: d.id, score: 9 }, b.token); assert.equal(x.duels[0].theirs, 12); assert.equal(x.me.state.pts, 10);
   await call("score", { id: d.id, score: 15 }, b.token); x = await call("me", {}, a.token); assert.equal(x.me.state.pts, 420); assert.equal(x.duels[0].theirs, 9);
   assert.equal((await call("rename", { name: "Real Person" }, a.token)).s, 400); assert.equal((await call("rename", { name: "Cosmic Otter 42" }, a.token)).me.name, "Cosmic Otter 42");
+  // codes can't be guessed quickly, and that doesn't stop normal play
+  let blocked = 0; for (let i = 0; i < 25; i++) if ((await call("friend", { code: "ZZZZZ" + i }, b.token)).s === 429) blocked++;
+  assert.ok(blocked > 0); assert.equal((await call("me", {}, b.token)).s, 200);
   await call("logout", {}, again.token); assert.equal((await call("me", {}, again.token)).s, 401);
   await call("leave", {}, a.token); assert.equal((await call("me", {}, a.token)).s, 401); x = await call("me", {}, b.token); assert.equal(x.friends.length + x.duels.length, 0);
   console.log("All game server checks passed.");
