@@ -6,6 +6,7 @@
 //   empty          points and levels on this device only, no friends page
 //   demo           a preview with made-up friends, nothing leaves the browser
 //   https://...    the address of the server in game-server/, with <meta name="bk-google"> for Sign in with Google
+'use strict'; // keeps functions such as open() inside this block, so they don't replace the browser's window.open that Google sign-in needs
 {
 const R = BKRULES, meta = n => (document.querySelector(`meta[name="${n}"]`)?.content || '').trim();
 const API = meta('bk-game'), GOOGLE = meta('bk-google'), DEMO = API === 'demo', SOCIAL = !!API;
