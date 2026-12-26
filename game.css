@@ -55,7 +55,8 @@
 .gdu{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;background:var(--chip)}
 #gsi{color-scheme:light}.ginv{display:flex;flex-direction:column;gap:6px;max-width:260px;font-size:13px;color:var(--mute)}.ginv input{height:44px;padding:0 14px;font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);border:1px solid var(--line2);background:var(--panel-solid)}
 .gadd{display:flex;gap:8px}.gadd input{flex:1;height:44px;padding:0 14px;font-size:16px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line2);background:var(--panel-solid)}.gadd input::placeholder{text-transform:none;letter-spacing:0;color:var(--mute)}
-.gcode{font:700 22px/1 var(--f-num);letter-spacing:.14em;color:#ffd166}.gname{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.gname b{font:700 26px/1.1 var(--f-head);letter-spacing:.03em}
+.gcode{font:700 22px/1 var(--f-num);letter-spacing:.14em;color:#ffd166}.gname{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.gnew{display:flex;flex-direction:column;gap:14px}.gpick{display:flex;flex-wrap:wrap;gap:12px}.gpick label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute)}.gpick select{height:44px;min-width:110px;padding:0 12px;font-size:16px;color:var(--ink);color-scheme:dark;border:1px solid var(--line2);background:var(--panel-solid)}
+.gname b{font:700 26px/1.1 var(--f-head);letter-spacing:.03em}
 .gyou table{border-collapse:collapse}.gyou th,.gyou td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);font-weight:500}.gyou thead th{font-size:13px;color:var(--mute)}.gyou td{font:600 17px/1 var(--f-num)}
 #stNote .btn{height:30px;padding:0 10px;margin-left:8px}
 #stText .cl{display:block;padding:3px 0;color:var(--mute)}#stText .cl:last-child{color:var(--ink);font-size:15px}
