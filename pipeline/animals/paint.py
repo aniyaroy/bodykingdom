@@ -120,7 +120,7 @@ class Picture:
     def save(self, layer, path, q=84):
         from PIL import Image
         L = np.clip(self.layers[layer], 0, 1); a = L[..., 3:]; rgb = np.where(a > .002, L[..., :3] / np.maximum(a, .002), 0)
-        Image.fromarray((np.clip(np.concatenate([rgb, a], 2), 0, 1) * 255).astype(np.uint8)).save(path, quality=q, method=6)
+        Image.fromarray((np.clip(np.concatenate([rgb, a], 2), 0, 1) * 255).astype(np.uint8)).save(path, quality=q, alpha_quality=80, method=6)
     def flat(self, bg):
         out = bg.copy()
         for n in self.order:

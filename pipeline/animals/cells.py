@@ -206,7 +206,7 @@ def hemolymph():
         cell(P, 'mid', oval(x, y, a, b, q, .05, seed=x), c, (x, y, 44, 38), specks=15, speck='#ffcf7a')
     x, y = 1090, 730; cell(P, 'mid', curve([(x - 210, y), (x - 120, y - 105), (x + 40, y - 120), (x + 190, y - 70), (x + 250, y - 105), (x + 268, y - 60), (x + 200, y + 20), (x + 262, y + 82), (x + 220, y + 122), (x + 120, y + 96), (x - 60, y + 110), (x - 170, y + 80)]), '#f0b45c', (x - 60, y + 6, 52, 44), specks=22, speck='#fff0b0')
     for i, a in enumerate([10, 60, -30]): P.add('front', None, oval(1330 + i * 62, 716 + (i % 2) * 40 - 14, 26, 11, a), '#ef5f8c', gloss=1)
-    return P, [('Blood cell', 830, 250, 'Insect blood cells fight germs and patch wounds'), ('Eating a germ', 1240, 690, 'This cell is wrapping itself around bacteria'), ('Clear blood', 830, 480, 'Carries food and messages. It has no red cells, because air tubes bring the oxygen')]
+    return P, [('Blood cell', 830, 250, 'Blood cells like this fight germs and patch wounds'), ('Eating a germ', 1240, 690, 'This cell is wrapping itself around bacteria'), ('Clear blood', 830, 480, 'Carries food and messages. It has no red cells, because air tubes bring the oxygen')]
 
 def airtube():
     P = scene('#12365c', '#070f20', 28); specksof(P, 26, '#c0606a', (26, 60)); P.soften('far', 10, .45)
@@ -250,7 +250,7 @@ def eggs():
         n = int(a / 5.2)
         for k in range(n): t = 2 * np.pi * k / n; w = np.pi * a / n * .88; cell(P, 'mid', oval(x + np.cos(t) * (a + w * .6), y + np.sin(t) * (b + w * .6), w, w * .82, np.degrees(t) + 90), '#ee79b4', (x + np.cos(t) * (a + w * .6), y + np.sin(t) * (b + w * .6), w * .4, w * .36), bump=.5)
     for x, y, s in [(560, 500, .6), (500, 548, .55), (500, 470, .5), (985, 480, .9), (960, 560, .85), (965, 408, .8)]: cell(P, 'front', oval(x, y, 62 * s, 52 * s), '#a883ee', (x, y, 31 * s, 28 * s))
-    return P, [('Growing egg', 1330, 500, 'Eggs mature one after another, like beads on a string'), ('Yolk', 1390, 560, 'Food for the baby caterpillar'), ('Helper cells', 1290, 268, 'A layer of cells builds the egg shell'), ('Nurse cells', 975, 480, 'Sister cells that pump food into the egg')]
+    return P, [('Growing egg', 1330, 500, 'Eggs mature one after another, like beads on a string'), ('Yolk', 1390, 560, 'Food for the young animal inside'), ('Helper cells', 1290, 268, 'A layer of cells builds the egg shell'), ('Nurse cells', 975, 480, 'Sister cells that pump food into the egg')]
 
 def antennahairs():
     P = scene('#0f4a48', '#07141f', 36); r = P.r; specksof(P, 40, '#ffd166', (3, 8), 'back')
@@ -273,7 +273,7 @@ def venomcells():
     P.add('mid', None, tube([(x, top(x) - 10) for x in range(-60, 1700, 80)], 20), '#e8c27a', gloss=1)
     rowcells(P, 'mid', -40, 1640, 10, top, bot, '#4fae6a', .72, 0, specks=18, speck='#d8ff7a')
     for x in range(40, 1640, 168): P.add('front', None, tube([(x, top(x) + 130, 12), (x + 8, top(x) + 50, 8), (x, top(x) - 24, 7)]), '#f3ffd0', gloss=1); P.glow('front', oval(x, top(x) - 34, 8, 8), '#eaff9a', 7, 1)
-    return P, [('Venom', 620, 220, 'Stored in the sac until the ant needs it'), ('Lining', 1040, 440, 'A tough layer protects the ant from its own venom'), ('Gland cell', 560, 640, 'Makes the venom'), ('Tiny duct', 1048, 500, 'Carries venom out of the cell')]
+    return P, [('Venom', 620, 220, 'Stored until it is needed'), ('Lining', 1040, 440, 'A tough layer protects the animal from its own venom'), ('Gland cell', 560, 640, 'Makes the venom'), ('Tiny duct', 1048, 500, 'Carries venom out of the cell')]
 
 # ---------------- frog
 def frogblood():
@@ -283,7 +283,7 @@ def frogblood():
     for x, y, a, f in [(230, 210, 25, 1), (620, 150, -20, .8), (1010, 240, 40, 1), (1400, 170, -10, 1), (420, 470, -35, 1), (820, 500, 8, 1), (1260, 520, -50, .7), (180, 740, 60, .8), (580, 800, 15, 1), (1010, 830, -20, 1), (1470, 640, 65, 1)]:
         cell(P, 'mid', oval(x, y, 168, 98 * f, a), '#dc3f45', None, bump=.6, gloss=.9, R=54); c, s = np.cos(np.radians(a)), np.sin(np.radians(a)); P.add('mid', None, oval(x, y, 56, 36 * f, a), '#7a3fae', bump=1.6, grain=9, gloss=.9, core='#a45fd8', shadow=.3)
     x, y = 1390, 860; cell(P, 'front', oval(x, y, 122, 112, 0, .06), '#ece3f5', None, specks=20, speck='#c79ae0'); [P.add('front', None, oval(x + i, y + j, 34, 30), '#6b41b8', core='#9268dc') for i, j in ((-36, -14), (14, -30), (32, 22))]
-    return P, [('Red blood cell', 820, 500, 'Oval, with a nucleus. Yours are round and lose their nucleus'), ('Nucleus', 420, 470, 'Frogs keep it. Fish, birds and reptiles do too'), ('White blood cell', 1390, 860, 'Fights germs, like yours')]
+    return P, [('Red blood cell', 820, 500, 'Oval, with a nucleus. Yours are round and lose their nucleus'), ('Nucleus', 420, 470, 'Frogs, fish, birds and reptiles keep it. Mammals do not'), ('White blood cell', 1390, 860, 'Fights germs, like yours')]
 
 def frogskin():
     P = scene('#0f4a40', '#2a1018', 42); r = P.r; top = lambda x: 210 + 8 * np.sin(x / 130)
@@ -301,7 +301,63 @@ def frogskin():
         for x, y, _ in c[::1]: P.add('front', None, oval(x, y, 24, 14, 5), '#f0585a', gloss=.9); P.add('front', None, oval(x, y, 8, 5), '#7a3fae', shadow=0)
     for i, x in enumerate([700, 1560, 80]): P.glow('front', tube([(x, 150, 7), (x + 8, 390, 7)]), '#a8ecff', 5, .8)
     for x in (640, 840, 1420, 90): P.add('front', None, [oval(x, 412, 26, 13)] + [tube([(x, 412, 13), (x + a * .5, 412 + b, 9), (x + a, 408 + b * 1.4, 5)]) for a, b in ((-72, 6), (-50, -10), (48, -11), (74, 5), (20, 14))], '#34306b', bump=.6, core='#4d47a0')
-    return P, [('Slime', 830, 192, 'Keeps the skin wet, so air can pass through'), ('Slime gland', 420, 640, 'Makes the mucus'), ('Poison gland', 1090, 640, 'Makes chemicals that taste bad or fight germs'), ('Blood vessel', 740, 474, 'Picks up oxygen right through the skin'), ('Skin cells', 640, 300, 'Only a few layers, much thinner than yours'), ('Color cell', 640, 412, 'Holds the pigment that colors the frog')]
+    return P, [('Slime', 830, 192, 'Keeps the skin wet, so air can pass through'), ('Slime gland', 420, 640, 'Makes the mucus'), ('Poison gland', 1090, 640, 'Makes chemicals that taste bad or fight germs'), ('Blood vessel', 740, 474, 'Picks up oxygen right through the skin'), ('Skin cells', 640, 300, 'Only a few layers, much thinner than yours'), ('Color cell', 640, 412, 'Holds the pigment that colors the skin')]
 
-ALL = dict(foodbubble=foodbubble, collar=collar, spongewall=spongewall, sting=sting, jelly=jelly, nervenet=nervenet, eyefacets=eyefacets, scales=scales, flightmuscle=flightmuscle, insectgut=insectgut, tubule=tubule,
+# ---------------- feather, gill, blue blood, color cells, toe hairs
+def feather():
+    P = scene('#2a4a6e', '#0b1424', 50); specksof(P, 20, '#9fc4e8', (14, 40)); P.soften('far', 9, .5)
+    P.add('back', None, tube([(-60, 890, 170), (500, 800, 160), (1100, 770, 150), (1660, 790, 140)]), '#e8d9bd', gloss=1, bump=.6, core='#fff4dc')
+    B = [((180 + i * 235, 800 - i * 12), (430 + i * 235, -60)) for i in range(-2, 7)]
+    for i, (a, b) in enumerate(B):
+        a, b = np.array(a, float), np.array(b, float); u = (b - a) / np.hypot(*(b - a))
+        for t in np.linspace(.08, .95, 22):
+            p = a + (b - a) * t; P.add('mid', None, tube([(*p, 7), (p[0] + 80, p[1] - 14, 6), (p[0] + 178, p[1] + 30, 4)]), '#7fb0dc', shadow=.35, gloss=.7)
+            P.add('mid', None, tube([(*p, 7), (p[0] - 60, p[1] - 50, 5), (p[0] - 118, p[1] - 70, 3)]), '#a8cdec', shadow=.35, gloss=.7)
+            for k in (.55, .75, .95): x, y = p[0] + 178 * k, p[1] - 14 + 44 * k; P.add('front', None, tube([(x, y, 4), (x + 4, y + 13, 4), (x - 5, y + 18, 3)]), '#fff0c8', shadow=.2)
+        P.add('mid', None, tube([(*a, 40), (*((a + b) / 2), 30), (*b, 20)]), '#4f86bd', gloss=1.1, bump=.5, core='#79aede')
+    return P, [('Shaft', 900, 790, 'The stiff main stem of the feather. It is light, because it is not solid'), ('Branch', 762, 480, 'A barb. Hundreds of them grow from the shaft'), ('Tiny branch', 940, 330, 'A barbule. It reaches over to the next branch'), ('Hooks', 672, 488, 'Tiny hooks zip the branches together. A bird zips them up again with its beak')]
+
+def gill():
+    P = scene('#0d3a5c', '#07101f', 52); specksof(P, 26, '#8fd0f0', (8, 26)); P.soften('far', 6, .6)
+    for j, y in enumerate((230, 560, 890)):
+        for i in range(19):
+            x = 40 + i * 86; s = 1 if j % 2 == 0 else 1
+            for d in (-1, 1):
+                q = curve([(x - 24, y + d * 30), (x - 30, y + d * 90), (x - 12, y + d * 142), (x + 14, y + d * 140), (x + 26, y + d * 88), (x + 24, y + d * 30)]); P.add('mid', None, q, '#ff97a0', alpha=.86, gloss=1, bump=.6)
+                for k in range(4): P.add('mid', None, oval(x - 4 + (k % 2) * 10, y + d * (48 + k * 24), 12, 8, 20 * k), '#d2283c', gloss=.9, shadow=.2); P.add('front', None, oval(x - 4 + (k % 2) * 10, y + d * (48 + k * 24), 4, 3), '#6a35a0', shadow=0)
+        P.add('mid', None, tube([(-60, y - 14, 34), (1660, y - 14, 34)]), '#e2404f', gloss=.9); P.add('mid', None, tube([(-60, y + 16, 32), (1660, y + 16, 32)]), '#5f7fe0', gloss=.9)
+    r = P.r
+    for y in (394, 724, 60): P.glow('front', [oval(r.uniform(0, W), y + r.uniform(-16, 16), 7, 7) for _ in range(20)], '#c8f6ff', 6, 1.1)
+    return P, [('Gill leaf', 742, 330, 'A thin fold where water and blood almost touch'), ('Blood with oxygen', 420, 216, 'Leaves the gill bright red'), ('Blood that needs oxygen', 1100, 576, 'Comes in from the body'), ('Water', 900, 394, 'Flows between the leaves, the opposite way to the blood. That is how the gill catches so much oxygen')]
+
+def bluecells():
+    P = scene('#123f86', '#081230', 54); r = P.r; specksof(P, 30, '#5a9af0', (18, 60)); P.soften('far', 10, .7)
+    for i in range(420): q = r.uniform(4, 8); x, y = r.uniform(0, W), r.uniform(0, H); P.add('back', None, oval(x, y, q, q), '#6fb4ff', gloss=1.4, shadow=.2)
+    for x, y, a, b in [(330, 280, 135, 118), (900, 240, 120, 108), (1330, 560, 150, 126), (640, 660, 140, 124), (180, 780, 118, 104), (1080, 860, 126, 104)]:
+        for t in np.arange(0, 6.28, .7): P.add('mid', None, tube([(x + np.cos(t) * a * .8, y + np.sin(t) * b * .8, 16), (x + np.cos(t + .15) * a * 1.25, y + np.sin(t + .15) * b * 1.28, 4)]), '#d8d2f2', shadow=.15)
+        cell(P, 'mid', oval(x, y, a, b, 0, .06), '#d8d2f2', (x - 10, y + 4, 50, 42), specks=20, speck='#ffcf7a')
+    return P, [('Oxygen carrier', 760, 430, 'Hemocyanin. It carries oxygen with copper and turns blue. It floats free in the blood, not inside cells'), ('Blood cell', 640, 660, 'Fights germs and closes wounds. It does not carry oxygen'), ('Nucleus', 1320, 564, 'Holds the DNA')]
+
+def colorcells():
+    P = scene('#3c3350', '#100d1c', 56); r = P.r; pts = []
+    for j in range(5):
+        for i in range(12): P.add('back', None, oval(i * 145 + 72 * (j % 2), 100 + j * 205, 66, 88, 0, .05), ['#7fe0d0', '#9fc0ff', '#c8f0c0'][(i + j) % 3], alpha=.6, gloss=1.6)
+    for i, (x, y, big) in enumerate([(300, 260, 1), (760, 210, .4), (1190, 280, 1.1), (1500, 640, .45), (560, 620, 1.15), (1010, 660, .5), (180, 800, .4), (1320, 860, .9), (820, 900, .42)]):
+        c, k = [('#e8902a', '#ffc05a'), ('#b8322a', '#ec6a4a'), ('#5a2f1c', '#8f5230')][i % 3]; R_ = 128 * big
+        for t in np.arange(0, 6.28, 6.283 / 14): P.add('mid', None, tube([(x + np.cos(t) * R_ * .8, y + np.sin(t) * R_ * .8, 18), (x + np.cos(t) * (R_ + 40), y + np.sin(t) * (R_ + 40), 13), (x + np.cos(t) * 205, y + np.sin(t) * 205, 5)]), '#e2756a', lines=7, linedir=(np.cos(t), np.sin(t)), gloss=.6)
+        P.add('front', None, oval(x, y, R_, R_, 0, .07, 18), c, gloss=1.2, core=k, bump=3, grain=9)
+        P.add('front', None, tube([(x + 150, y + 190, 6), (x + 90, y + 100, 5), (x + R_ * .7 + 14, y + R_ * .7 + 10, 5)]), '#b99af5')
+    return P, [('Open color sac', 560, 620, 'The muscles pull the bag of color wide, and a big spot appears'), ('Closed color sac', 1010, 660, 'The muscles let go, and it shrinks to a dot'), ('Muscles', 405, 725, 'A ring of tiny muscles pulls on every sac'), ('Nerve', 680, 780, 'Each spot has its own wire from the brain. That is why the skin can change so fast'), ('Mirror cells', 1240, 510, 'Lower down, these bounce light back and add greens and blues')]
+
+def toehairs():
+    P = scene('#3a5a6a', '#0c141c', 58); r = P.r; P.add('back', None, curve([(-60, -60), (1660, -60), (1660, 150), (800, 190), (-60, 150)]), '#8fa9b8', R=90, bump=3, grain=30, gloss=.6)
+    P.add('back', None, curve([(-60, 880), (1660, 880), (1660, 1060), (-60, 1060)]), '#bfe6f2', alpha=.6, gloss=1.8, R=30)
+    for i in range(12):
+        x = 40 + i * 140; b = [(x, 130), (x + 26, 420), (x + 70, 640)]; P.add('mid', None, tube([(*b[0], 58), (*b[1], 42), (*b[2], 30)]), '#d9a05a', gloss=.9, core='#f0c27c')
+        for k in range(5):
+            e = (b[2][0] - 74 + k * 37, 760); P.add('mid', None, tube([(*b[2], 18), (*e, 11)]), '#e8b872', shadow=.3)
+            for m in range(4): f = (e[0] - 15 + m * 10, 858); P.add('front', None, tube([(*e, 6), (*f, 3)]), '#ffdca0', shadow=.2); P.add('front', None, oval(f[0] + 1, 866, 6, 4), '#fff0c8', gloss=1.2, shadow=.2)
+    return P, [('Toe pad', 800, 110, 'The skin under a toe is folded into soft ridges'), ('Toe hair', 626, 420, 'A seta. It is thinner than a human hair, and a gecko has millions'), ('Split ends', 800, 760, 'Every hair divides into hundreds of finer tips'), ('Flat tips', 740, 862, 'So small that they stick by the weak pull between molecules. No glue is needed'), ('Glass', 1300, 940, 'Even glass gives them enough to hold on to')]
+
+ALL = dict(feather=feather, gill=gill, bluecells=bluecells, colorcells=colorcells, toehairs=toehairs, foodbubble=foodbubble, collar=collar, spongewall=spongewall, sting=sting, jelly=jelly, nervenet=nervenet, eyefacets=eyefacets, scales=scales, flightmuscle=flightmuscle, insectgut=insectgut, tubule=tubule,
            hemolymph=hemolymph, airtube=airtube, fatcells=fatcells, nervecells=nervecells, eggs=eggs, antennahairs=antennahairs, venomcells=venomcells, frogblood=frogblood, frogskin=frogskin)

@@ -6,6 +6,14 @@ const SYS = {
   circulatory: ['Blood flow', '#ff5b6b'], respiratory: ['Breathing', '#5cc0f5'], digestive: ['Food', '#f2a33c'], nervous: ['Nerves', '#b18cff'], sensory: ['Senses', '#74e6cf'], muscular: ['Muscles', '#f0776b'],
   skeletal: ['Support', '#dfe6ee'], excretory: ['Waste and water', '#dfe06a'], reproductive: ['Making young', '#ff86bd'], energy: ['Energy store', '#f5d774'], glands: ['Glands', '#6fdc95'], outer: ['Outside', '#9ad7ff'], cell: ['Cell parts', '#b18cff'],
 };
+// Shared text: part() makes one organ and mix() fits a group's text to one animal. {a} and {the} become "a wolf" and "the wolf".
+// q is the organ's question in Organ quest, m its three clues in Mystery organs, from hard to easy.
+const part = (n, s, c, t, y, q, a, b, d, l = 1) => ({ n, s, c, t, y, q, m: [a, b, d], l });
+function mix(a, base, { o, ...rest }) {
+  const the = 'the ' + a.replace(/^an? /, ''), fit = v => typeof v === 'string' ? v.replaceAll('{a}', a).replaceAll('{the}', the) : Array.isArray(v) ? v.map(fit) : v, all = {};
+  for (const k of new Set([...Object.keys(base), ...Object.keys(o)])) if (o[k] !== null) all[k] = Object.fromEntries(Object.entries({ ...base[k], ...o[k] }).map(([f, v]) => [f, fit(v)]));
+  return { a, ...rest, o: all };
+}
 const INSIDE = {
   amoeba: { sys: { muscular: 'Moving', energy: 'Energy' },
     sub: 'One cell that does everything', view: 'Seen from above. Colors are added.',
