@@ -181,7 +181,7 @@ function signIn() {
   return hero(level() - 1, `<div class="gcap"><span class="hd">Play with friends</span><h2>Sign in to add friends</h2><p>See which animal each friend has reached, compare points every week, and challenge them to the same five mystery organs.</p>
    ${DEMO ? '<button class="btn pri" data-a="demoin">Sign in with Google (preview)</button><p class="note">This is a preview, so the button skips Google and the friends are made up. Nothing leaves this browser.</p>' : `<label class="ginv">Invite code from a friend<input id="ginv" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(invite)}"></label><div id="gsi"></div><p class="note">You only need the code the first time you sign in.</p>`}
    ${message ? `<p class="gmsg" role="alert">${esc(message)}</p>` : ''}
-   <p class="note">Google checks your password, and we never see it. We save an account number from Google, your points and your friends. We do not save your real name, email or photo. Friends see a made-up name.</p></div>`);
+   <p class="note">Google checks your password, and we never see it. We save an account number from Google, your points and your friends. We do not save your real name, email or photo. Friends see a made-up name. <a href="privacy.html">Privacy page</a></p></div>`);
 }
 let invite = inviteCode(); // typed on the sign-in page, or from an invite link
 const wkPts = p => R.weekNow(p, today());
