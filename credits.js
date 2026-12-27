@@ -16,7 +16,11 @@ const SOURCES = [
   ['UC Museum of Paleontology, Berkeley', 'https://ucmp.berkeley.edu/cnidaria/scyphozoa.html', 'The parts of a jellyfish.', 'Used as a reference'],
   ['Jellyfish nerve nets, eLife', 'https://elifesciences.org/articles/50084', 'How a moon jelly sends the signal for a swim stroke.', 'Open research article'],
   ['Ant eyes, Scientific Reports', 'https://www.nature.com/articles/s41598-018-23652-4', 'The small lenses in an ant eye.', 'Open research article'],
-  ['Wikipedia', 'https://en.wikipedia.org/wiki/Insect_physiology', 'Insect organs, and the pages on the amoeba, stinging cells, ants, frogs and the monarch butterfly.', 'Used as a reference'],
+  ['Wikipedia', 'https://en.wikipedia.org/wiki/Insect_physiology', 'Insect organs, and the pages on the amoeba, stinging cells, ants, frogs, the monarch butterfly, American alligator, elephants, sea otter, axolotl, great horned owl, box turtles, cuttlefish, earthworms, garden snail and manta rays.', 'Used as a reference'],
+  ['Horseshoe crab anatomy, Maryland DNR', 'https://dnr.maryland.gov/ccs/Pages/horseshoecrab-anatomy.aspx', 'Eyes, gills and legs of a horseshoe crab.', 'Used as a reference'],
+  ['National Geographic', 'https://www.nationalgeographic.com/science/article/the-mantis-shrimp-has-the-worlds-fastest-punch', 'How fast a mantis shrimp punches, and how its spring works.', 'Used as a reference'],
+  ['Nine things about seahorses, The Conversation', 'https://theconversation.com/nine-things-you-dont-know-about-seahorses-165650', 'Fins, eyes, tail and young of a seahorse.', 'Used as a reference'],
+  ['Hedgehog hibernation, Wildlife Online', 'https://www.wildlifeonline.me.uk/animals/article/european-hedgehog-hibernation', 'Heartbeat and body heat of a sleeping hedgehog.', 'Used as a reference'],
 ];
 const LIC = { 'CC0': ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'], 'CC-BY': ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'], 'CC-BY-SA': ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'] };
 $('#src').innerHTML = SOURCES.map(([n, u, t, l]) => `<li><a href="${u}"><b>${n}</b></a><p>${t}</p><span>${l}</span></li>`).join('');

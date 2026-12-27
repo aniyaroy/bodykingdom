@@ -1,6 +1,6 @@
 # Ask the body: AI server
 
-This small server lets players type anything into the **Ask the body** bar ("I get stung by a bee", "how do I hear music?"). Claude turns the question into a mission of 3 to 7 stops that plays on the map, using only the organs and routes the map knows.
+This small server lets players type anything into the **Ask the body** bar ("I get stung by a bee", "how do I hear music?"). Claude turns the question into a mission of 3 to 7 stops that plays on the map, using only the organs and routes the map knows. The same server answers questions about the 51 animals (`animal.html`), using only the parts of that animal.
 
 The website can't hold an API key safely, because anyone could read it. So the key lives in this server, which runs free on Cloudflare Workers. Without it, the site still works and the Ask bar uses the built-in missions.
 
@@ -32,6 +32,7 @@ Commit and push, and the site uses it within a minute or two.
 
 - `src/catalog.json` lists every organ key, system and route on the map. It's built from `data.json`, so rebuild it if the map changes.
 - The server asks `claude-sonnet-5-6` (low effort, structured JSON output) for a mission that uses only those names. The page checks the answer again and drops anything it doesn't recognize.
+- `src/animals.json` lists the parts of every animal, made by `node pipeline/animals/catalog.mjs`. The animal page sends `{q, animal}`, and `src/animal-prompt.js` has the rules for those answers. An older version of this server doesn't know animals, so deploy the server before the page.
 - The server only answers requests from `https://bodykingdom.org`, `https://www.bodykingdom.org`, `https://aniyaroy.github.io` and `http://localhost:8000`, limits each visitor to 6 new questions a minute, and caps questions at 300 characters.
 - Questions that aren't about the body, or aren't suitable for kids, get a short, friendly redirect instead of a mission.
 - **Saved answers:** when a question has been asked before, the server sends the same mission again without calling Claude. Capital letters, punctuation and openings like "what happens when" don't matter, so "What happens when I eat pizza?" and "I eat pizza" share one answer. Other wording, such as "I ate a pizza", counts as a new question.

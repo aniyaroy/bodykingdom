@@ -5,11 +5,11 @@ from paint import *
 RED, BLUE, ORANGE, PURPLE, GREEN, YELLOW, PINK, BONE = '#e2404f', '#4fb4ea', '#e99a3c', '#a883ee', '#59c987', '#e8c65a', '#ee79b4', '#dfe3e6'
 r2 = np.random.default_rng(3)
 
-def heart(P, p, w, key='heart', aorta=None, layer='circulatory', n=7):
+def heart(P, p, w, key='heart', aorta=None, layer='circulatory', n=7, col=RED, core='#ff6d6d'):
     """Insect heart: a long tube with chambers along the back."""
-    if aorta: P.add(layer, key, tube(aorta, w * .42), RED, bump=.6)
+    if aorta: P.add(layer, key, tube(aorta, w * .42), col, bump=.6)
     q = curve(p, False, 2); q = q[:, :2]; t = np.linspace(0, 1, len(q)); wid = w * (.62 + .38 * np.abs(np.sin(t * np.pi * n))) * (1 - .35 * t)
-    T = Tube(np.c_[q, wid], smooth=False); P.add(layer, key, T, RED, bump=.8, core='#ff6d6d')
+    T = Tube(np.c_[q, wid], smooth=False); P.add(layer, key, T, col, bump=.8, core=core)
 
 def cord(P, p, beads, key='cord', w=9, layer='nervous', col=PURPLE):
     P.add(layer, key, [tube([(x, y - w * .45) for x, y in p], w * .62), tube([(x, y + w * .45) for x, y in p], w * .62)], col)

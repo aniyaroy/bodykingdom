@@ -31,7 +31,7 @@ body.play #dos,body.play #stBack,body.play #zoom,body.play #lblBtn{display:none}
 @media (max-width:1240px) and (min-width:861px){#cmd{width:calc(100% - 640px)}#lvl span{display:none}#lvl{padding:0 4px}}
 @media (max-width:1100px) and (min-width:861px){#cmd{width:calc(100% - 340px)}body.play #story{width:270px}}
 @media (max-width:860px){
-#cmd{width:auto}form.ask input,form.ask button{height:40px}#lvl{height:38px;padding:0 3px;border:0;background:none}#lvl .hx{width:34px;height:34px}#lvl span{display:none}
+#top .brand{visibility:visible}#cmd{width:auto}form.ask input,form.ask button{height:40px}#lvl{height:38px;padding:0 3px;border:0;background:none}#lvl .hx{width:34px;height:34px}#lvl span{display:none}
 body.play #story{left:8px;right:8px;top:66px;bottom:auto;width:auto;max-height:40vh;padding:9px 12px;gap:5px}body.play #story .btn{height:34px}
 body.scn #ask{display:none}
 #helpBtn{display:none}.ctl{gap:5px}.tg,.seg a{padding:0 8px;font-size:11px;letter-spacing:.03em}#lblBtn{display:none}

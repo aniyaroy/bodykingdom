@@ -16,14 +16,16 @@ World units: 400 x 980, x = 200 + X*560, y = 970 - Y*560 (metres, front view, +Z
 `animals/` draws the see-through animals and their cell close-ups for `animal.html`. They are original illustrations, made from outlines in code.
 
 - `paint.py`: turns an outline into a round, lit shape.
-- `animals.py`: one function per animal, with a layer for each body system and the lines its blood, food, air and nerve signals follow.
+- `kit.py`: the shared pieces, such as a backbone, a pair of lungs or a coiled gut.
+- `animals.py`, `mammals.py`, `birds.py`, `herps.py`, `bugs.py`, `soft.py`: one function per animal, with a layer for each body system and the lines its blood, food, air and nerve signals follow.
 - `cells.py`: the cell close-ups and their labels.
-- `bake.py`: writes the pictures to `img/inside/` and the outlines to `inside-map.json`.
+- `bake.py`: writes the pictures to `img/inside/<animal>/`, with the outlines in `map.json` beside them. The cell labels are in `img/inside/cells/map.json`.
+- `catalog.mjs`: writes `worker/src/animals.json`, the list of parts the Ask server uses. Run it with `node pipeline/animals/catalog.mjs` after changing an animal's words or parts, then deploy the Ask server again.
 
 ```
 pip install numpy scipy opencv-python-headless pillow
-cd pipeline/animals && python3 bake.py          # everything, under 2 minutes
+cd pipeline/animals && python3 bake.py          # everything, several minutes
 python3 bake.py ant airtube                     # only these
 ```
 
-To add an animal: draw it in `animals.py`, bake it, write its words in `inside-data.js`, and add its key to `INSIDE_READY` in `animals.js`.
+To change an animal, edit its drawing and bake it, and edit its words in the `inside-*.js` files. Every drawn part needs a question (`q`) and three clues (`m`) for the games.
