@@ -1,0 +1,41 @@
+/* The animal explorer. Everything shared with the cell page is in cell.css. */
+@media (min-width:861px){body.mic #rail{display:none}}
+.pt canvas{width:32px;height:32px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:color-mix(in srgb,var(--c) 18%,#0a1428)}
+.pt[disabled]{opacity:.4;cursor:default}
+#dos .btn{height:42px;width:100%;flex:none}
+.no{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0 0;padding:0}
+.no li{padding:5px 9px;border:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+#dos .like b{display:block;font:600 11px/1 var(--f-head);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.cl{width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:9px 0 9px 12px;font-size:13px;line-height:1.4;color:#b9c9df;position:relative}
+.cl b{display:block;font-size:14px;color:var(--ink)}.cl::before{content:"";position:absolute;left:0;top:15px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.cl:hover b,.cl[aria-pressed=true] b{color:var(--accent)}
+#dos small.src{color:var(--mute);font-size:11.5px;line-height:1.4}
+.lbl{pointer-events:auto;cursor:pointer;color:var(--ink)}
+.lbl:hover,.lbl.on{border-color:var(--c,var(--accent))}
+body.outside #labels{display:none}
+#labels circle{fill:#e6f1ff;stroke:#04060c}
+#tip.show{display:block}
+/* level button, Ask box and the two games. The shared pieces come from game.css, which expects the variables of index.html. */
+:root{--r:0px;--f-num:var(--f-head);--head-case:uppercase;--head-track:.14em}
+#cmd{display:flex;flex-direction:column;gap:8px;width:min(720px,calc(100% - 660px));max-width:none}
+#say{margin:0;padding:2px 4px;font-size:14px;line-height:1.4}
+form.ask{display:flex;gap:8px}
+form.ask input{flex:1;height:44px;border:1px solid var(--line2);background:var(--panel-solid);padding:0 14px;font:inherit;font-size:16px;color:inherit}
+form.ask input::placeholder{color:var(--mute)}
+form.ask button{height:44px;padding:0 18px;border:0;background:var(--accent);color:var(--accent-ink);font:700 14px/1 var(--f-head);text-transform:uppercase;letter-spacing:.14em}
+#stTok:empty{display:none}#stTok .chip{min-height:24px;padding:2px 8px}#stTok b{font-weight:600}
+.stars{color:#ffd166;letter-spacing:2px;font-size:15px}.stars i{font-style:normal;color:var(--line2)}
+.clue{display:block;padding:5px 0 5px 12px;border-left:2px solid #ffd166;margin-top:6px}#stText b{display:block}
+body.play #story{display:flex;left:auto;right:12px;top:var(--top);bottom:auto;transform:none;width:320px;max-height:calc(100% - var(--top) - var(--cmdh));overflow:auto}
+body.play #dos,body.play #stBack,body.play #zoom,body.play #lblBtn{display:none}
+@media (max-width:1240px) and (min-width:861px){#cmd{width:calc(100% - 640px)}#lvl span{display:none}#lvl{padding:0 4px}}
+@media (max-width:1100px) and (min-width:861px){#cmd{width:calc(100% - 340px)}body.play #story{width:270px}}
+@media (max-width:860px){
+#top .brand{visibility:visible}#cmd{width:auto}form.ask input,form.ask button{height:40px}#lvl{height:38px;padding:0 3px;border:0;background:none}#lvl .hx{width:34px;height:34px}#lvl span{display:none}
+body.play #story{left:8px;right:8px;top:66px;bottom:auto;width:auto;max-height:40vh;padding:9px 12px;gap:5px}body.play #story .btn{height:34px}
+body.scn #ask{display:none}
+#helpBtn{display:none}.ctl{gap:5px}.tg,.seg a{padding:0 8px;font-size:11px;letter-spacing:.03em}#lblBtn{display:none}
+.pt canvas{width:38px;height:38px}.lbl{padding:6px 7px}
+#top .seg a:nth-child(n+2){display:none}
+}
+body.shut #rail,body.shut #cmd,body.shut #dosX{display:none}

@@ -1,8 +1,9 @@
 // Body Kingdom "Ask the body" server.
-// Turns a player's question into a short mission the map can play.
+// Turns a player's question into a short mission the map can play: {q} is about the human body, {q, animal} about an animal of the journey.
 // The Anthropic API key lives here as a secret, never in the website.
 import Anthropic from "@anthropic-ai/sdk";
 import { answerKey, readAnswer, saveAnswer } from "./answers.js";
+import { animalRules, isAnimal } from "./animal-prompt.js";
 import { SCHEMA, SYSTEM_PROMPT } from "./prompt.js";
 
 const MODEL = "claude-sonnet-5-6";
@@ -30,14 +31,17 @@ export default {
     if (request.method !== "POST") return json({ error: "POST only" }, 405, origin);
     if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: "Not allowed" }, 403, origin);
 
-    let q = "";
-    try { q = String((await request.json()).q || "").trim().slice(0, 300); } catch {}
+    let q = "", animal;
+    try { const body = await request.json(); q = String(body.q || "").trim().slice(0, 300); animal = body.animal; } catch {}
     if (!q) return json({ error: "Ask a question" }, 400, origin);
+    if (animal !== undefined && !isAnimal(animal)) return json({ error: "That animal is not on the map." }, 400, origin);
+    const { system, schema } = animal ? animalRules(animal) : { system: SYSTEM_PROMPT, schema: SCHEMA };
+    const reply = (answer) => json(animal ? { ...answer, animal } : answer, 200, origin); // the page checks that the answer is about its animal
 
     // The same question gets the saved answer. It costs nothing, so it does not count toward the limit below.
-    const key = await answerKey(q, [MODEL, EFFORT, SYSTEM_PROMPT, JSON.stringify(SCHEMA)]);
+    const key = await answerKey(q, [MODEL, EFFORT, system, JSON.stringify(schema)]);
     const saved = await readAnswer(env.ANSWERS, key);
-    if (saved) return json(saved, 200, origin);
+    if (saved) return reply(saved);
 
     const ip = request.headers.get("CF-Connecting-IP") || "?";
     const now = Date.now();
@@ -51,21 +55,21 @@ export default {
       const request = {
         model: MODEL,
         max_tokens: 16000,
-        output_config: { effort: EFFORT, format: { type: "json_schema", schema: SCHEMA } },
-        system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+        output_config: { effort: EFFORT, format: { type: "json_schema", schema } },
+        system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
         messages: [{ role: "user", content: q }],
       };
       // Sonnet 5.6 only, by choice: no fallback model, so a safety decline gets the reply below.
       const response = await client.messages.create(request);
       if (response.stop_reason === "refusal") {
-        return json({ ok: false, reply: "Let's stick to questions about how the body works." }, 200, origin);
+        return reply({ ok: false, reply: `Let's stick to questions about how the ${animal ? "animal's " : ""}body works.` });
       }
       if (response.stop_reason === "max_tokens") return json({ error: "The answer was too long. Try a simpler question." }, 502, origin);
       const text = response.content.filter((b) => b.type === "text").map((b) => b.text).join("");
       const answer = JSON.parse(text);
       // Only real missions are saved. Redirects (off topic, unkind, unsafe) are never stored.
       if (answer.ok && answer.steps.length) ctx.waitUntil(saveAnswer(env.ANSWERS, key, answer));
-      return json(answer, 200, origin);
+      return reply(answer);
     } catch (err) {
       if (err instanceof Anthropic.RateLimitError) return json({ error: "The body is busy. Try again in a moment." }, 429, origin);
       if (err instanceof Anthropic.APIError) {
