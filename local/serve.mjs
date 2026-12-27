@@ -76,6 +76,9 @@ const send = (res, status, type, body) => { res.writeHead(status, { "Content-Typ
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
+  // Only this game's own page may use it: not another website open in the same browser, or another name pointed at this computer.
+  const own = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
+  if (!own.includes(req.headers.host) || (req.headers.origin && !own.includes(req.headers.origin.replace(/^http:\/\//, "")))) return send(res, 403, "text/plain", "Not allowed");
   if (req.method === "POST" && url.pathname === "/ask") {
     let body = "";
     for await (const chunk of req) { body += chunk; if (body.length > 10_000) break; }
