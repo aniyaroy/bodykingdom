@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
+import { animalRules, isAnimal } from "./src/animal-prompt.js";
 import { answerKey, normalize, readAnswer, saveAnswer } from "./src/answers.js";
 
 // Which questions count as the same
@@ -24,11 +25,16 @@ assert.equal(await readAnswer(broken, "k"), null);
 await saveAnswer(broken, "k", {});
 console.warn = warn;
 
+// Animals: only real ones, and the rules hold only the parts that are drawn
+assert.ok(isAnimal("ant")); for (const k of ["human", "unicorn", "constructor", "", null, {}]) assert.ok(!isAnimal(k));
+const ant = animalRules("ant"); assert.match(ant.system, /inside an ant \(Ant\)/);
+assert.ok(ant.schema.properties.steps.items.properties.hl.items.enum.includes("crop"));
+
 // The pretend Claude counts how often it is asked
-let asked = 0;
+let asked = 0, lastSystem = "";
 const fake = http.createServer(async (req, res) => {
   let body = ""; for await (const c of req) body += c;
-  const q = JSON.parse(body).messages[0].content; asked++;
+  const sent = JSON.parse(body), q = sent.messages[0].content; asked++; lastSystem = sent.system[0].text;
   const ok = !q.includes("France");
   const mission = { ok, reply: "Answer " + asked, name: "Test", sys: "digestive", steps: ok ? [{ t: "Stop", time: "0 seconds", x: "Text", sys: "digestive", hl: ["stomach"], burst: [], rev: false, fx: { hr: 0, br: 0, ox: 0, en: 0, gl: 0, tp: 0, wa: 0 } }] : [] };
   res.setHeader("content-type", "application/json");
@@ -38,7 +44,7 @@ const fake = http.createServer(async (req, res) => {
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const dev = spawn("npx", ["wrangler", "dev", "--port", "8796", "--persist-to", mkdtempSync(path.join(tmpdir(), "bk-ask-")), "--var", "ANTHROPIC_API_KEY:test", "--var", "ANTHROPIC_BASE_URL:http://127.0.0.1:8797"], { cwd: dir, env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" }, shell: process.platform === "win32", detached: process.platform !== "win32" });
 let log = ""; dev.stdout.on("data", (d) => (log += d)); dev.stderr.on("data", (d) => (log += d));
-const ask = async (q) => { const r = await fetch("http://127.0.0.1:8796/", { method: "POST", headers: { Origin: "http://localhost:8000", "Content-Type": "application/json" }, body: JSON.stringify({ q }) }); return { status: r.status, ...(await r.json()) }; };
+const ask = async (q, animal) => { const r = await fetch("http://127.0.0.1:8796/", { method: "POST", headers: { Origin: "http://localhost:8000", "Content-Type": "application/json" }, body: JSON.stringify({ q, animal }) }); return { status: r.status, ...(await r.json()) }; };
 try {
   for (let i = 0; ; i++) { try { await ask(""); break; } catch (e) { if (i > 60) throw e; await new Promise((r) => setTimeout(r, 500)); } }
   const first = await ask("What happens when I eat pizza?");
@@ -49,8 +55,13 @@ try {
   // Redirects are not saved
   await ask("capital of France"); await ask("capital of France");
   assert.equal(asked, 3);
+  // The same question about an animal is another question, with its own rules and its own saved answer
+  const cat = await ask("I eat pizza", "cat");
+  assert.equal(cat.animal, "cat"); assert.equal(first.animal, undefined); assert.equal(asked, 4); assert.match(lastSystem, /inside a cat/);
+  assert.deepEqual(await ask("i eat pizza?", "cat"), cat); assert.equal(asked, 4);
+  assert.equal((await ask("I eat pizza", "unicorn")).status, 400); assert.equal(asked, 4);
   // New questions still count toward 6 a minute, and a saved answer still works after that
-  for (let i = 0; i < 3; i++) assert.equal((await ask("new question " + i)).status, 200);
+  for (let i = 0; i < 2; i++) assert.equal((await ask("new question " + i)).status, 200);
   assert.equal((await ask("one too many")).status, 429);
   assert.equal(asked, 6);
   assert.deepEqual(await ask("I eat pizza"), first);

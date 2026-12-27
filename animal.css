@@ -1,10 +1,4 @@
 /* The animal explorer. Everything shared with the cell page is in cell.css. */
-#kind{gap:2px;padding:5px 8px;max-width:calc(100% - 640px);overflow-x:auto;scrollbar-width:none}
-#kind button{display:flex;flex-direction:column;align-items:center;gap:3px;height:auto;padding:4px 8px;font-size:11.5px;letter-spacing:.05em}
-#kind .hx{width:46px;height:46px;background:url(img/animals/thumbs.webp) 0 0/800% 700%;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
-#kind button[aria-pressed=true]{background:var(--chip);color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
-#kind .lock .hx{filter:grayscale(1) brightness(.6)}
-body.mic #kind{display:none}
 @media (min-width:861px){body.mic #rail{display:none}}
 .pt canvas{width:32px;height:32px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:color-mix(in srgb,var(--c) 18%,#0a1428)}
 .pt[disabled]{opacity:.4;cursor:default}
@@ -21,12 +15,27 @@ body.mic #kind{display:none}
 body.outside #labels{display:none}
 #labels circle{fill:#e6f1ff;stroke:#04060c}
 #tip.show{display:block}
-@media (max-width:1100px){#kind{max-width:calc(100% - 580px)}#kind .hx{width:36px;height:36px}#kind button{padding:4px;font-size:10px}}
+/* level button, Ask box and the two games. The shared pieces come from game.css, which expects the variables of index.html. */
+:root{--r:0px;--f-num:var(--f-head);--head-case:uppercase;--head-track:.14em}
+#cmd{display:flex;flex-direction:column;gap:8px;width:min(720px,calc(100% - 660px));max-width:none}
+#say{margin:0;padding:2px 4px;font-size:14px;line-height:1.4}
+form.ask{display:flex;gap:8px}
+form.ask input{flex:1;height:44px;border:1px solid var(--line2);background:var(--panel-solid);padding:0 14px;font:inherit;font-size:16px;color:inherit}
+form.ask input::placeholder{color:var(--mute)}
+form.ask button{height:44px;padding:0 18px;border:0;background:var(--accent);color:var(--accent-ink);font:700 14px/1 var(--f-head);text-transform:uppercase;letter-spacing:.14em}
+#stTok:empty{display:none}#stTok .chip{min-height:24px;padding:2px 8px}#stTok b{font-weight:600}
+.stars{color:#ffd166;letter-spacing:2px;font-size:15px}.stars i{font-style:normal;color:var(--line2)}
+.clue{display:block;padding:5px 0 5px 12px;border-left:2px solid #ffd166;margin-top:6px}#stText b{display:block}
+body.play #story{display:flex;left:auto;right:12px;top:var(--top);bottom:auto;transform:none;width:320px;max-height:calc(100% - var(--top) - var(--cmdh));overflow:auto}
+body.play #dos,body.play #stBack,body.play #zoom,body.play #lblBtn{display:none}
+@media (max-width:1240px) and (min-width:861px){#cmd{width:calc(100% - 640px)}#lvl span{display:none}#lvl{padding:0 4px}}
+@media (max-width:1100px) and (min-width:861px){#cmd{width:calc(100% - 340px)}body.play #story{width:270px}}
 @media (max-width:860px){
-#kind{left:8px;right:8px;transform:none;max-width:none;padding:4px;justify-content:space-between}#kind button{flex:1;min-width:0;padding:3px 0;font-size:10px;letter-spacing:.02em}#kind .hx{width:38px;height:38px}
+#cmd{width:auto}form.ask input,form.ask button{height:40px}#lvl{height:38px;padding:0 3px;border:0;background:none}#lvl .hx{width:34px;height:34px}#lvl span{display:none}
+body.play #story{left:8px;right:8px;top:66px;bottom:auto;width:auto;max-height:40vh;padding:9px 12px;gap:5px}body.play #story .btn{height:34px}
+body.scn #ask{display:none}
 #helpBtn{display:none}.ctl{gap:5px}.tg,.seg a{padding:0 8px;font-size:11px;letter-spacing:.03em}#lblBtn{display:none}
 .pt canvas{width:38px;height:38px}.lbl{padding:6px 7px}
-#top .seg a:nth-child(3){display:none}
+#top .seg a:nth-child(n+2){display:none}
 }
-@media (max-height:640px){#kind .hx{display:none}}
 body.shut #rail,body.shut #cmd,body.shut #dosX{display:none}

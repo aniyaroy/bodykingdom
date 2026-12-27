@@ -130,6 +130,7 @@ if (DEMO) { flush = () => { G.queue = []; return Promise.resolve(); }; }
 let box = null, tab = 'journey', pickL = 1, who = null, opener = null, sure = false, nm = null; // nm: the name being put together, as [word, creature, number]
 const TABS = () => [['journey', 'Journey'], ...(SOCIAL ? [['friends', 'Friends']] : []), ['you', SOCIAL ? 'You' : 'Points']];
 function open(t = 'journey') {
+  if (!window.BKMAP) { location.href = 'index.html#journey'; return; } // on animal.html the journey opens on the main page
   opener ||= document.activeElement; tab = t; pickL = level(); who = null; sure = false; nm = null; message = '';
   if (!box) {
     box = document.createElement('section'); box.id = 'game'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Your journey and friends'); document.body.append(box);
@@ -162,7 +163,6 @@ const inside = i => INSIDE_READY.includes(ANIMALS[i].k), opened = i => i < level
 function lookInside(i) {
   const a = ANIMALS[i];
   if (a.k === 'human') return i < level() ? '<button class="btn pri" data-a="close">Explore the body</button>' : '';
-  if (!inside(i)) return i < level() ? '<p class="note">You cannot look inside this one yet. More animals are on the way.</p>' : '';
   return opened(i) ? `<a class="btn pri gin" href="animal.html#${a.k}">Look inside: organs and cells</a>` : `<p class="note">Reach level ${i + 1} to look inside this one.</p>`;
 }
 function journey() {
@@ -179,7 +179,7 @@ function trail() {
   const pts = ANIMALS.map((_, i) => at(i)), path = k => pts.slice(0, k).map(p => p.map(v => v.toFixed(1)).join()).join(' ');
   m.style.height = Math.ceil(ANIMALS.length / cols) * dy + 10 + 'px';
   m.innerHTML = `<svg width="${w}" height="100%" aria-hidden="true"><polyline points="${path(ANIMALS.length)}"/><polyline class="done" points="${path(l)}"/></svg>` +
-    ANIMALS.map((a, i) => `<button class="gn${i + 1 > l ? ' lock' : i + 1 === l ? ' now' : ''}" data-lv="${i + 1}" aria-pressed="${i + 1 === pickL}" style="left:${pts[i][0]}px;top:${pts[i][1]}px" aria-label="Level ${i + 1}, ${esc(a.n)}${i + 1 > l ? ', not reached yet' : ''}${inside(i) ? ', has an inside view' : ''}">${hex(i)}${inside(i) ? '<em class="gsee" aria-hidden="true"></em>' : ''}<b>${i + 1}</b><span>${esc(a.n)}</span></button>`).join('');
+    ANIMALS.map((a, i) => `<button class="gn${i + 1 > l ? ' lock' : i + 1 === l ? ' now' : ''}" data-lv="${i + 1}" aria-pressed="${i + 1 === pickL}" style="left:${pts[i][0]}px;top:${pts[i][1]}px" aria-label="Level ${i + 1}, ${esc(a.n)}${i + 1 > l ? ', not reached yet' : ''}${inside(i) && opened(i) ? ', open to look inside' : ''}">${hex(i)}${inside(i) && opened(i) ? '<em class="gsee" aria-hidden="true"></em>' : ''}<b>${i + 1}</b><span>${esc(a.n)}</span></button>`).join('');
 }
 const toMe = () => { const t = box.querySelector('.gtrail'), n = box.querySelector('.gn.now'); if (t && n) t.scrollTop = Math.max(0, n.offsetTop - t.clientHeight / 2); };
 
@@ -275,7 +275,7 @@ function share(btn, stars) {
 }
 
 R.roll(G.state, today());
-window.BKGAME = { event, hold, open, duelDone, share, ready() {
+window.BKGAME = { event, hold, open, level, duelDone, share, ready() {
   document.getElementById('lvl').onclick = () => open(document.getElementById('lvl').classList.contains('ping') ? 'friends' : 'journey');
   chip(); if (G.token) flush().then(() => call('me')).then(take).catch(e => e.status === 401 && signedOut());
   if (SOCIAL && inviteCode()) open('friends');

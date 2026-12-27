@@ -15,8 +15,10 @@ function mix(a, base, { o, ...rest }) {
   for (const k of new Set([...Object.keys(base), ...Object.keys(o)])) if (o[k] !== null) all[k] = Object.fromEntries(Object.entries({ ...base[k], ...o[k] }).map(([f, v]) => [f, fit(v)]));
   return { a, ...rest, o: all };
 }
+// The color of the moving blood dots. Animals that are not listed have red blood.
+const BLOOD = { blue: ['snail', 'horseshoe', 'spider', 'crab', 'mantisshrimp', 'octopus', 'cuttlefish'], clear: ['sponge', 'jellyfish', 'ladybug', 'butterfly', 'grasshopper', 'dragonfly', 'ant', 'bee'] };
 const INSIDE = {
-  amoeba: { sys: { muscular: 'Moving', energy: 'Energy' },
+  amoeba: { a: 'an amoeba', sys: { muscular: 'Moving', energy: 'Energy' },
     sub: 'One cell that does everything', view: 'Seen from above. Colors are added.',
     t: 'There are no organs here. An amoeba is one single cell, and small parts inside it do the jobs that whole organs do in you. The big ones can be over half a millimeter long, so you could just see one as a tiny speck.',
     no: ['No brain', 'No mouth', 'No heart', 'No organs at all'],
@@ -35,7 +37,7 @@ const INSIDE = {
       { n: 'Keep from bursting', s: [['Water leaks in', 'The inside of the cell is saltier than the pond, so water keeps moving in. This is called osmosis.', ['membrane']], ['Collect it', 'Tiny bubbles carry the extra water to the pump, which swells.', ['water', 'cytoplasm']], ['Squirt', 'The pump touches the edge, squeezes, and the water is gone. Then it starts to fill again.', ['water', 'membrane']]] },
     ],
   },
-  sponge: { sys: { circulatory: 'Water flow', cell: 'Cells' },
+  sponge: { a: 'a sponge', sys: { circulatory: 'Water flow', cell: 'Cells' },
     sub: 'A living water filter', view: 'A simple vase-shaped sponge, cut in half to show the wall. Real walls have far more canals than this.',
     t: 'A sponge has no real organs. It is a wall of cells that work as a team to pump water, and it eats what the water carries. Break a sponge into single cells, and in some kinds the cells find each other and start to build a sponge again.',
     no: ['No brain or nerves', 'No heart', 'No stomach', 'No muscles'],
@@ -53,7 +55,7 @@ const INSIDE = {
       { n: 'Follow a sip of water', s: [['In through a door', 'Water full of bacteria slips in through a pore.', ['pores'], 'spongewall'], ['Down the tunnel', 'Canals lead it deep into the wall.', ['canals']], ['The pump room', 'Collar cells beat their whips. The water slows down here, so there is time to catch the food.', ['chambers'], 'collar'], ['Passing it on', 'Wandering cells carry food to the cells that cannot catch their own.', ['amoebocytes']], ['Out of the top', 'The clean water meets in the middle and leaves in a fast stream, so the sponge does not drink the same water twice.', ['cavity', 'osculum']]] },
     ],
   },
-  jellyfish: { sys: { circulatory: 'Transport' },
+  jellyfish: { a: 'a jellyfish', sys: { circulatory: 'Transport' },
     sub: 'A moon jelly, almost all water', view: 'A moon jelly from the side. Its real colors are pale and see-through.',
     t: 'A jellyfish is two thin layers of cells with jelly in between. It has a stomach, stinging cells and a net of nerves, and it has been a good enough plan for more than 500 million years.',
     no: ['No brain', 'No heart', 'No blood', 'No lungs', 'No bones'],
@@ -73,7 +75,7 @@ const INSIDE = {
       { n: 'Catch dinner', s: [['Sticky and stinging', 'A tiny shrimp-like animal touches the jelly and is stung or stuck in slime.', ['tentacles'], 'sting'], ['To the edge', 'Beating hairs slide the slime to the edge of the bell, and the mouth arms pick it up.', ['arms', 'bell']], ['Into the stomach', 'The food goes through the mouth into the four pouches.', ['mouth', 'stomach']], ['Delivery', 'Canals carry the food soup out to the rest of the body.', ['canals']]] },
     ],
   },
-  butterfly: {
+  butterfly: { a: 'a butterfly',
     sub: 'A flying machine on nectar', view: 'A female monarch from the side. Some parts are drawn a little larger than life.',
     t: 'All of this is packed into a body about 3 centimeters long. The heart runs along the back, the nerves run along the belly, and air goes straight to the muscles without any lungs.',
     no: ['No lungs', 'No bones', 'No red blood', 'No jaws for chewing'],
@@ -100,7 +102,7 @@ const INSIDE = {
       { n: 'Take off', s: [['Go!', 'The brain sends a signal down the nerve cord.', ['brain', 'cord']], ['Pull', 'Flight muscles bend the middle of the body, and the wings flap.', ['muscle', 'wing'], 'flightmuscle'], ['Air right to the spot', 'Muscles use up a lot of oxygen. Air tubes reach right into them.', ['air'], 'airtube'], ['Steer', 'The eyes watch the sun and the clock in the antennae says what time it is.', ['eye', 'antenna']]] },
     ],
   },
-  ant: {
+  ant: { a: 'an ant',
     sub: 'A worker with two stomachs', view: 'A worker ant from the side. The organs differ a little from one kind of ant to the next.',
     t: 'An ant wears its skeleton on the outside, and its muscles pull from the inside. A worker carries one stomach for the colony and one for herself. All worker ants are female.',
     no: ['No lungs', 'No ears', 'No bones', 'No red blood'],
@@ -129,7 +131,7 @@ const INSIDE = {
       { n: 'Defend the nest', s: [['Strange smell', 'The antennae check everyone. This one does not smell like family.', ['antenna', 'brain']], ['Bite', 'Huge muscles snap the jaws shut.', ['jawmuscle', 'jaws']], ['Sting', 'The sting pushes in and venom flows from the sac.', ['venom'], 'venomcells'], ['Call for help', 'Alarm smells spread through the air, and more workers come running.', ['medglands', 'venom']]] },
     ],
   },
-  frog: {
+  frog: { a: 'a frog',
     sub: 'Built a lot like you', view: 'A male red-eyed tree frog from above. The organs are drawn so that all of them can be seen.',
     t: 'Look around, because you know almost everything in here. Frogs have bones, a brain, a heart, lungs, a liver and kidneys, as you do. The surprises are in the details.',
     no: ['No ribs', 'No neck to turn', 'No outer ears', 'No tail as an adult'],

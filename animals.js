@@ -210,5 +210,5 @@ const ANIMALS = [
   brain:"You made it! Your brain writes songs, builds rockets and wonders how it works.",
   body:"You have been exploring this one all along. Every organ on the map is inside you."},
 ];
-// Animals you can look inside (animal.html). Their words are in inside-data.js and their shapes in inside-map.json.
-const INSIDE_READY = ['amoeba', 'sponge', 'jellyfish', 'butterfly', 'ant', 'frog'];
+// Animals you can look inside (animal.html): all but the human, who has the body map. Their words are in the inside-*.js files and their shapes in img/inside/.
+const INSIDE_READY = ANIMALS.map(a => a.k).filter(k => k !== 'human');

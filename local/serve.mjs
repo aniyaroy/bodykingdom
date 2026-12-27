@@ -11,6 +11,7 @@ import { readFile, writeFile, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { animalRules, isAnimal } from "../worker/src/animal-prompt.js";
 import { SCHEMA, SYSTEM_PROMPT } from "../worker/src/prompt.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -34,11 +35,15 @@ const quote = (a) => (NEEDS_SHELL ? `"${a}"` : a);
 
 // The answer format goes in the system prompt instead of --json-schema,
 // because Windows' shell breaks JSON passed as an argument.
-const promptFile = path.join(await mkdtemp(path.join(tmpdir(), "body-kingdom-")), "system-prompt.txt");
-await writeFile(promptFile, `${SYSTEM_PROMPT}
+const promptDir = await mkdtemp(path.join(tmpdir(), "body-kingdom-"));
+async function promptFile(animal) { // one for the body, and one for each animal
+  const { system, schema } = animal ? animalRules(animal) : { system: SYSTEM_PROMPT, schema: SCHEMA }, file = path.join(promptDir, `${animal || "body"}.txt`);
+  await writeFile(file, `${system}
 
 Reply with ONLY one JSON object, no other text and no code fences, matching this JSON Schema:
-${JSON.stringify(SCHEMA)}`);
+${JSON.stringify(schema)}`);
+  return file;
+}
 
 function runClaude(args, input, timeoutMs) {
   return new Promise((resolve, reject) => {
@@ -57,8 +62,8 @@ function runClaude(args, input, timeoutMs) {
   });
 }
 
-async function askClaude(question) {
-  const out = await runClaude(["-p", "--output-format", "json", "--system-prompt-file", promptFile,
+async function askClaude(question, animal) {
+  const out = await runClaude(["-p", "--output-format", "json", "--system-prompt-file", await promptFile(animal),
     "--tools", "", "--strict-mcp-config", "--no-session-persistence"], question, 180_000);
   let r;
   try { r = JSON.parse(out); } catch { throw new Error("Claude's reply was not JSON: " + out.slice(0, 200)); }
@@ -82,13 +87,13 @@ http.createServer(async (req, res) => {
   if (req.method === "POST" && url.pathname === "/ask") {
     let body = "";
     for await (const chunk of req) { body += chunk; if (body.length > 10_000) break; }
-    let q = "";
-    try { q = String(JSON.parse(body).q || "").trim().slice(0, 300); } catch {}
+    let q = "", animal;
+    try { const sent = JSON.parse(body); q = String(sent.q || "").trim().slice(0, 300); animal = isAnimal(sent.animal) ? sent.animal : undefined; } catch {}
     if (!q) return send(res, 400, "application/json", JSON.stringify({ error: "Ask a question" }));
     const started = Date.now();
     console.log(`Asking Claude: ${q}`);
     try {
-      const answer = await askClaude(q);
+      const answer = { ...(await askClaude(q, animal)), ...(animal && { animal }) };
       console.log(`  answered in ${((Date.now() - started) / 1000).toFixed(1)}s: ${answer.name || answer.reply}`);
       return send(res, 200, "application/json", JSON.stringify(answer));
     } catch (e) {
@@ -103,7 +108,7 @@ http.createServer(async (req, res) => {
     return send(res, 404, "text/plain", "Not found");
   try {
     let data = await readFile(file);
-    if (rel === "/index.html") data = data.toString().replace(/<meta name="bk-ai" content="[^"]*">/, '<meta name="bk-ai" content="/ask">');
+    if (rel === "/index.html" || rel === "/animal.html") data = data.toString().replace(/<meta name="bk-ai" content="[^"]*">/, '<meta name="bk-ai" content="/ask">');
     send(res, 200, TYPES[path.extname(file)] || "application/octet-stream", data);
   } catch { send(res, 404, "text/plain", "Not found"); }
 }).listen(PORT, "127.0.0.1", async () => {
