@@ -17,8 +17,8 @@ const st = { sel: null, hover: null, scn: null, step: 0, quest: null, hl: [], la
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 
 // ================= SCENE =================
-// the Simple button: the choice is shared with the body map
-let simple = store.get('bkLook') === 'simple';
+// the Simple button: on unless they picked the detailed look, a choice shared with the body map
+let simple = store.get('bkLook') !== 'real';
 function showLook() { document.documentElement.toggleAttribute('data-simple', simple); $('#simpleBtn').setAttribute('aria-pressed', simple); }
 function setSimple(on) {
   simple = on; store.set('bkLook', on ? 'simple' : 'real'); showLook(); if (!cell) return;
