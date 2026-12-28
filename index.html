@@ -191,7 +191,7 @@ html[data-skin=atlas] .btn{font-size:16px;font-style:italic;letter-spacing:0}
 /* mystery of the day */
 #stNote,#stPick{display:none}
 body.myst #stNote:not(:empty){display:block;color:var(--accent);font-weight:600}
-body.myst #stPick:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:6px}
+body:is(.myst,.quest) #stPick:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #stPick .btn{height:auto;min-height:38px;padding:6px 10px;line-height:1.15;text-align:left}
 #stPick .btn:disabled{opacity:.4;text-decoration:line-through;cursor:default}
 body.myst #stAuto,#story .btn[hidden]{display:none}
