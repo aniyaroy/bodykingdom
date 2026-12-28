@@ -1038,6 +1038,86 @@ const QUEST=[
  ['Which part of the brain controls breathing and heartbeat?',['brainstem'],'nervous'],
  ['Find your voice box.',['larynx'],'respiratory'],
  ['Which bones form a cage around your heart and lungs?',['ribs_l','ribs_r'],'skeletal'],
+ ['Find the blood vessel that carries blood from the heart to the whole body.',['aorta'],'circulatory'],
+ ['Which vessels feed the heart muscle itself?',['coronary_arteries'],'circulatory'],
+ ['Find the big vein that brings blood back from your legs and belly.',['vena_cava_inferior'],'circulatory'],
+ ['Find the big vein that brings blood back from your head and arms.',['vena_cava_superior'],'circulatory'],
+ ['Where can you feel a pulse on the side of your neck?',['carotid_l','carotid_r'],'circulatory'],
+ ['Which vessels carry blood between the heart and the lungs?',['pulmonary_vessels'],'circulatory'],
+ ['Find the arteries that bring blood to your brain and face.',['arteries_head','carotid_l','carotid_r'],'circulatory'],
+ ['Find the veins that carry blood up from a leg.',['veins_leg_l','veins_leg_r'],'circulatory'],
+ ['Find the arteries that carry blood down an arm.',['arteries_arm_l','arteries_arm_r'],'circulatory'],
+ ['Find the arteries that feed the muscles of a leg.',['arteries_leg_l','arteries_leg_r'],'circulatory'],
+ ['Which organ has four chambers?',['heart'],'circulatory'],
+ ['Find the organ with valves that keep blood flowing one way through four rooms.',['heart'],'circulatory'],
+ ['Find the tubes that split off the windpipe into each lung.',['bronchi'],'respiratory'],
+ ['Which organ has millions of tiny air sacs called alveoli?',['lung_l','lung_r'],'respiratory'],
+ ['Which muscle flattens to pull air into your lungs?',['diaphragm'],'respiratory'],
+ ['Where are your vocal cords?',['larynx'],'respiratory'],
+ ['Find the tube with rings of cartilage that keep it open.',['trachea'],'respiratory'],
+ ['Which organ is smaller on the left side to make room for the heart?',['lung_l'],'respiratory'],
+ ['Air goes from your windpipe into which branching tubes?',['bronchi'],'respiratory'],
+ ['Which part grows bigger in teens and makes the voice deeper?',['larynx'],'respiratory'],
+ ['Where does chewed food go right after your mouth?',['pharynx'],'digestive'],
+ ['Find the glands that make spit.',['salivary_glands'],'digestive'],
+ ['Which small organ stores bile from the liver?',['gallbladder'],'digestive'],
+ ['Find the small dead-end tube attached to the large intestine.',['appendix'],'digestive'],
+ ['Which is the longest part of your digestive tract?',['small_intestine'],'digestive'],
+ ['Where do trillions of helpful gut bacteria live?',['colon'],'digestive'],
+ ['Which organ churns food into a thick soup?',['stomach'],'digestive'],
+ ['Which is the biggest organ inside your body?',['liver'],'digestive'],
+ ['Which organ breaks down medicines and alcohol?',['liver'],'digestive'],
+ ['Find the organ that makes digestive juice and also controls blood sugar.',['pancreas'],'digestive'],
+ ['Which organ has tiny fingers called villi on its inside?',['small_intestine'],'digestive'],
+ ['Where does waste get ready to leave your body?',['colon'],'digestive'],
+ ['Find the throat, where air and food share a path.',['pharynx'],'digestive'],
+ ['Which organ is a stretchy bag full of strong acid?',['stomach'],'digestive'],
+ ['Find a tube that carries urine from a kidney to the bladder.',['ureter_l','ureter_r'],'urinary'],
+ ['Which bean-shaped organs balance the water and salt in your blood?',['kidney_l','kidney_r'],'urinary'],
+ ['Which organ stretches as it fills and tells you when to go?',['bladder'],'urinary'],
+ ['Find the cord of nerves that runs down inside your backbone.',['spinal_cord'],'nervous'],
+ ['Which organ do you think and remember with?',['brain'],'nervous'],
+ ['Find the nerves that go straight from the brain to your eyes, nose and face.',['cranial_nerves'],'nervous'],
+ ['Which part connects the brain to the spinal cord?',['brainstem'],'nervous'],
+ ['Which part of the brain helps you ride a bike without falling?',['cerebellum'],'nervous'],
+ ['Which organ uses about a fifth of the oxygen you breathe?',['brain'],'nervous'],
+ ['Where do reflexes like pulling your hand off a hot stove get handled?',['spinal_cord'],'nervous'],
+ ['Find the organ that sees light and color.',['eye_l','eye_r'],'sensory'],
+ ['Which muscle has taste buds?',['tongue'],'sensory'],
+ ['Which organ is the largest in your whole body?',['skin'],'integumentary'],
+ ['Which organ helps keep you cool by sweating?',['skin'],'integumentary'],
+ ['Find the glands that sit on top of your kidneys.',['adrenal_l','adrenal_r'],'endocrine'],
+ ['Which gland at the base of the brain controls growth?',['pituitary'],'endocrine'],
+ ['Which organ behind your stomach filters blood and fights germs?',['spleen'],'immune'],
+ ['Find the gland behind your breastbone that shrinks as you grow up.',['thymus'],'endocrine'],
+ ['Find your kneecap.',['patella_l','patella_r'],'skeletal'],
+ ['Find your collarbone.',['clavicle_l','clavicle_r'],'skeletal'],
+ ['Find a shoulder blade.',['scapula_l','scapula_r'],'skeletal'],
+ ['Find the breastbone in the middle of your chest.',['sternum'],'skeletal'],
+ ['Which bone in your skull can move?',['mandible'],'skeletal'],
+ ['Find the bones of your neck.',['spine_cervical'],'skeletal'],
+ ['Find the part of the spine that holds up your lower back.',['spine_lumbar'],'skeletal'],
+ ['Find the part of the spine where the ribs attach.',['spine_thoracic'],'skeletal'],
+ ['Find the bone of the upper arm.',['humerus_l','humerus_r'],'skeletal'],
+ ['Find the two bones of the forearm.',['forearm_l','forearm_r'],'skeletal'],
+ ['Find the bowl-shaped bones your hips are made of.',['pelvis'],'skeletal'],
+ ['Find the bones of the shin.',['lower_leg_l','lower_leg_r'],'skeletal'],
+ ['More than half of your bones are in these. Find one.',['hand_l','hand_r','foot_l','foot_r'],'skeletal'],
+ ['Which part of you is the hardest stuff in your body?',['teeth'],'skeletal'],
+ ['Find the big muscle on the front of your thigh that kicks a ball.',['quadriceps_l','quadriceps_r'],'muscular'],
+ ['Find the muscles on the back of your thigh that bend your knee.',['hamstrings_l','hamstrings_r'],'muscular'],
+ ['Which muscle is the biggest in your body? It is in your bottom.',['gluteal_l','gluteal_r'],'muscular'],
+ ['Find the muscle that lets you stand on tiptoe.',['calf_l','calf_r'],'muscular'],
+ ['Find the rounded muscle that caps your shoulder.',['deltoid_l','deltoid_r'],'muscular'],
+ ['Find a chest muscle used for push-ups.',['chest_muscles_l','chest_muscles_r'],'muscular'],
+ ['Find the muscles that make a "six-pack".',['abdominal_muscles'],'muscular'],
+ ['Find the muscles of the upper arm, like the biceps.',['upper_arm_muscles_l','upper_arm_muscles_r'],'muscular'],
+ ['Find the muscle that lifts your knee toward your chest.',['iliopsoas_l','iliopsoas_r'],'muscular'],
+ ['Find the muscles that squeeze your legs together.',['adductors_l','adductors_r'],'muscular'],
+ ['Find the diamond-shaped muscle that shrugs your shoulders.',['trapezius_l','trapezius_r'],'muscular'],
+ ['Find the muscles in the forearm that make your fingers grip.',['forearm_muscles_l','forearm_muscles_r'],'muscular'],
+ ['Find the group of four small muscles that hold your shoulder joint together.',['rotator_cuff_l','rotator_cuff_r'],'muscular'],
+ ['Find the muscles that lift your toes when you walk.',['shin_muscles_l','shin_muscles_r'],'muscular'],
 ];
 const oname=k=>{const o=DATA.outlines[k];const key=ALIAS[k]||k;return INFO[key]?.n||o.label.replace(/ \((L|R)\)$/,'')};
 let questT=null;const BB={};
@@ -1046,7 +1126,9 @@ function questView(sys){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const keys=[...new Set
   if(x1<x0)return fit();const z=Math.max(1,Math.min(3.2,985/(y1-y0+120),420/(x1-x0+120)));focusOn((x0+x1)/2,(y0+y1)/2,z)}
 // forgiving pick for the quest: if the click misses, look in rings around it
 function pickNear(sx,sy){if(st.quest?.organs)return organAt(sx,sy);let k=pick(sx,sy);if(k&&DATA.outlines[k].g!=='integumentary')return k;for(const r of [7,14,22])for(let a=0;a<12;a++){const kk=pick(sx+r*Math.cos(a*Math.PI/6),sy+r*Math.sin(a*Math.PI/6));if(kk&&DATA.outlines[kk].g!=='integumentary')return kk}return null}
-function startQuest(){endScn(true);clearTimeout(questT);const qs=[...QUEST].sort(()=>Math.random()-.5).slice(0,10);
+function startQuest(){endScn(true);clearTimeout(questT);let seen=[];try{seen=JSON.parse(localStorage.getItem('bkQuestSeen'))||[]}catch(e){} // questions not seen yet come first
+  const mix=shuffled(QUEST.length,Math.random()*2**31);let fresh=mix.filter(i=>!seen.includes(i));if(fresh.length<10){seen=[];fresh=[...fresh,...mix.filter(i=>!fresh.includes(i))]}
+  fresh=fresh.slice(0,10);try{localStorage.setItem('bkQuestSeen',JSON.stringify([...seen,...fresh]))}catch(e){}const qs=fresh.map(i=>QUEST[i]);
   let best=0;try{best=+localStorage.getItem('bk3q')||0}catch(e){}
   st.quest={qs,i:0,score:0,streak:0,best,tries:0,res:[],lock:false};
   if(st.web){st.web=false;$('#webBtn').setAttribute('aria-pressed',false);$('#webBtn span').textContent='Show connections'}
@@ -1081,11 +1163,15 @@ const ORG_VIS=['circulatory','respiratory','digestive','urinary','nervous','endo
 function shuffled(n,seed){const a=[...Array(n).keys()];let x=seed>>>0;const rnd=()=>{x=(x+0x6D2B79F5)>>>0;let t=Math.imul(x^x>>>15,1|x);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function startOrgans(duel){endQuest(true);endScn(true);if(mic)micClose();
   const n=BKRULES.ORGANS_PER_ROUND;let ids;
-  if(duel)ids=shuffled(ORGANS.length,duel.seed).slice(0,n);
-  else{let seen=[];try{seen=JSON.parse(localStorage.getItem('bkOrgans'))||[]}catch(e){} // new ones first, then around again
-    const mix=shuffled(ORGANS.length,Math.random()*2**31);ids=mix.filter(i=>!seen.includes(i));if(ids.length<n){seen=[];ids=[...ids,...mix.filter(i=>!ids.includes(i))]}
-    ids=ids.slice(0,n);try{localStorage.setItem('bkOrgans',JSON.stringify([...seen,...ids]))}catch(e){}}
-  st.quest={organs:ids.map(i=>ORGANS[i]),i:0,left:3,got:[],lock:false,duel,vis:new Set(st.vis)};
+  // Each organ has one or more clue sets (clues + more in organ-mysteries.js); a round uses one set per organ.
+  const sets=i=>[ORGANS[i],...(ORGANS[i].more||[])];let pick;
+  if(duel){ids=shuffled(ORGANS.length,duel.seed).slice(0,n);pick=ids.map((i,r)=>((duel.seed>>>0)+r)%sets(i).length)}
+  else{let seen=[];try{seen=JSON.parse(localStorage.getItem('bkOrganSets'))||[]}catch(e){} // clue sets not seen yet come first, then around again
+    const all=ORGANS.flatMap((o,i)=>sets(i).map((_,j)=>i+'.'+j)),order=shuffled(all.length,Math.random()*2**31).map(x=>all[x]);
+    let fresh=order.filter(x=>!seen.includes(x));if(new Set(fresh.map(x=>x.split('.')[0])).size<n){seen=[];fresh=order}
+    const got=[];for(const x of [...fresh,...order]){if(!got.some(c=>c.split('.')[0]===x.split('.')[0]))got.push(x);if(got.length===n)break}
+    ids=got.map(x=>+x.split('.')[0]);pick=got.map(x=>+x.split('.')[1]);try{localStorage.setItem('bkOrganSets',JSON.stringify([...seen,...got]))}catch(e){}}
+  st.quest={organs:ids.map((i,r)=>{const c=sets(i)[pick[r]];return {...ORGANS[i],clues:c.clues,why:c.why}}),i:0,left:3,got:[],lock:false,duel,vis:new Set(st.vis)};
   if(st.web){st.web=false;$('#webBtn').setAttribute('aria-pressed',false);$('#webBtn span').textContent='Show connections'}
   document.querySelectorAll('.ms').forEach(b=>b.classList.toggle('on',b.dataset.scn==='ORGANS'));
   $('#story').classList.add('show');document.body.classList.add('scn','quest');feedEl.innerHTML='';BKGAME.hold(true);organShow()}
