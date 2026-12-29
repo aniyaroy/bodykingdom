@@ -26,7 +26,7 @@ function pic(src) { return pics[src] ||= new Promise((ok, no) => { const im = ne
 // ---------- the space the panels leave ----------
 function room() {
   const top = el => { const b = el.getBoundingClientRect(); return b.height ? b.top : H; };
-  let t = $('#top').getBoundingClientRect().bottom;
+  const t = Math.max($('#top').getBoundingClientRect().bottom, $('#home').getBoundingClientRect().bottom); // #home is hidden during a game on a phone
   if (st.game) { const s = $('#story').getBoundingClientRect(); return narrow() ? { l: 8, r: W - 8, t: s.bottom + 8, b: top($('#rail')) - 8 } : { l: $('#rail').getBoundingClientRect().right + 14, r: s.left - 14, t: t + 12, b: top($('#cmd')) - 12 }; }
   if (narrow()) { const story = document.body.classList.contains('scn'), low = story ? $('#story') : document.body.classList.contains('dos-open') ? $('#dos') : $('#rail'); return { l: 8, r: W - 8, t: t + 8, b: top(low) - 8 }; }
   const l = mic && !mic.out ? 14 : $('#rail').getBoundingClientRect().right + 14, dos = $('#dos').getBoundingClientRect(), r = dos.width ? dos.left - 14 : W - 14, low = document.body.classList.contains('scn') ? $('#story') : $('#cmd');
