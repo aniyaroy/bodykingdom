@@ -15,6 +15,10 @@
 body.outside #labels{display:none}
 #labels circle{fill:#e6f1ff;stroke:#04060c}
 #tip.show{display:block}
+/* the way out, at the top of the picture. room() in animal.js keeps the animal below it. */
+#home{position:fixed;z-index:3;top:var(--top);left:calc(50% - 38px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:46px;padding:0 20px 0 15px;background:var(--accent);color:var(--accent-ink);font:700 16px/1 var(--f-head);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;text-decoration:none;box-shadow:var(--glow)}
+#home svg{width:20px;height:20px}
+#home:hover{background:#b5f0ff}#home:focus-visible{outline-color:var(--ink)}
 /* level button, Ask box and the two games. The shared pieces come from game.css, which expects the variables of index.html. */
 :root{--r:0px;--f-num:var(--f-head);--head-case:uppercase;--head-track:.14em}
 #cmd{display:flex;flex-direction:column;gap:8px;width:min(720px,calc(100% - 660px));max-width:none}
@@ -36,6 +40,7 @@ body.play #dos,body.play #stBack,body.play #zoom,body.play #lblBtn{display:none}
 body.play #story{left:8px;right:8px;top:66px;bottom:auto;width:auto;max-height:40vh;padding:9px 12px;gap:5px}body.play #story .btn{height:34px}
 body.play #story:has(#stPick:not(:empty)){max-height:56vh}body.play .clue{padding:2px 0 2px 10px;margin-top:3px}
 body.scn #ask{display:none}
+#home{left:50%;top:68px;height:44px;font-size:15px}body.play #home{display:none}
 #helpBtn{display:none}.ctl{gap:5px}.tg,.seg a{padding:0 8px;font-size:11px;letter-spacing:.03em}#lblBtn{display:none}
 .pt canvas{width:38px;height:38px}.lbl{padding:6px 7px}
 #top .seg a:nth-child(n+2){display:none}
