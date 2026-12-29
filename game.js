@@ -241,7 +241,7 @@ function nameBox(name) {
 }
 // The picture maker. Everything is picked from drawings, never uploaded, so no real faces get in.
 const GROUPS = { Face: ['skin', 'face'], Hair: ['hair', 'hairColor'], Tops: ['top', 'topColor'], Bottoms: ['legs', 'legColor'], Shoes: ['shoes'], Hats: ['hat', 'hatColor'], Extras: ['extra'], Background: ['back'] };
-const PART = { skin: 'Skin', face: 'Face', hair: 'Hair', hairColor: 'Hair color', top: 'Tops and outfits', topColor: 'Color', legs: 'Bottoms', legColor: 'Color', shoes: 'Shoes', hat: 'Hats', hatColor: 'Hat color', extra: 'Something extra', back: 'Background color' };
+const PART = { skin: 'Skin', face: 'Face', hair: 'hair', hairColor: 'Hair color', top: 'Tops and outfits', topColor: 'Color', legs: 'Bottoms', legColor: 'Color', shoes: 'Shoes', hat: 'Hats', hatColor: 'Hat color', extra: 'Something extra', back: 'Background color' };
 const CROP = { top: 'body', legs: 'body', shoes: 'body', extra: '' }; // which part of the person a choice shows, the head if not listed
 let mk = null, late = false; // mk: the picture being made, { look, group, end, clock }. late: the last one was saved by the clock
 function startMake() { stopMake(); nm = null; late = false; message = ''; tab = 'you'; mk = { look: lookOf(G.state) || BKAVATAR.random(), group: 'Face', end: Date.now() + R.LOOK_SECONDS * 1000, clock: setInterval(tick, 200) }; draw(); box.querySelector('[data-mg]').focus(); }
@@ -259,12 +259,12 @@ function doneMake(byClock) {
 function maker() {
   const A = BKAVATAR, o = A.read(mk.look), parts = GROUPS[mk.group], under = mk.group === 'Bottoms' && o.top >= A.FULL;
   const tile = (k, i) => { const on = `data-mk="${k}:${i}" aria-pressed="${o[k] === i}" aria-label="${esc(A.name(k, i))}" title="${esc(A.name(k, i))}"`;
-    return A.COLORS[k] ? `<button class="gsw" ${on} style="background:${A.COLORS[k][i][1]}"></button>` : `<button class="gtile" ${on}>${A.svg(A.write({ ...o, [k]: i }), CROP[k] ?? 'face')}</button>`; };
+    return A.COLORS[k] ? `<button class="gsw" ${on} style="background:${A.COLORS[k][i][1]}"></button>` : `<button class="gtile" ${on}>${A.svg(A.write({ ...o, ...(k === 'hair' ? { hat: 0 } : {}), [k]: i }), CROP[k] ?? 'face')}</button>`; };
   return `<div class="gmake"><div class="gstage"><div class="gdoll big" role="img" aria-label="Your picture so far">${A.svg(mk.look)}</div>
      <div class="gclock"><b>${R.LOOK_SECONDS}</b><span>seconds left</span><u></u></div><span class="gsay" role="status"></span>
      <div class="gbtns"><button class="btn pri" data-a="picok">Save picture</button><button class="btn" data-a="picdice">Surprise me</button><button class="btn" data-a="picno">Cancel</button></div></div>
     <div class="gparts"><div class="ggroups" role="group" aria-label="Parts of the picture">${Object.keys(GROUPS).map(n => `<button class="btn" data-mg="${n}" aria-pressed="${n === mk.group}">${n}</button>`).join('')}</div>
-     <div class="gopts">${under ? `<p class="note">The ${esc(A.name('top', o.top).toLowerCase())} covers these. Pick another top to see them.</p>` : ''}${parts.map(k => `<h3>${PART[k]}</h3><div class="gset" role="group" aria-label="${PART[k]}">${Array.from({ length: R.LOOK[k] }, (_, i) => tile(k, i)).join('')}</div>`).join('')}</div></div></div>`;
+     <div class="gopts">${under ? `<p class="note">The ${esc(A.name('top', o.top).toLowerCase())} covers these. Pick another top to see them.</p>` : ''}${parts.flatMap(k => (A.SETS[k] || [['', Array.from({ length: R.LOOK[k] }, (_, i) => i)]]).map(([set, list]) => `<h3>${set ? `${set} ${PART[k].toLowerCase()}` : PART[k]}</h3><div class="gset" role="group" aria-label="${set || PART[k]}">${list.map(i => tile(k, i)).join('')}</div>`)).join('')}</div></div></div>`;
 }
 function picBox() {
   const look = lookOf(G.state);
