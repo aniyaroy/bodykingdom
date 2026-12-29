@@ -15,7 +15,7 @@ const TOUR = [
   [69, 9.3, 'Your level', 'Every game earns points. Click here to see the 52 animals you climb past, from amoeba to human, to look inside the ones you have reached, and to find your friends.'],
   [75.3, 9.3, 'Help', 'Brings you back here, to our story and to the credits.'],
   [79, 9.3, 'Body or cell', 'Switch to a 3D cell that you can turn and open up.'],
-  [84.5, 9.3, 'Simple look', 'Swaps the detailed body for a clean, flat drawing.'],
+  [84.5, 9.3, 'Simple look', 'On when you arrive. Turn it off to see the detailed body.'],
   [89.5, 9.3, 'Sound', 'Turn the music and the sound effects on or off.'],
   [94.8, 9.3, 'Speed', 'Pause the flows, or run them three times as fast.'],
   [97.4, 81.6, 'Zoom buttons', 'Zoom in, zoom out, or show the whole body again.'],

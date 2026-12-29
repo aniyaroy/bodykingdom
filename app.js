@@ -283,7 +283,7 @@ function halo(id){const key=(st.simple?'simple':'')+st.skin+modeNow()+id+AGE.key
 // The shapes live in simple.js. Switching looks swaps the outlines and routes in DATA,
 // so clicking, labels, missions, the quest and the age slider need no special cases.
 let REAL=null,SIMPLE=null,simpleImg={};
-try{st.simple=localStorage.getItem('bkLook')==='simple'}catch(e){st.simple=false}
+try{st.simple=localStorage.getItem('bkLook')!=='real'}catch(e){st.simple=true} // Simple comes first; only a saved choice of the detailed look changes that
 const simpleWarp=()=>({key:AGE.key,d:ageWarpD,k:y=>AGE.g*ageSx(y),y:y=>wp(200,y)[1]});
 // one pass as an image, for dimmed layers, the glow and the mini map
 // small branches show when a system is in focus or few systems are on, so the full view stays calm

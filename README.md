@@ -7,7 +7,7 @@ An interactive, game-style map of the human body. Switch 13 body systems on and 
 ## What you can do
 
 - **Explore 13 systems**: the 11 in the Texas grade 7 science standards (TEKS 7.13A), plus lymphatic and sensory.
-- **Simple look**: the Simple button in the top bar swaps the detailed 3D body for a clean, flat diagram that is easier to read. Clicking, missions, the quest, the age slider and the zoom into tissues work in both looks, and the browser remembers your choice. The cell page has the same button, with flat versions of all three cells.
+- **Simple look**: the site opens with a clean, flat diagram that is easy to read. The Simple button in the top bar switches to the detailed 3D body and back. Clicking, missions, the quest, the age slider and the zoom into tissues work in both looks, and the browser remembers your choice. The cell page has the same button, with flat versions of all three cells.
 - **Show connections** to see how the systems trade oxygen, food, signals and hormones.
 - **Missions** follow the body through one event, stop by stop: Eat pizza, Sprint, Catch a cold, Drink water, Fall asleep, Cut a finger, Candy rush, Get scared, Hold your breath, Break a bone and Growth spurt.
 - **Mystery of the day**: the body does something, and you guess what is happening. Clues light up the organs one at a time, and you type a guess or ask for choices. Fewer clues earn more stars. There is one mystery a day (30 in all, in `mysteries.js`), and you can go back and play the last 6 days.
