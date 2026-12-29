@@ -104,7 +104,7 @@ const routes = {
         s.last = Math.min(s.day, Math.max(0, old.last | 0)); s.streak = Math.min(365, Math.max(0, old.streak | 0));
         if (old.c && typeof old.c === "object") for (const [k, v] of Object.entries(old.c).slice(0, 80)) if (/^[A-Za-z0-9:#+]{1,30}$/.test(k) && Number.isInteger(v)) s.c[k] = Math.max(0, Math.min(99, v));
       }
-      if (R.lookOk(old?.look)) s.look = old.look; // a picture made before signing in
+      if (R.lookOk(old?.look)) R.wear(s, old.look, today()); // a picture made before signing in
       await db.prepare("INSERT INTO players (google_id, name, code, state, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT (google_id) DO NOTHING")
         .bind(gid, R.nameOk(body.name) ? String(body.name) : R.makeName(), random(LETTERS, 6), JSON.stringify(s), Date.now()).run();
       p = await db.prepare("SELECT id FROM players WHERE google_id = ?").bind(gid).first();
@@ -130,7 +130,13 @@ const routes = {
   },
   async look(db, me, body) { // the profile picture: only a code made of the choices in game-rules.js, never an image
     if (!R.lookOk(body.look)) throw new Oops(400, "That picture did not work. Try again.");
-    await change(db, me, s => { s.look = body.look; });
+    await change(db, me, s => {
+      if (!R.lookReady(s, today() + 1)) { // + 1: it can be tomorrow where the player is
+        if (s.look === body.look) return; // sent twice
+        throw new Oops(409, "You already made a picture at this level.");
+      }
+      R.wear(s, body.look, today());
+    });
   },
   async friend(db, me, body) {
     const p = await byCode(db, body.code);

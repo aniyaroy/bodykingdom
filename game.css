@@ -76,7 +76,7 @@
 .gface{position:relative;display:block;flex:none;width:48px;height:48px}.gface svg{display:block;width:100%;height:100%;border-radius:50%}
 .gface .hx,.fr .gface .hx{position:absolute;right:-7px;bottom:-4px;width:25px;height:25px}.gask .gface{float:left;margin:0 12px 6px 0}
 .gdoll{flex:none;width:130px}.gdoll svg{display:block;width:100%;border-radius:14px}.gwho{display:flex;gap:18px;align-items:flex-end}.gwho>div:last-child{display:flex;flex-direction:column;gap:10px;min-width:0}
-.gpic{display:flex;gap:18px;align-items:center}.gpic>div:last-child{display:flex;flex-direction:column;gap:12px;align-items:flex-start}.gpic p{margin:0}
+.gpic:focus{outline:none}.gpic{display:flex;gap:18px;align-items:center}.gpic>div:last-child{display:flex;flex-direction:column;gap:12px;align-items:flex-start}.gpic p{margin:0}
 .gmake{min-height:0;display:grid;grid-template-columns:minmax(260px,38fr) minmax(0,62fr);width:min(1200px,100%);margin:0 auto}
 .gstage{position:relative;min-height:0;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}.gstage .gbtns{justify-content:center}
 .gdoll.big{flex:0 1 auto;min-height:0;width:auto;height:min(520px,60vh);aspect-ratio:200/294}.gdoll.big svg{height:100%}
