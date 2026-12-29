@@ -120,8 +120,8 @@ const refresh = () => G.token && act('me');
 // ---------- the preview's made-up friends ----------
 function demo(name, b) {
   const day = today(), wk = R.weekOf(day), D = G.demo ||= { name: R.makeName(), code: 'K7RX4M', friends: [ // the letters and digits in look are a picture, see avatar.js
-    { id: 2, name: 'Lunar Panther 58', pts: 3010, wk, wkPts: 640, streak: 9, last: day, look: '6080883900005' }, { id: 3, name: 'Sneaky Toucan 24', pts: 610, wk, wkPts: 210, streak: 2, last: day - 1, look: '12a4544710012' }, { id: 4, name: 'Cosmic Narwhal 77', pts: 11800, wk, wkPts: 455, streak: 31, last: day, look: '4159w10005709' }],
-    asks: [{ id: 5, name: 'Turbo Penguin 31', look: '2341y00020001' }], duels: [{ id: 1, with: 3, name: 'Sneaky Toucan 24', seed: 4821, byMe: false, mine: null, played: true, their: 9 }], n: 2 };
+    { id: 2, name: 'Lunar Panther 58', pts: 3010, wk, wkPts: 640, streak: 9, last: day, look: '6080b90710004' }, { id: 3, name: 'Sneaky Toucan 24', pts: 610, wk, wkPts: 210, streak: 2, last: day - 1, look: '11a4243300012' }, { id: 4, name: 'Cosmic Narwhal 77', pts: 11800, wk, wkPts: 455, streak: 31, last: day, look: '4659z10005009' }],
+    asks: [{ id: 5, name: 'Turbo Penguin 31', look: '2341800d33801' }], duels: [{ id: 1, with: 3, name: 'Sneaky Toucan 24', seed: 4821, byMe: false, mine: null, played: true, their: 9 }], n: 2 };
   const no = t => { throw new Error(t); };
   if (name === 'login') { D.in = 1; }
   if (name === 'rename') D.name = b.name;
