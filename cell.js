@@ -95,7 +95,7 @@ function freeRect() {
   const rail = box('#rail'), dos = box('#dos'), story = box('#story');
   if (W > 860) { if (rail) l = rail.right + 12; if (dos && dos.height > 60) r = dos.left - 12; }
   else { if (rail) b = rail.top - 6; if (dos) b = dos.top - 6; }
-  const pick = box('#kind'); if (pick) top = pick.bottom + 6;
+  const pick = box('#kind'); if (pick) top = Math.max(top, pick.bottom + 6);
   if (story) b = story.top - 10;
   return { x: l, y: top, w: Math.max(120, r - l), h: Math.max(120, b - top) };
 }

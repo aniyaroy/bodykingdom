@@ -2,7 +2,7 @@
 // Turns a player's question into a short mission the map can play: {q} is about the human body, {q, animal} about an animal of the journey.
 // The Anthropic API key lives here as a secret, never in the website.
 import Anthropic from "@anthropic-ai/sdk";
-import { answerKey, readAnswer, saveAnswer } from "./answers.js";
+import { answerKey, readAnswer, saveAnswer, saveReport } from "./answers.js";
 import { animalRules, isAnimal } from "./animal-prompt.js";
 import { SCHEMA, SYSTEM_PROMPT } from "./prompt.js";
 
@@ -31,8 +31,8 @@ export default {
     if (request.method !== "POST") return json({ error: "POST only" }, 405, origin);
     if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: "Not allowed" }, 403, origin);
 
-    let q = "", animal;
-    try { const body = await request.json(); q = String(body.q || "").trim().slice(0, 300); animal = body.animal; } catch {}
+    let q = "", animal, report = false, text = "";
+    try { const body = await request.json(); q = String(body.q || "").trim().slice(0, 300); animal = body.animal; report = body.report === true; text = String(body.text || "").slice(0, 4000); } catch {}
     if (!q) return json({ error: "Ask a question" }, 400, origin);
     if (animal !== undefined && !isAnimal(animal)) return json({ error: "That animal is not on the map." }, 400, origin);
     const { system, schema } = animal ? animalRules(animal) : { system: SYSTEM_PROMPT, schema: SCHEMA };
@@ -40,7 +40,7 @@ export default {
 
     // The same question gets the saved answer. It costs nothing, so it does not count toward the limit below.
     const key = await answerKey(q, [MODEL, EFFORT, system, JSON.stringify(schema)]);
-    const saved = await readAnswer(env.ANSWERS, key);
+    const saved = report ? null : await readAnswer(env.ANSWERS, key);
     if (saved) return reply(saved);
 
     const ip = request.headers.get("CF-Connecting-IP") || "?";
@@ -49,6 +49,11 @@ export default {
     if (recent.length >= 6) return json({ error: "Too many questions. Wait a minute and try again." }, 429, origin);
     recent.push(now);
     hits.set(ip, recent);
+
+    if (report) {
+      try { await saveReport(env.ANSWERS, key, { q, animal, text }); return json({ reported: true }, 200, origin); }
+      catch (err) { console.error("Could not save a report", err); return json({ error: "The report could not be saved." }, 502, origin); }
+    }
 
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     try {

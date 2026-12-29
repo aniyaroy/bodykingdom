@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+
+// key.properties holds the signing key's place and passwords. It is never in the repository.
+def key = new Properties()
+def keyFile = rootProject.file('key.properties')
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace 'org.bodykingdom.app'
+    compileSdk 36
+    defaultConfig { applicationId 'org.bodykingdom.app'; minSdk 23; targetSdk 36; versionCode 1; versionName '1.0' }
+    if (keyFile.exists()) signingConfigs { release { storeFile file(key.storeFile); storePassword key.storePassword; keyAlias key.keyAlias; keyPassword key.keyPassword } }
+    buildTypes { release { if (keyFile.exists()) signingConfig signingConfigs.release } }
+    // preview opens the address given with -PpreviewHost=... and installs next to the real app; live opens bodykingdom.org
+    flavorDimensions 'site'
+    productFlavors {
+        preview { applicationIdSuffix '.test'; manifestPlaceholders = [host: project.findProperty('previewHost') ?: 'bodykingdom.org', label: 'Body Kingdom test'] }
+        live { manifestPlaceholders = [host: 'bodykingdom.org', label: 'Body Kingdom'] }
+    }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2' }

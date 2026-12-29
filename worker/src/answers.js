@@ -22,6 +22,12 @@ export async function answerKey(q, version) {
   return "a:" + [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// A player's report about an answer: the question and what they saw, kept for the owner to read. The saved answer goes, so nobody else gets it.
+export async function saveReport(store, key, report) {
+  await store.put(`r:${new Date().toISOString()}:${crypto.randomUUID().slice(0, 8)}`, JSON.stringify(report), { expirationTtl: KEEP_DAYS * 86400 });
+  await store.delete(key);
+}
+
 // Saving is a bonus: if storage is missing, full or down, the player still gets an answer from Claude.
 export async function readAnswer(store, key) {
   if (!store) return null;

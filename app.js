@@ -319,13 +319,14 @@ function sprite(col){const k=col+modeNow()+st.skin;if(sprites[k])return sprites[
   return sprites[k]=c}
 
 // ================= CAMERA =================
-function setCmdH(){root.style.setProperty('--cmdh',(document.getElementById('cmd').offsetHeight+22)+'px')}
+function setCmdH(){root.style.setProperty('--cmdh',(document.getElementById('cmd').offsetHeight+22+safeB())+'px')}
+function safeB(){return parseFloat(getComputedStyle(root).getPropertyValue('--sb'))||0} // the home bar on newer phones, see install.css
 function placeAge(){const ab=document.getElementById('age'),tp=document.getElementById('top');if(!ab||!tp)return;const wide=innerWidth>=860;if(wide&&ab.parentNode!==tp){tp.insertBefore(ab,document.getElementById('vitals'));ab.classList.remove('pn')}else if(!wide&&ab.parentNode===tp){document.body.insertBefore(ab,document.getElementById('micbar'));ab.classList.add('pn')}}
 function fitVitals(){const c=document.getElementById('vitals');if(!c)return;const vs=[...c.children];vs.forEach(v=>v.classList.remove('vfit'));for(let i=vs.length-1;i>0&&c.scrollWidth>c.clientWidth+1;i--)vs[i].classList.add('vfit')}
 function resize(){placeAge();fitVitals();setCmdH();const tb=document.getElementById('top').getBoundingClientRect();root.style.setProperty('--top',(tb.bottom+10)+'px');DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;bgCache=null;computeFit()}
 // the guessing games keep their card in a column on the right, when there is room for one
 const gameSide=()=>W>=600&&!!(st.quest||myst);
-function computeFit(){setCmdH();const narrow=W<=860,side=gameSide();const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const cmdH=document.getElementById('cmd').offsetHeight||120;const sto=document.getElementById('story');const stH=(st.scn||st.quest)?(sto.offsetHeight||200)+cmdH+24:96;const l=narrow?12:246,r=side?sto.offsetWidth+24:narrow?12:(W<1180?296:340);const ab=document.getElementById('age');const abH=ab&&ab.parentNode.id!=='top'&&getComputedStyle(ab).display!=='none'?ab.offsetHeight+8:0;let t=tt-6+abH,b=stH;if(side)b=cmdH+24;else if(st.quest){t=tt+(sto.offsetHeight||150)+10;b=cmdH+20}if(narrow){let top=H;for(const id of side?['cmd']:['rail','cmd','dos','story']){const el=document.getElementById(id);if(!el||getComputedStyle(el).display==='none')continue;const r=el.getBoundingClientRect();if(r.height&&r.top>H*.3)top=Math.min(top,r.top)}b=H-top+6}fitS=Math.min((W-l-r)/AGE.fw,(H-t-b)/AGE.fh);return {cx:l+(W-l-r)/2,cy:t+(H-t-b)/2}}
+function computeFit(){setCmdH();const narrow=W<=860,side=gameSide();const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const cmdH=(document.getElementById('cmd').offsetHeight||120)+safeB();const sto=document.getElementById('story');const stH=(st.scn||st.quest)?(sto.offsetHeight||200)+cmdH+24:96;const l=narrow?12:246,r=side?sto.offsetWidth+24:narrow?12:(W<1180?296:340);const ab=document.getElementById('age');const abH=ab&&ab.parentNode.id!=='top'&&getComputedStyle(ab).display!=='none'&&ab.getBoundingClientRect().bottom>tt?ab.offsetHeight+8:0;let t=tt-6+abH,b=stH;if(side)b=cmdH+24;else if(st.quest){t=tt+(sto.offsetHeight||150)+10;b=cmdH+20}if(narrow){let top=H;for(const id of side?['cmd']:['rail','cmd','dos','story']){const el=document.getElementById(id);if(!el||getComputedStyle(el).display==='none')continue;const r=el.getBoundingClientRect();if(r.height&&r.top>H*.3)top=Math.min(top,r.top)}b=H-top+6}fitS=Math.min((W-l-r)/AGE.fw,(H-t-b)/AGE.fh);return {cx:l+(W-l-r)/2,cy:t+(H-t-b)/2}}
 let fitC={cx:0,cy:0};
 function fit(now){fitC=computeFit();tgt.s=fitS;tgt.x=200-(fitC.cx-W/2)/fitS;tgt.y=AGE.cy-(fitC.cy-H/2)/fitS;if(now)Object.assign(cam,tgt)}
 function focusOn(x,y,z){[x,y]=wp(x,y);if(BodySpin.ready)x=200+(x-200)*Math.cos(SP.t);fitC=computeFit();tgt.s=fitS*z;tgt.x=x-(fitC.cx-W/2)/tgt.s;tgt.y=y-(fitC.cy-H/2)/tgt.s}
@@ -502,7 +503,7 @@ function frame(now){
 
 // ================= SYSTEM WEB (screen space) =================
 const webPos={};
-function layoutWeb(){const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const narrow=W<860;const l=narrow?12:246,r=narrow?12:(W<1180?296:340);const cmdH=document.getElementById('cmd').offsetHeight||120;
+function layoutWeb(){const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const narrow=W<860;const l=narrow?12:246,r=narrow?12:(W<1180?296:340);const cmdH=(document.getElementById('cmd').offsetHeight||120)+safeB();
   const cx=l+(W-l-r)/2,cy=tt+(H-tt-cmdH-24)/2,rx=Math.max(120,(W-l-r)/2-70),ry=Math.max(120,(H-tt-cmdH-24)/2-34);webC=[cx,cy];
   SYS.forEach((s,i)=>{const a=-Math.PI/2+i/SYS.length*Math.PI*2;webPos[s.id]=[cx+Math.cos(a)*rx,cy+Math.sin(a)*ry]})}
 let webHot=null,webC=[0,0];
@@ -982,7 +983,7 @@ setInterval(()=>{if(!RAW.integumentary||getComputedStyle(mini).display==='none')
 
 // ================= SCENARIOS =================
 let autoT=null;
-function startScn(k){BKSOUND.play('start');endQuest(true);endScn(true);st.scn=k;st.step=0;const s=SCN[k];document.querySelectorAll('.ms').forEach(b=>b.classList.toggle('on',b.dataset.scn===k));
+function startScn(k){BKSOUND.play('start');endQuest(true);endScn(true);BKREPORT.on(SCN[k].ask);st.scn=k;st.step=0;const s=SCN[k];document.querySelectorAll('.ms').forEach(b=>b.classList.toggle('on',b.dataset.scn===k));
   $('#stTok').innerHTML=s.tokens.map(([a,b,c])=>`<span class="chip" style="--c:${c}"><i></i><b style="font-weight:600">${a}</b>&nbsp;${b}</span>`).join('');
   $('#stDots').innerHTML=s.steps.map(()=>'<i></i>').join('');$('#story').classList.add('show');document.body.classList.add('scn');if(st.web){st.web=false;$('#webBtn').setAttribute('aria-pressed',false);$('#webBtn span').textContent='Show connections'}resetVitals();showStep();if(!myst)feed(s.sys,'Mission started',s.name)}
 function showStep(){const s=SCN[st.scn],p=s.steps[st.step];
@@ -997,7 +998,7 @@ function showStep(){const s=SCN[st.scn],p=s.steps[st.step];
 function step(d){const s=SCN[st.scn];if(!s)return;if(d>0&&st.step===s.steps.length-1){BKSOUND.play('done');BKGAME.event('mission',st.scn);feed(s.sys,'Mission complete',s.name+'. Try another one.');endScn();return}
   if(d<0)applyFx(s.steps[st.step].fx,-1);st.step=Math.max(0,Math.min(s.steps.length-1,st.step+d));showStep()}
 function armAuto(){clearTimeout(autoT);autoT=setTimeout(()=>{if(st.scn&&st.auto)step(1)},6500)}
-function endScn(silent){clearTimeout(autoT);if(st.scn==='daily')mystOff();feedEl.innerHTML='';st.scn=null;st.hl=[];bolus=null;burst=null;virus=0;flowMul=1;heatMul=1;st.scnSpd=0;$('#story').classList.remove('show');document.body.classList.remove('scn');document.querySelectorAll('.ms').forEach(b=>b.classList.remove('on'));if(!silent){resetVitals();st.focus=null;renderRail();renderDossier();fit()}}
+function endScn(silent){BKREPORT.on();clearTimeout(autoT);if(st.scn==='daily')mystOff();feedEl.innerHTML='';st.scn=null;st.hl=[];bolus=null;burst=null;virus=0;flowMul=1;heatMul=1;st.scnSpd=0;$('#story').classList.remove('show');document.body.classList.remove('scn');document.querySelectorAll('.ms').forEach(b=>b.classList.remove('on'));if(!silent){resetVitals();st.focus=null;renderRail();renderDossier();fit()}}
 // ================= ASK THE BODY (AI) =================
 const AI_URL=(document.querySelector('meta[name="bk-ai"]')?.content||'').trim();
 let aiBusy=false;
@@ -1011,7 +1012,7 @@ async function askAI(q){if(aiBusy)return true;aiBusy=true;const btn=$('#ask butt
   try{const res=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})});const r=await res.json();
     if(!res.ok){feed('nervous','The AI could not answer',r.error||'Check the terminal window running the game.');return true}
     if(!r.ok||!r.steps||!r.steps.length){feed('nervous','Try another question',r.reply||'Ask about something that happens in the body.');return true}
-    SCN.ai=buildAI(r);if(!SCN.ai.steps.length)return false;$('#q').value='';startScn('ai');if(r.reply)feed(SCN.ai.sys,SCN.ai.name,r.reply);return true}
+    SCN.ai=buildAI(r);if(!SCN.ai.steps.length)return false;SCN.ai.ask={q,text:[r.reply,...SCN.ai.steps.map(p=>p.t+': '+p.x)].join('\n')};$('#q').value='';startScn('ai');if(r.reply)feed(SCN.ai.sys,SCN.ai.name,r.reply);return true}
   catch(e){console.warn(e);return false}
   finally{aiBusy=false;btn.textContent=old;btn.disabled=false}}
 function ask(q){if(/^\s*(the\s+)?(daily\s+)?mystery( of the day)?\s*$/i.test(q||'')){$('#q').value='';startMyst();return}if(micAsk(q||'',!!AI_URL))return;if(AI_URL&&(q||'').trim()){const raw=q.trim();askAI(raw).then(done=>{if(!done)askLocal(raw)});return}askLocal(q)}
