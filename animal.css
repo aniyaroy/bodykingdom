@@ -25,6 +25,7 @@ form.ask input::placeholder{color:var(--mute)}
 form.ask button{height:44px;padding:0 18px;border:0;background:var(--accent);color:var(--accent-ink);font:700 14px/1 var(--f-head);text-transform:uppercase;letter-spacing:.14em}
 #stTok:empty{display:none}#stTok .chip{min-height:24px;padding:2px 8px}#stTok b{font-weight:600}
 .stars{color:#ffd166;letter-spacing:2px;font-size:15px}.stars i{font-style:normal;color:var(--line2)}
+#stPick:empty{display:none}#stPick{display:grid;grid-template-columns:1fr 1fr;gap:6px}#stPick .btn{height:auto;min-height:38px;padding:6px 10px;line-height:1.15;text-align:left}#stPick .btn:disabled{opacity:.4;text-decoration:line-through;cursor:default}
 .clue{display:block;padding:5px 0 5px 12px;border-left:2px solid #ffd166;margin-top:6px}#stText b{display:block}
 body.play #story{display:flex;left:auto;right:12px;top:var(--top);bottom:auto;transform:none;width:320px;max-height:calc(100% - var(--top) - var(--cmdh));overflow:auto}
 body.play #dos,body.play #stBack,body.play #zoom,body.play #lblBtn{display:none}
@@ -33,6 +34,7 @@ body.play #dos,body.play #stBack,body.play #zoom,body.play #lblBtn{display:none}
 @media (max-width:860px){
 #top .brand{visibility:visible}#cmd{width:auto}form.ask input,form.ask button{height:40px}#lvl{height:38px;padding:0 3px;border:0;background:none}#lvl .hx{width:34px;height:34px}#lvl span{display:none}
 body.play #story{left:8px;right:8px;top:66px;bottom:auto;width:auto;max-height:40vh;padding:9px 12px;gap:5px}body.play #story .btn{height:34px}
+body.play #story:has(#stPick:not(:empty)){max-height:56vh}body.play .clue{padding:2px 0 2px 10px;margin-top:3px}
 body.scn #ask{display:none}
 #helpBtn{display:none}.ctl{gap:5px}.tg,.seg a{padding:0 8px;font-size:11px;letter-spacing:.03em}#lblBtn{display:none}
 .pt canvas{width:38px;height:38px}.lbl{padding:6px 7px}

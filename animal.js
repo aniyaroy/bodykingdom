@@ -221,39 +221,52 @@ function startGame(kind) {
   st.game = { kind, set: pool.slice(0, kind === 'quest' ? 10 : BKRULES.ORGANS_PER_ROUND), i: 0, got: [], score: 0, streak: 0 }; st.sel = null; st.hover = null;
   document.body.classList.add('play'); document.body.classList.remove('dos-open'); msOn(b => b.dataset.game === kind); BKGAME.hold(true); BKSOUND.play('start'); ask1();
 }
-function endGame(quiet) { clearTimeout(gameT); if (!st.game) return; st.game = null; st.hl = []; $('#stNext').hidden = false; document.body.classList.remove('play'); msOn(() => false); BKGAME.hold(false); mark(); card(); if (!quiet) reframe(); }
+function endGame(quiet) { clearTimeout(gameT); if (!st.game) return; st.game = null; st.hl = []; $('#stPick').innerHTML = ''; $('#stNext').hidden = false; document.body.classList.remove('play'); msOn(() => false); BKGAME.hold(false); mark(); card(); if (!quiet) reframe(); }
 function hud() {
   const g = st.game, chip = (c, n, v) => `<span class="chip" style="--c:${c}"><i></i><b>${n}</b>&nbsp;${v}</span>`;
   $('#stTok').innerHTML = g.kind === 'quest' ? chip('#7fe3ff', 'Score', g.score) + chip('#ffb15c', 'Streak', '×' + g.streak) : chip('#ffd166', 'Stars', `${g.got.reduce((a, b) => a + b, 0)} of ${g.set.length * 3}`);
   $('#stDots').innerHTML = g.set.map((_, i) => `<i class="${i < g.got.length ? (g.got[i] ? 'ok' : 'no') : i === g.i ? 'on' : ''}"></i>`).join('');
 }
-function ask1() { const g = st.game; g.left = g.kind === 'quest' ? 2 : 3; g.lock = false; st.hl = []; mark(); clue(g.i ? '' : 'Click the right part on the animal or in the list.'); reframe(); }
+function ask1() { const g = st.game; g.left = g.kind === 'quest' ? 2 : 3; g.lock = false; g.no = []; g.out = []; g.picks = null; st.hl = []; mark(); clue(g.i ? '' : 'Click the right part on the animal or in the list.'); reframe(); }
+// Mystery organs: after two misses (or two extra clues) four choices appear, lit up on the animal too. The player can try until it is right.
+function choices() {
+  const g = st.game, o = g.set[g.i], names = new Set([o.n]), rest = mixed(organs.filter(p => p.q !== o.q && !g.no.includes(p.k))).filter(p => !names.has(p.n) && names.add(p.n));
+  const near = rest.filter(p => p.s === o.s).slice(0, 2); g.picks = mixed([o, ...[...near, ...rest.filter(p => !near.includes(p))].slice(0, 3)]);
+}
+const open4 = () => st.game.picks.map(p => p.k).filter(k => !st.game.out.includes(k));
+$('#stPick').onclick = e => { const b = e.target.closest('[data-k]'); if (b) answer(b.dataset.k); };
+function less(note) { // one star less, after a miss or for another clue
+  const g = st.game; g.left = Math.max(0, g.left - 1); if (g.left === 1) { choices(); note = `${note} Is it one of these?`.trim(); }
+  if (g.picks) st.hl = open4(); mark(); clue(note); if (g.picks) reframe();
+}
 function clue(note) {
   const g = st.game, o = g.set[g.i], n = `${g.i + 1} of ${g.set.length}`;
   if (g.kind === 'quest') { $('#stMeta').textContent = `Organ quest · question ${n}`; $('#stTitle').textContent = o.q; $('#stText').textContent = `${note ? note + ' ' : ''}Hint: look at ${sysName(o.s).toLowerCase()}.`; $('#stNext').textContent = 'Skip'; }
   else { $('#stMeta').innerHTML = `Mystery organ ${n} ${starsOf(g.left)}`; $('#stTitle').textContent = 'Who am I?'; $('#stText').innerHTML = (note ? `<b>${esc(note)}</b>` : '') + o.m.slice(0, 4 - g.left).map(t => `<span class="clue">${esc(t)}</span>`).join(''); $('#stNext').textContent = g.left > 1 ? 'Next clue' : 'Show me'; }
-  hud();
+  $('#stPick').innerHTML = g.picks ? g.picks.map(p => `<button class="btn" data-k="${p.k}"${g.out.includes(p.k) ? ' disabled' : ''}>${esc(p.n)}</button>`).join('') : ''; hud();
 }
 function answer(k) {
   const g = st.game; if (!g || g.lock || g.i >= g.set.length) return; const o = g.set[g.i];
+  if (g.picks && !open4().includes(k)) { clue('Pick one of the choices. They are lit up on the animal.'); return; }
   if (!k) { clue('Point at a part until it lights up, then click.'); return; }
   if (k === o.k) return solved(true);
-  g.left--; g.streak = 0; const no = `Not the ${A.o[k].n.toLowerCase()}.`; if (!g.left) return solved(false, no); BKSOUND.play('wrong'); st.hl = [k]; mark(); clue(no + (g.kind === 'quest' ? ' Try once more.' : ''));
+  if (g.kind === 'organs') { (g.picks ? g.out : g.no).push(k); BKSOUND.play('wrong'); st.hl = [k]; return less(`Not the ${A.o[k].n.toLowerCase()}.`); }
+  g.left--; g.streak = 0; const no = `Not the ${A.o[k].n.toLowerCase()}.`; if (!g.left) return solved(false, no); BKSOUND.play('wrong'); st.hl = [k]; mark(); clue(no + ' Try once more.');
 }
 function solved(right, note = '') {
-  const g = st.game, o = g.set[g.i], first = g.kind === 'quest' ? g.left === 2 : true, stars = right ? g.left : 0; g.lock = true; st.hl = [o.k]; mark(); reframe();
+  const g = st.game, o = g.set[g.i], first = g.kind === 'quest' ? g.left === 2 : true, stars = right ? g.left : 0; g.lock = true; $('#stPick').innerHTML = ''; st.hl = [o.k]; mark(); reframe();
   if (g.kind === 'quest') {
     g.streak = right && first ? g.streak + 1 : 0; const p = right ? (first ? 100 * g.streak : 50) : 0; g.score += p; g.got[g.i] = right && first ? 1 : 0; BKSOUND.play(right ? 'right' : 'reveal', Math.max(0, g.streak - 1));
     BKGAME.event('quest'); if (right) BKGAME.event('quest', '', first ? 2 : 1); $('#stText').textContent = right ? `Right! ${o.n}. ${o.t}` : `${note} The answer is: ${o.n}. ${o.t}`;
   } else {
-    g.got[g.i] = stars; BKSOUND.play(stars ? 'right' : 'reveal', stars); BKGAME.event('organ'); if (stars) BKGAME.event('organ', '', stars);
-    $('#stMeta').innerHTML = `Mystery organ ${g.i + 1} of ${g.set.length} ${starsOf(stars)}`; $('#stTitle').textContent = `${stars ? 'Yes! ' : ''}${o.n}`; $('#stText').textContent = `${note} ${o.t}`.trim();
+    g.got[g.i] = stars; BKSOUND.play(right ? 'right' : 'reveal', stars); BKGAME.event('organ'); if (stars) BKGAME.event('organ', '', stars);
+    $('#stMeta').innerHTML = `Mystery organ ${g.i + 1} of ${g.set.length} ${starsOf(stars)}`; $('#stTitle').textContent = `${right ? 'Yes! ' : ''}${o.n}`; $('#stText').textContent = `${note} ${o.t}`.trim();
   }
   $('#stNext').textContent = g.i === g.set.length - 1 ? 'See my score' : g.kind === 'quest' ? 'Next question' : 'Next organ'; hud();
 }
 function gameNext() {
   const g = st.game; if (g.i >= g.set.length) return startGame(g.kind);
-  if (!g.lock && g.kind === 'organs') { g.left--; if (g.left) { st.hl = []; mark(); clue(''); } else solved(false); return; }
+  if (!g.lock && g.kind === 'organs') { if (g.picks) solved(false); else { st.hl = []; less(''); } return; }
   if (!g.lock) { g.got[g.i] = 0; g.streak = 0; } // skipped
   g.i++; if (g.i < g.set.length) return ask1();
   BKSOUND.play('done'); st.hl = []; mark(); reframe(); const sum = g.got.reduce((a, b) => a + b, 0), n = g.set.length; g.lock = true;
