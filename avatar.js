@@ -16,7 +16,9 @@ const COLORS = {
 };
 const NAMES = {
   face: ['Smile', 'Grin', 'Laugh', 'Wink', 'Chill', 'Calm', 'Smirk', 'Lashes'],
-  hair: ['Swoop', 'Fringe', 'Curly', 'Afro', 'Bob', 'Long', 'Ponytail', 'Puffs', 'Braids', 'Top bun', 'Textured', 'Locs', 'Low ponytails', 'Mohawk', 'Buzz cut', 'No hair'],
+  hair: ['Swoop', 'Fringe', 'Curly', 'Afro', 'Bob', 'Long', 'Ponytail', 'Puffs', 'Braids', 'Top bun', 'Textured', 'Locs', 'Low ponytails', 'Mohawk', 'Buzz cut', 'No hair',
+    'Crew cut', 'Fade', 'Side part', 'Quiff', 'Slicked back', 'Curly top fade', 'Wavy fringe', 'Messy', 'Curtains', 'Short twists', 'Mullet', 'Bun with short sides', 'Cornrows',
+    'Long and wavy', 'Long and curly', 'Shoulder waves', 'Long with fringe', 'Side braid'],
   top: ['T-shirt', 'Long sleeves', 'Hoodie', 'Zip hoodie', 'Sweatshirt', 'Baseball shirt', 'Striped shirt', 'Polo', 'Flannel shirt', 'Open flannel', 'Denim jacket', 'Varsity jacket', 'Bomber jacket', 'Puffer jacket', 'Puffer vest', 'Windbreaker', 'Track jacket', 'Quarter zip', 'Knit sweater', 'Sweater vest', 'Turtleneck', 'Cardigan', 'Button shirt', 'Blazer', 'Tie-dye shirt', 'Lightning shirt', 'Mountain shirt', 'Rib cage shirt', 'Heartbeat shirt', 'Basketball jersey', 'Soccer jersey', 'Lab coat', 'Scrubs', 'Overalls', 'Dress', 'Space suit'],
   legs: ['Jeans', 'Ripped jeans', 'Joggers', 'Cargo pants', 'Wide-leg pants', 'Track pants', 'Leggings', 'Shorts', 'Sports shorts', 'Skirt', 'Plaid skirt', 'Long skirt'],
   shoes: ['Sneakers', 'High tops', 'Running shoes', 'Boots', 'Slides', 'Loafers', 'Skate shoes', 'Roller skates'],
@@ -46,10 +48,11 @@ const flower = (x, y, q, f, mid = '#e3b34f') => [0, 72, 144, 216, 288].map(a => 
 
 const W = '#f4efe4', WHITE = '#fbfbfd', other = t => (t === W ? '#2f3e63' : W), pop = t => (t === '#e3b34f' || t === W ? '#c4524d' : '#e3b34f');
 
-// ---------- hair: [behind the head, on the head]. The second part is cut to the shape of the ball ----------
+// ---------- hair: [behind the head, on the head, in front of the clothes]. The second part is cut to the shape of the ball ----------
 const FRINGE = 'M30 0H170V104H153C153 88 150 78 143 70C116 63 84 63 57 70C50 78 47 88 47 104H30Z';
 const PARTED = 'M30 0H170V108H154C152 84 136 64 106 50C74 62 50 82 46 108H30Z';
 const BACKTOP = 'M30 0H170V92H155C150 72 128 60 100 60C72 60 50 72 45 92H30Z';
+const sides = (h, f = .55) => `<g opacity="${f}">${p(BACKTOP, h)}</g>`, r2 = (x, y, a, h) => `<rect x="${x - 6}" y="${y - 11}" width="12" height="28" rx="6" fill="${h}" transform="rotate(${a} ${x} ${y})"/>`; // short sides, one twist
 const HAIR = [
   h => ['', p('M30 0H170V100H154C153 86 149 76 142 67C116 76 88 72 72 56C68 70 56 80 47 100H30Z', h)],
   h => ['', p(FRINGE, h)],
@@ -67,7 +70,27 @@ const HAIR = [
   h => [[[76, 34], [90, 22], [107, 18], [123, 26]].map(a => c(...a, 16, h)).join(''), p('M84 0H122C128 30 126 52 118 66C108 72 98 72 90 66C82 50 80 28 84 0Z', h)],
   h => ['', `<g opacity=".55">${p(BACKTOP, h)}</g>`],
   () => ['', ''],
+  h => ['', sides(h) + p('M30 0H170V62H148C132 55 68 55 52 62H30Z', h)],
+  h => ['', sides(h, .35) + p('M30 0H170V48C150 56 146 64 140 62C116 56 84 56 60 62C54 64 50 56 30 48Z', h)],
+  h => [p('M46 66C42 34 66 18 104 18C138 18 160 38 154 66Z', h), p('M30 0H170V94H154C151 80 147 70 141 64C118 70 92 66 72 50C66 62 54 74 46 94H30Z', h) + ln('M72 50C70 40 74 32 82 26', dark(h, .3), 3)],
+  h => [p('M50 66C40 40 52 14 86 8C122 0 160 16 152 62Z', h), sides(h) + p('M30 0H170V66C160 70 150 66 144 60C122 64 88 62 62 54C58 62 50 66 30 66Z', h) + ln('M66 48C76 34 94 26 116 26M82 54C92 42 108 36 128 38', dark(h, .22), 3)],
+  h => [p('M44 72C40 36 64 20 100 20C136 20 160 36 156 72Z', h), p('M30 0H170V94H154C152 76 140 58 100 56C60 58 48 76 46 94H30Z', h) + ln('M70 62C72 48 78 38 88 30M88 57C90 46 94 38 100 30M112 57C112 46 114 38 118 32M130 62C130 50 132 42 134 38', dark(h, .22), 3)],
+  h => [[[56, 48, 15], [72, 32, 17], [92, 23, 17], [113, 24, 17], [131, 34, 16], [145, 50, 14]].map(a => c(...a, h)).join(''), sides(h, .4) + p('M30 0H170V56H30Z', h) + [[62, 58, 11], [80, 57, 12], [100, 56, 12], [120, 57, 12], [138, 58, 11]].map(a => c(...a, h)).join('')],
+  h => [p('M44 70C38 34 66 18 102 18C138 18 162 36 156 70Z', h), p('M30 0H170V98H154C152 86 149 78 144 72C138 78 130 78 125 70C118 78 108 78 102 70C95 78 85 78 79 70C73 78 64 78 58 72C51 80 48 88 46 98H30Z', h)],
+  h => [p('M44 74L34 62L46 56L42 38L58 40L62 20L78 28L92 10L104 24L122 12L128 28L146 24L144 42L162 46L154 58L164 70L154 76Z', h), p('M30 0H170V94H155L148 74L138 80L132 66L118 76L108 62L94 77L84 63L72 78L62 68L52 78L46 94H30Z', h)],
+  h => [p('M42 78C36 38 64 18 100 18C136 18 164 38 158 78Z', h), p('M30 0H170V104H152C156 84 140 62 101 42C60 62 44 84 48 104H30Z', h) + ln('M101 42V28', dark(h, .3), 3)],
+  h => [[[54, 40, -34], [70, 26, -20], [88, 18, -8], [108, 18, 6], [127, 25, 20], [144, 39, 34]].map(([x, y, a]) => r2(x, y, a, h)).join(''), sides(h, .45) + p('M30 0H170V60C150 66 140 56 132 62C122 56 114 64 104 57C94 64 84 56 76 62C66 56 52 66 30 60Z', h)],
+  h => [p('M42 70C40 36 64 20 100 20C136 20 160 36 158 70L160 128C166 146 164 162 154 172C140 164 60 164 46 172C36 162 34 146 40 128Z', h), p('M30 0H170V92H154C150 78 146 70 140 66L126 74L116 63L102 74L90 63L76 74L62 66C54 72 50 80 46 92H30Z', h)],
+  h => [c(100, 14, 17, h) + r(88, 26, 24, 7, '#34363f', 3), sides(h, .35) + p('M30 0H170V46C150 60 134 56 100 56C66 56 50 60 30 46Z', h) + ln('M74 52C78 42 86 34 94 30M126 52C122 42 114 34 106 30', dark(h, .22), 3)],
+  h => ['', p(BACKTOP, h) + ['M62 72C62 54 70 40 82 30', 'M78 64C79 50 84 38 91 28', 'M100 60V28', 'M122 64C121 50 116 38 109 28', 'M138 72C138 54 130 40 118 30'].map(d => ln(d, dark(h, .5), 3) + `<g stroke-dasharray="1 7">${ln(d, light(h, .18), 4)}</g>`).join('')],
+  h => [p('M36 84C32 40 62 22 100 22C138 22 168 40 164 84C174 97 161 108 170 122C179 137 164 147 171 161C178 177 166 194 146 191C130 188 122 178 100 178C78 178 70 188 54 191C34 194 22 177 29 161C36 147 21 137 30 122C39 108 26 97 36 84Z', h) + both(ln('M42 100C36 112 46 122 40 136C35 148 46 156 41 172', dark(h, .2), 3)), p(PARTED, h)],
+  h => [both([[46, 62, 20], [36, 86, 20], [32, 110, 20], [32, 134, 20], [37, 156, 19], [48, 172, 16], [54, 40, 19], [72, 27, 18]].map(a => c(...a, h)).join('')) + c(100, 24, 20, h) + r(40, 60, 120, 110, h, 30), p(BACKTOP, h) + [[60, 66, 12], [79, 59, 12], [100, 56, 12], [121, 59, 12], [140, 66, 12]].map(a => c(...a, h)).join('')],
+  h => [p('M38 82C34 40 62 22 100 22C138 22 166 40 162 82C171 94 159 104 167 116C174 130 166 146 148 144H52C34 146 26 130 33 116C41 104 29 94 38 82Z', h), p('M30 0H170V100H153C152 80 142 66 122 48C112 68 74 78 56 74C50 82 48 90 47 100H30Z', h)],
+  h => [r(34, 26, 132, 170, h, 60) + r(34, 110, 132, 92, h, 26), p(FRINGE, h) + ln('M76 66V54M92 63V50M108 63V50M124 66V54', dark(h, .2), 2.5)],
+  h => [p('M42 80C36 38 64 22 100 22C136 22 164 38 158 80C160 100 154 118 146 128L54 128C46 118 40 100 42 80Z', h), p('M30 0H170V104H154C154 82 140 64 118 48C100 68 70 76 54 74C48 84 47 94 46 104H30Z', h), [0, 1, 2, 3, 4].map(i => e(146 - i * 1.5, 126 + i * 14, 11.5 - i * .8, 10, i % 2 ? dark(h, .1) : h, 18)).join('') + c(139, 194, 5, '#34363f')],
 ];
+// The maker shows the hair in these groups. New hair goes at the end of the lists above and anywhere in here.
+const SETS = { hair: [['Short', [0, 1, 18, 19, 20, 16, 17, 14, 22, 23, 24, 10, 25, 2, 21, 13, 26, 27, 15]], ['Medium and long', [4, 31, 5, 29, 32, 30, 3, 11]], ['Tied up and braided', [6, 9, 7, 12, 8, 33, 28]]] };
 
 // ---------- faces ----------
 const INK = '#221d29', brow = both(ln('M74 81C78 78.5 83 78.5 87 80.5', INK, 2.6)), eye = e(81, 93, 4.6, 6, INK), eyes = both(eye), smile = ln('M90 108C95 114 105 114 110 108', INK, 3.2);
@@ -204,7 +227,7 @@ let n = 0; // every picture on a page needs its own names for the shapes things 
 function svg(code, crop) {
   const o = read(code), at = k => COLORS[k][o[k]][1], s = at('skin'), t = at('topColor'), id = 'bk' + ++n, cut = (k, x) => (x ? `<g clip-path="url(#${id}${k})">${x}</g>` : '');
   const T = { sleeve: 1, ...TOP[o.top](t) }, B = T.legs ? { on: all(T.legs), leg: leg(T.legs) } : o.top >= FULL ? { on: '' } : LEGS[o.legs](at('legColor')), X = EXTRA[o.extra](s);
-  const [hb, hf] = o.hat === 12 ? ['', ''] : [9, 10, 13].includes(o.hair) && COVERS.includes(o.hat) ? ['', HAIR[o.hair](at('hairColor'))[1]] : HAIR[o.hair](at('hairColor')), [ab, af] = HAT[o.hat](at('hatColor'));
+  const [hb, hf, hx = ''] = o.hat === 12 ? ['', ''] : [9, 10, 13, 18, 19, 20, 21, 22, 23, 24, 25, 27].includes(o.hair) && COVERS.includes(o.hat) ? ['', HAIR[o.hair](at('hairColor'))[1]] : HAIR[o.hair](at('hairColor')), [ab, af] = HAT[o.hat](at('hatColor'));
   const sleeve = dark(T.arm || t, .08), w = T.fat ? 22 : 17;
   const arms = both(ln('M72 164L55 198', s, 11) + c(53, 202, 9.5, s) + (T.sleeve ? ln(T.sleeve === 2 ? 'M74 163L58 192' : 'M74 163L65 180', sleeve, w) : '') + (T.band ? ln('M62 168L50 190', T.band, 2.5) : ''));
   const hem = T.skirt ? p('M62 198C58 214 52 232 49 244C76 253 124 253 151 244C148 232 142 214 138 198Z', T.skirt) : '';
@@ -212,10 +235,10 @@ function svg(code, crop) {
   const head = x => `<g transform="translate(17 23.5) scale(.83)">${x}</g>`, tail = head(ab + hb);
   const person = `${tail}${X.back || ''}${leg(s, 14)}${SHOES[o.shoes](s)}${B.leg || ''}${B.knees ? both(ln('M81 240H92M82 245H91', s, 2.6)) : ''}${arms}
    ${cut('b', B.on + (typeof T.on === 'function' ? T.on(s) : T.on))}${T.legs || o.top >= FULL ? '' : B.over || ''}${hem}${cut('b', e(100, 142, 38, 11, 'rgba(20,16,40,.16)'))}${T.over || ''}${X.body || ''}
-   ${head(c(100, 88, 56, s) + FACE[o.face]() + cut('h', hf) + (X.face || '') + af)}`;
+   ${head(c(100, 88, 56, s) + FACE[o.face]() + cut('h', hf) + (X.face || '') + af + hx)}`;
   const bg = at('back'), [vb, scene] = crop === 'face' ? ['24 6 152 152', r(24, 6, 152, 152, bg)] : crop === 'body' ? ['24 130 152 152', r(24, 130, 152, 152, bg)]
     : ['0 -2 200 294', r(0, -2, 200, 294, bg) + c(100, 142, 92, 'rgba(255,255,255,.16)') + e(100, 275, 50, 6, 'rgba(20,16,40,.2)')];
   return `<svg viewBox="${vb}" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><clipPath id="${id}b"><path d="${EGG}"/></clipPath><clipPath id="${id}h"><circle cx="100" cy="87" r="59"/></clipPath>${scene}${person}</svg>`;
 }
-return { KEYS, COLORS, NAMES, FULL, name, read, write, random, svg };
+return { KEYS, COLORS, NAMES, FULL, SETS, name, read, write, random, svg };
 })();
