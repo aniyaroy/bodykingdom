@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s);
 // The picture is img/help-map.webp, 1440 x 860. Take a new one when the map changes, and move the numbers: x, y in percent.
 const TOUR = [
   [1.6, 10.2, 'Body systems', 'All 13 are here. Click a name to look at one system by itself. The eye switches a system on or off.'],
-  [47, 28, 'The body', 'Drag to move, scroll or pinch to zoom, and click any organ to open its card. Zoom far enough and you reach tissue, then cells.'],
+  [47, 28, 'The body', 'Drag it sideways to spin it around, or press See the back. Scroll or pinch to zoom, then drag to move. Click any organ to open its card. Zoom far enough from the front and you reach tissue, then cells.'],
   [1.6, 95, 'Show connections', 'See how the systems trade oxygen, food, signals and hormones.'],
   [30, 9.3, 'Age', 'Slide from newborn to 90 and watch the body change.'],
   [30, 85.5, 'Mystery of the day', 'The body is doing something. Read the clues and guess what. There is a new one every day.'],
