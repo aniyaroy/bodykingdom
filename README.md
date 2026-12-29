@@ -8,6 +8,7 @@ An interactive, game-style map of the human body. Switch 13 body systems on and 
 
 - **Explore 13 systems**: the 11 in the Texas grade 7 science standards (TEKS 7.13A), plus lymphatic and sensory.
 - **Simple look**: the site opens with a clean, flat diagram that is easy to read. The Simple button in the top bar switches to the detailed 3D body and back. Clicking, missions, the quest, the age slider and the zoom into tissues work in both looks, and the browser remembers your choice. The cell page has the same button, with flat versions of all three cells.
+- **Spin the body**: drag it sideways, or press See the back. It turns in 3D, so you can click what the front hides, such as the shoulder blades, hamstrings and sciatic nerve. Blood, air and food keep flowing. Games and missions turn it to the front again.
 - **Show connections** to see how the systems trade oxygen, food, signals and hormones.
 - **Missions** follow the body through one event, stop by stop: Eat pizza, Sprint, Catch a cold, Drink water, Fall asleep, Cut a finger, Candy rush, Get scared, Hold your breath, Break a bone and Growth spurt.
 - **Mystery of the day**: the body does something, and you guess what is happening. Clues light up the organs one at a time, and you type a guess or ask for choices. Fewer clues earn more stars. There is one mystery a day (30 in all, in `mysteries.js`), and you can go back and play the last 6 days.
@@ -37,7 +38,7 @@ Then open http://localhost:8000.
 
 ## How the anatomy was made
 
-The organ shapes come from real 3D anatomy. They were projected to a 2D front view and rendered into one shaded layer per system. Clickable outlines and flow routes were then traced from those layers. The scripts are in [`pipeline/`](pipeline/).
+The organ shapes come from real 3D anatomy. They were projected to a 2D front view and rendered into one shaded layer per system. Clickable outlines and flow routes were then traced from those layers. The scripts are in [`pipeline/`](pipeline/). When you spin the body, `spin.js` draws the same 3D anatomy from `spin-body.bin` (made by `pipeline/spin/bake.mjs`), which loads only on the first spin.
 
 The simple cells are in `cell-simple.js`. The simple body is hand-placed in `simple.js` on the same map, so its organs sit roughly where the real ones do. Shapes and sizes are simplified.
 

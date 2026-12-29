@@ -244,5 +244,7 @@ function drawShape(x,s){const c=pal(s.c),f=s.f;x.lineJoin=x.lineCap='round';
   x.strokeStyle=GAP;x.lineWidth=1.6*f;x.stroke(s.path);x.fillStyle=g;x.fill(s.path);
   x.strokeStyle=c.line;x.lineWidth=.8*f;for(const l of s.lines)x.stroke(l)}
 function draw(x,[g,z],warp,fine){for(const s of SH)if(s.g===g&&s.z===z&&(fine||!s.fine)){prep(s,warp);drawShape(x,s)}}
-return {FLOWS,ORDER,NODES,outlines,routes,heat,draw};
+// one flat color per structure, for the 3D body in spin.js
+const COLORS={};for(const s of SH)if(s.k&&s.hit!==0)COLORS[s.k]??=s.c;
+return {COLORS,FLOWS,ORDER,NODES,outlines,routes,heat,draw};
 })();
