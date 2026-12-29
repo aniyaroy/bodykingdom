@@ -66,5 +66,9 @@ globalThis.BKRULES = (() => {
   const LOOK_SECONDS = 90; // how long a player has to make one
   const lookOk = c => typeof c === "string" && c.length === Object.keys(LOOK).length && Object.values(LOOK).every((n, i) => /[0-9a-z]/.test(c[i]) && parseInt(c[i], 36) < n);
 
-  return { KINDS, PLAY, RIGHT, PER_LEVEL, DUEL, STREAK, STREAK_MAX, LEVELS, need, levelOf, weekOf, fresh, roll, add, apply, streakNow, weekNow, makeName, nameOk, LOOK, LOOK_SECONDS, lookOk, FIRSTS, LASTS, ORGANS_PER_ROUND: 5 };
+  // Making a picture is one timed turn. The next turn comes with the next level (at the top level, on another day).
+  const lookReady = (s, day) => !lookOk(s.look) || levelOf(s.pts) > (s.lookLv || 0) || (s.lookLv >= LEVELS && day > (s.lookDay || 0));
+  const wear = (s, look, day) => { s.look = look; s.lookLv = levelOf(s.pts); s.lookDay = day; };
+
+  return { KINDS, PLAY, RIGHT, PER_LEVEL, DUEL, STREAK, STREAK_MAX, LEVELS, need, levelOf, weekOf, fresh, roll, add, apply, streakNow, weekNow, makeName, nameOk, LOOK, LOOK_SECONDS, lookOk, lookReady, wear, FIRSTS, LASTS, ORGANS_PER_ROUND: 5 };
 })();

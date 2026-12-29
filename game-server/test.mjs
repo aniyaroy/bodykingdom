@@ -67,6 +67,10 @@ try {
   for (const bad of [undefined, 5, "", "<svg>", look + "0", "z" + look.slice(1), look.slice(1) + "-", [look]]) assert.equal((await call("look", { look: bad }, a.token)).s, 400);
   assert.equal((await call("look", { look }, null)).s, 401);
   x = await call("look", { look }, a.token); assert.equal(x.me.state.look, look); assert.equal(x.me.state.pts, pts);
+  // one picture a level: the same one again is fine, another one has to wait for the next level
+  const look2 = "1" + look.slice(1), lv = BKRULES.levelOf(pts);
+  assert.equal(x.me.state.lookLv, lv); assert.equal((await call("look", { look }, a.token)).s, 200); assert.equal((await call("look", { look: look2 }, a.token)).s, 409);
+  { const s = { ...BKRULES.fresh(), pts: 300 }; BKRULES.wear(s, look, 9); assert.ok(!BKRULES.lookReady(s, 99)); s.pts = 600; assert.ok(BKRULES.lookReady(s, 9)); s.pts = 1e6; BKRULES.wear(s, look, 9); assert.ok(!BKRULES.lookReady(s, 9) && BKRULES.lookReady(s, 10)); assert.ok(BKRULES.lookReady({ pts: 0, look }, 9)); }
   assert.equal((await call("me", {}, b.token)).friends[0].look, look); assert.equal(x.friends[0].look, undefined);
   x = await call("play", { events: [ev("organ", "", 0)] }, a.token); assert.equal(x.me.state.look, look);
   const c = await call("login", { credential: await google("4"), invite: a.me.code, state: { pts: 0, look } }); assert.equal(c.me.state.look, look);
