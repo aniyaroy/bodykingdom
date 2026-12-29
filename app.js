@@ -1146,10 +1146,11 @@ function showQ(){const q=st.quest,[txt,keys,sys]=q.qs[q.i];q.tries=0;q.lock=fals
 function questAnswer(k){if(st.quest?.organs)return organAnswer(k);const q=st.quest;if(!q||q.lock||q.i>=q.qs.length)return;const [txt,keys,sys]=q.qs[q.i];
   if(!k){$('#stText').textContent='Click right on an organ. Zoom in with the mouse wheel if it is small.';return}
   if(keys.includes(k)){q.lock=true;const first=q.tries===0;q.streak=first?q.streak+1:0;BKSOUND.play('right',Math.max(0,q.streak-1));const pts=first?100*q.streak:50;q.score+=pts;q.res[q.i]=first?1:0;BKGAME.event('quest');BKGAME.event('quest','',first?2:1);
-    st.hl=[k];select(k);$('#stText').textContent=`Right! That's the ${oname(k)}. +${pts}${first&&q.streak>1?` (streak ×${q.streak})`:''}`;questHud();questT=setTimeout(nextQ,1700)}
+    st.hl=[k];select(k);$('#stText').textContent=`Right! That's the ${oname(k)}. +${pts}${first&&q.streak>1?` (streak ×${q.streak})`:''}`;questHud();laterQ(1700)}
   else{q.tries++;q.streak=0;BKSOUND.play(q.tries>=2?'reveal':'wrong');st.hl=[k];select(k);
-    if(q.tries>=2){q.lock=true;q.res[q.i]=0;BKGAME.event('quest');st.hl=[keys[0]];select(keys[0]);const o=DATA.outlines[keys[0]];focusOn(o.cx,o.cy,2.6);$('#stText').textContent=`That's the ${oname(k)}. The answer is the ${oname(keys[0])}, shown on the map.`;questHud();questT=setTimeout(nextQ,2600)}
+    if(q.tries>=2){q.lock=true;q.res[q.i]=0;BKGAME.event('quest');st.hl=[keys[0]];select(keys[0]);const o=DATA.outlines[keys[0]];focusOn(o.cx,o.cy,2.6);$('#stText').textContent=`That's the ${oname(k)}. The answer is the ${oname(keys[0])}, shown on the map.`;questHud();laterQ(2600)}
     else{$('#stText').textContent=`That's the ${oname(k)}. Try once more.`;questHud()}}}
+const laterQ=ms=>{clearTimeout(questT);questT=setTimeout(()=>BKGAME.busy()?laterQ(900):nextQ(),ms)}; // waits while a level-up covers the game
 function nextQ(){const q=st.quest;if(!q)return;clearTimeout(questT);if(q.i<q.qs.length&&q.res[q.i]===undefined){q.res[q.i]=0;q.streak=0}q.i++;
   if(q.i>=q.qs.length){BKGAME.hold(false);BKSOUND.play('done');q.lock=true;const right=q.res.filter(x=>x===1).length;const nb=q.score>q.best;if(nb){q.best=q.score;try{localStorage.setItem('bk3q',q.score)}catch(e){}}
     st.hl=[];st.sel=null;st.focus=null;renderRail();renderDossier();fit();
