@@ -1168,7 +1168,7 @@ function startOrgans(duel){endQuest(true);endScn(true);if(mic)micClose();
   const n=BKRULES.ORGANS_PER_ROUND;let ids;
   // Each organ has one or more clue sets (clues + more in organ-mysteries.js); a round uses one set per organ.
   const sets=i=>[ORGANS[i],...(ORGANS[i].more||[])];let pick;
-  if(duel){ids=shuffled(ORGANS.length,duel.seed).filter(i=>onMap(ORGANS[i].keys)).slice(0,n);pick=ids.map((i,r)=>((duel.seed>>>0)+r)%sets(i).length)}
+  if(duel){ids=shuffled(ORGANS.length,duel.seed).filter(i=>!ORGANS[i].detail).slice(0,n);pick=ids.map((i,r)=>((duel.seed>>>0)+r)%sets(i).length)}
   else{let seen=[];try{seen=JSON.parse(localStorage.getItem('bkOrganSets'))||[]}catch(e){} // clue sets not seen yet come first, then around again
     const all=ORGANS.flatMap((o,i)=>onMap(o.keys)?sets(i).map((_,j)=>i+'.'+j):[]),order=shuffled(all.length,Math.random()*2**31).map(x=>all[x]);
     let fresh=order.filter(x=>!seen.includes(x));if(new Set(fresh.map(x=>x.split('.')[0])).size<n){seen=[];fresh=order}
@@ -1189,7 +1189,7 @@ function organClues(note){const q=st.quest,o=q.organs[q.i],shown=Math.min(3,4-q.
   $('#stPick').innerHTML=q.picks?q.picks.map((p,i)=>`<button class="btn" data-pick="${i}"${q.out.includes(p)?' disabled':''}>${oname(p.keys[0])}</button>`).join(''):'';
   $('#stNext').hidden=false;$('#stNext').textContent=q.left>1?'Next clue':'Show me';organHud()}
 // the right organ and three others: two from the same system when there are enough, and none that was already guessed
-function organChoices(){const q=st.quest,o=q.organs[q.i],seed=q.duel?q.duel.seed+q.i+1:Math.random()*2**31,rest=shuffled(ORGANS.length,seed).map(i=>ORGANS[i]).filter(p=>p.keys[0]!==o.keys[0]&&!q.no.includes(p)&&onMap(p.keys));
+function organChoices(){const q=st.quest,o=q.organs[q.i],seed=q.duel?q.duel.seed+q.i+1:Math.random()*2**31,rest=shuffled(ORGANS.length,seed).map(i=>ORGANS[i]).filter(p=>p.keys[0]!==o.keys[0]&&!q.no.includes(p)&&(q.duel?!p.detail:onMap(p.keys)));
   const near=rest.filter(p=>p.sys===o.sys).slice(0,2),no=[...near,...rest.filter(p=>!near.includes(p))].slice(0,3);q.out=[];q.picks=shuffled(4,seed+7).map(i=>[o,...no][i])}
 const organLit=()=>st.quest.picks.filter(p=>!st.quest.out.includes(p)).flatMap(p=>p.keys);
 function organPick(i){const q=st.quest,p=q?.picks?.[i];if(p&&!q.out.includes(p))organAnswer(p.keys[0])}

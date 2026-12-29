@@ -4,6 +4,7 @@
 //
 // keys   outlines in data.json that count as right        sys   the body system, lit up as a hint with clue 3
 // clues  three, from hard to easy                          why   shown with the answer
+// detail true for parts only the detailed look draws: friend challenges leave them out so both players match
 // more   extra sets of {clues, why}; each round uses one set per organ, new sets first
 const ORGANS = [
  {keys:['heart'],sys:'circulatory',clues:['I started working before you were born, and I have never taken a break.','I have four rooms, and doors that only open one way.','I beat about 100,000 times a day.'],why:'The heart pushes blood to the lungs and then around the whole body, about 5 liters every minute.',
@@ -88,14 +89,14 @@ const ORGANS = [
  {keys:['spinal_cord'],sys:'nervous',clues:['I am about as thick as your finger.','I am safe inside a tunnel of bones.','I carry messages between your brain and your body.'],why:'The spinal cord runs inside the backbone.',
   more:[{clues:['I can make you pull away from something hot before your brain knows.','31 pairs of nerves branch off me.','I run down the middle of your back.'],why:'Fast reflexes go through the spinal cord to save time.'},
    {clues:['I am soft, so I float in a cushion of liquid.','I stop growing before your backbone does, so I end above your waist.','I am the main nerve cable of your body.'],why:'Below the end of the spinal cord, its nerves hang down like a horse\'s tail.'}]},
- {keys:['cranial_nerves'],sys:'nervous',clues:['There are 12 pairs of us.','We start right from the brain, not from the spinal cord.','We carry smell, sight and hearing to the brain.'],why:'One of them, the vagus nerve, reaches all the way down to the belly.',
+ {keys:['cranial_nerves'],detail:true,sys:'nervous',clues:['There are 12 pairs of us.','We start right from the brain, not from the spinal cord.','We carry smell, sight and hearing to the brain.'],why:'One of them, the vagus nerve, reaches all the way down to the belly.',
   more:[{clues:['One of us carries pictures from the eyes.','Another moves the muscles of your face.','We are the nerves of the head.'],why:'Cranial means about the skull.'}]},
  {keys:['pituitary'],sys:'endocrine',clues:['I am about the size of a pea.','I hang below the brain on a tiny stalk.','I am called the master gland.'],why:'The pituitary sends hormones that tell other glands what to do.',
   more:[{clues:['I make growth hormone.','I take orders from the part of the brain right above me.','I sit in a little pocket of bone behind your nose.'],why:'Growth hormone helps children and teens grow taller.'},
    {clues:['When I make too much growth hormone, a person can grow very tall.','I control the thyroid and the adrenal glands.','I am a tiny gland under the brain.'],why:'Most of the hormone glands in the body follow signals from the pituitary.'}]},
  {keys:['ureter_l','ureter_r'],sys:'urinary',clues:['We are two thin tubes, each about as long as a ruler.','We squeeze in waves, like the esophagus.','We carry urine from the kidneys to the bladder.'],why:'Urine does not just drip down. The ureters push it along.',
   more:[{clues:['A kidney stone can get stuck inside one of us.','We run down the back of your belly.','We connect the kidneys to the bladder.'],why:'Kidney stones hurt most when they move through a ureter.'}]},
- {keys:['coronary_arteries'],sys:'circulatory',clues:['We wrap around the heart like a crown.','We are the heart\'s own food supply.','We bring blood to the heart muscle.'],why:'Coronary comes from a Latin word for crown.',
+ {keys:['coronary_arteries'],detail:true,sys:'circulatory',clues:['We wrap around the heart like a crown.','We are the heart\'s own food supply.','We bring blood to the heart muscle.'],why:'Coronary comes from a Latin word for crown.',
   more:[{clues:['If one of us gets blocked, it causes a heart attack.','We branch off the aorta right where it starts.','We feed the heart muscle with oxygen.'],why:'Doctors can open a blocked coronary artery with a tiny balloon.'},
    {clues:['We are thin, but the heart could not work for long without us.','We lie on the outside of the heart.','We are the heart\'s arteries.'],why:'The heart cannot use the blood inside its chambers. It needs the coronary arteries.'}]},
  {keys:['vena_cava_inferior'],sys:'circulatory',clues:['I am the largest vein in your body.','I run up through the belly next to the aorta.','I bring blood from your legs and belly back to the heart.'],why:'Inferior means lower. This vein brings blood up from the lower body.',
@@ -104,6 +105,6 @@ const ORGANS = [
   more:[{clues:['I empty into the right side of the heart.','Blood from your brain flows through me.','I am the big vein of the upper body.'],why:'The superior and inferior venae cavae both bring blood back to the heart.'}]},
  {keys:['carotid_l','carotid_r'],sys:'circulatory',clues:['You can feel me throb on the side of your neck.','There is one of me on each side.','I carry blood up to your brain.'],why:'The carotid arteries are the main blood supply of the brain.',
   more:[{clues:['I split in two about halfway up your neck.','Doctors press gently on me to check your pulse.','I am the big artery of the neck.'],why:'One branch goes to the brain and the other goes to the face.'}]},
- {keys:['pulmonary_vessels'],sys:'circulatory',clues:['Our arteries carry blood with little oxygen, and our veins carry blood with lots.','We connect the heart and the lungs.','Blood goes through us to pick up oxygen.'],why:'Most arteries carry oxygen-rich blood. The pulmonary arteries are the exception.',
+ {keys:['pulmonary_vessels'],detail:true,sys:'circulatory',clues:['Our arteries carry blood with little oxygen, and our veins carry blood with lots.','We connect the heart and the lungs.','Blood goes through us to pick up oxygen.'],why:'Most arteries carry oxygen-rich blood. The pulmonary arteries are the exception.',
   more:[{clues:['Blood takes a short loop through us between two trips through the heart.','We leave the right side of the heart.','We carry blood to and from the lungs.'],why:'Pulmonary means about the lungs.'}]},
 ];
