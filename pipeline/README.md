@@ -29,3 +29,7 @@ python3 bake.py ant airtube                     # only these
 ```
 
 To change an animal, edit its drawing and bake it, and edit its words in the `inside-*.js` files. Every drawn part needs a question (`q`) and three clues (`m`) for the games.
+
+## The body that spins
+
+`spin/bake.mjs` turns the same `anatomy-male.glb` into `spin-body.bin` (under 1 MB): fewer triangles, in the units of the flat map, plus a depth for every route in `data.json`. Run it again after changing `data.json`. The model has no nerves below the head and only the top of the spinal cord, so the spinal cord, the nerves and the lymph nodes are added by the script and are approximate.

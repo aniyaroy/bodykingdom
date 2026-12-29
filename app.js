@@ -302,7 +302,7 @@ function simpleSwap(){root.toggleAttribute('data-simple',st.simple);if(st.simple
   for(const [k,p] of Object.entries(DATA.routes))ROUTES[k]=resample(p);simpleParts()}
 function simpleParts(){PARTS=PARTS.filter(p=>!p.extra);if(st.simple)PARTS.push(...BodySimple.FLOWS.map(f=>({...f,R:ROUTES[f.r]})))}
 function setSimple(on){st.simple=on;try{localStorage.setItem('bkLook',on?'simple':'real')}catch(e){}
-  simpleSwap();st.hover=null;bolus=null;if(st.sel&&!DATA.outlines[st.sel])st.sel=null;ageApply(AGE.age);$('#simpleBtn').setAttribute('aria-pressed',on);renderDossier();renderMini();
+  simpleSwap();st.hover=null;bolus=null;if(st.sel&&!DATA.outlines[st.sel]&&!SP.on)st.sel=null;ageApply(AGE.age);$('#simpleBtn').setAttribute('aria-pressed',on);renderDossier();renderMini();
   if(!st.scn&&!st.quest&&!st.web&&!st.focus)fit()}
 
 // ================= ROUTES & PARTICLES =================
@@ -328,7 +328,7 @@ const gameSide=()=>W>=600&&!!(st.quest||myst);
 function computeFit(){setCmdH();const narrow=W<=860,side=gameSide();const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const cmdH=document.getElementById('cmd').offsetHeight||120;const sto=document.getElementById('story');const stH=(st.scn||st.quest)?(sto.offsetHeight||200)+cmdH+24:96;const l=narrow?12:246,r=side?sto.offsetWidth+24:narrow?12:(W<1180?296:340);const ab=document.getElementById('age');const abH=ab&&ab.parentNode.id!=='top'&&getComputedStyle(ab).display!=='none'?ab.offsetHeight+8:0;let t=tt-6+abH,b=stH;if(side)b=cmdH+24;else if(st.quest){t=tt+(sto.offsetHeight||150)+10;b=cmdH+20}if(narrow){let top=H;for(const id of side?['cmd']:['rail','cmd','dos','story']){const el=document.getElementById(id);if(!el||getComputedStyle(el).display==='none')continue;const r=el.getBoundingClientRect();if(r.height&&r.top>H*.3)top=Math.min(top,r.top)}b=H-top+6}fitS=Math.min((W-l-r)/AGE.fw,(H-t-b)/AGE.fh);return {cx:l+(W-l-r)/2,cy:t+(H-t-b)/2}}
 let fitC={cx:0,cy:0};
 function fit(now){fitC=computeFit();tgt.s=fitS;tgt.x=200-(fitC.cx-W/2)/fitS;tgt.y=AGE.cy-(fitC.cy-H/2)/fitS;if(now)Object.assign(cam,tgt)}
-function focusOn(x,y,z){[x,y]=wp(x,y);fitC=computeFit();tgt.s=fitS*z;tgt.x=x-(fitC.cx-W/2)/tgt.s;tgt.y=y-(fitC.cy-H/2)/tgt.s}
+function focusOn(x,y,z){[x,y]=wp(x,y);if(BodySpin.ready)x=200+(x-200)*Math.cos(SP.t);fitC=computeFit();tgt.s=fitS*z;tgt.x=x-(fitC.cx-W/2)/tgt.s;tgt.y=y-(fitC.cy-H/2)/tgt.s}
 const w2s=(x,y)=>[(x-cam.x)*cam.s+W/2,(y-cam.y)*cam.s+H/2];
 const s2w=(x,y)=>[(x-W/2)/cam.s+cam.x,(y-H/2)/cam.s+cam.y];
 
@@ -364,6 +364,84 @@ function drawGrid(){ // world-anchored grid
   ctx.restore();
 }
 
+// ================= SPIN: turn the body around =================
+// Facing front you see the flat map. Once it turns, spin.js draws the same body in 3D on the
+// same map units, and routes, labels and clicks go through spinXY() so they turn with it.
+// SP.a is the angle now, SP.t the angle it is heading for (radians, 0 = front, any number of turns).
+const SP={a:0,t:0,v:0,on:false,mix:0,state:'',routes:null,R:{},key:'',drag:false};
+// parts you only meet from behind, in the flat map's INFO style
+const BACK={
+ back_muscles:{n:'Back muscles',s:'muscular',p:'Layers of muscle beside the spine. They hold you upright, and bend and twist your back.',st:[]},
+ trapezius:{n:'Trapezius',s:'muscular',p:'The kite-shaped muscle from your neck to the middle of your back. It shrugs your shoulders and moves your shoulder blades.',st:[]},
+ rotator_cuff:{n:'Rotator cuff',s:'muscular',p:'Four muscles that wrap the shoulder joint and keep the arm bone in its socket.',st:[['Muscles in the group','4',.3]]},
+ gluteal:{n:'Gluteal muscles',s:'muscular',p:'The muscles you sit on. One of them, the gluteus maximus, is the biggest muscle in the body. It pushes you up stairs and out of chairs.',st:[]},
+ hamstrings:{n:'Hamstrings',s:'muscular',p:'Three muscles at the back of the thigh. They bend the knee and pull the leg back when you run.',st:[['Muscles in the group','3',.25]]},
+ calf:{n:'Calf muscles',s:'muscular',p:'They pull your heel up through the Achilles tendon, the thickest tendon in the body, so you can push off when you walk or jump.',st:[]},
+ scapula:{n:'Shoulder blade',s:'skeletal',p:'A flat, three-sided bone that slides over the back of your ribs when you move your arm. Its other name is scapula.',st:[]},
+ spine_cervical:{n:'Neck bones',s:'skeletal',p:'The top part of the spine. The first two bones let you nod and turn your head.',st:[['Bones','7',.3]]},
+ spine_thoracic:{n:'Upper spine',s:'skeletal',p:'The part of the spine that the ribs join, one pair to each bone.',st:[['Bones','12',.5]]},
+ spine_lumbar:{n:'Lower spine',s:'skeletal',p:'The biggest bones of the spine. They carry the weight of your upper body.',st:[['Bones','5',.2]]},
+ sciatic:{n:'Sciatic nerve',s:'nervous',p:'The longest and thickest nerve in the body. It runs from the lower back down the back of each leg, and its branches reach the toes.',st:[]},
+};
+const partOf=k=>DATA.outlines[k]||REAL.outlines[k]||{g:'nervous',label:'Sciatic nerve',area:0,d:''}; // some parts exist only in 3D
+const infoOf=k=>INFO[ALIAS[k]||k]||BACK[k.replace(/_[lr]$/,'')];
+const spinOK=()=>!(st.scn||st.quest||st.web||mic||myst); // games, missions and close-ups use the flat map
+const spinBack=()=>Math.cos(SP.t)<-.01;
+const spinHome=()=>Math.round(SP.t/(2*Math.PI))*2*Math.PI;
+function spinXY(x,y,z){const [X,Y]=wp(x,y),k=AGE.g*ageSx(y);return [200+(X-200)*Math.cos(SP.a)+(z-BodySpin.meta.z)*k*Math.sin(SP.a),Y]}
+const spinAt=k=>spinXY(...BodySpin.part(k).c);
+const spinView=()=>({w:cv.width,h:cv.height,x:cam.x,y:cam.y,s:cam.s*DPR,a:SP.a,g:AGE.g,sxH:AGE.sxH,sxT:AGE.sxT,sxL:AGE.sxL,yk:AGE.yk});
+const LAYER_SYS=Object.fromEntries(SYS.filter(s=>s.layer).map(s=>[s.layer,s.id]));LAYER_SYS.lymphatic='lymphatic';
+function spinTo(t){SP.v=0;SP.t=t;if(!spinOK()||SP.state==='ready'&&BodySpin.ready){spinUI();return}
+  if(SP.state==='loading')return;SP.state='loading';spinUI();
+  BodySpin.load().then(()=>{SP.state='ready';SP.routes=null;spinUI()}).catch(()=>{SP.state='';SP.t=SP.a=0;spinUI();$('#spinFlip').textContent='Can\'t spin here';feed('skeletal','The body can\'t spin here','The 3D body did not load. Check your connection, or try a newer browser.')})}
+const spinTurn=d=>{const q=Math.PI/4;spinTo((Math.round(SP.t/q)+d)*q)};
+function spinUI(){const el=$('#spin');if(!el)return;el.classList.toggle('busy',SP.state==='loading');$('#spinFlip').textContent=SP.state==='loading'?'Loading…':spinBack()?'See the front':'See the back'}
+// where a route runs at this angle, in the same shape as ROUTES
+function spinRoute(r){if(!SP.on)return ROUTES[r];return SP.R[r]}
+function spinRoutes(){const key=SP.a+AGE.key;if(SP.key===key)return;SP.key=key;
+  if(!SP.routes)SP.routes=Object.fromEntries(Object.entries(BodySpin.meta.routes).map(([k,p])=>{const pts=[p[0]];let L=0;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(1,Math.round(l));L+=l;for(let j=1;j<=n;j++)pts.push(a.map((v,c)=>v+(b[c]-v)*j/n))}return [k,{pts,L}]}));
+  for(const [k,{pts,L}] of Object.entries(SP.routes)){const q=pts.map(p=>spinXY(...p));SP.R[k]={pts:q,raw:q,L}}}
+function spinStep(dt){
+  if(!spinOK()&&SP.t!==spinHome()){SP.v=0;SP.t=spinHome()}
+  document.body.classList.toggle('nospin',!spinOK());
+  if(SP.on&&!BodySpin.ready){SP.a=SP.t=0;SP.on=false;SP.state='';st.sel=DATA.outlines[st.sel]?st.sel:null;spinUI()} // the 3D picture was lost
+  if(!BodySpin.ready||(SP.a===SP.t&&!SP.v&&!SP.on)){SP.on=false;return}
+  if(SP.v&&!SP.drag){SP.t+=SP.v*dt;SP.v*=Math.pow(.03,dt);if(Math.abs(SP.v)<.15){SP.v=0;if(Math.abs(SP.t-spinHome())<.22)SP.t=spinHome();spinUI()}}
+  // zoomed in, the camera stays with the chosen part or system while the body turns
+  const follow=tgt.s>fitS*1.3&&(st.sel&&BodySpin.part(st.sel)?()=>spinAt(st.sel)[0]:st.focus&&S[st.focus].hub?()=>spinXY(...S[st.focus].hub,BodySpin.meta.z)[0]:null),x0=follow&&follow();
+  const d=SP.t-SP.a;SP.a=Math.abs(d)<.002||matchMedia('(prefers-reduced-motion:reduce)').matches?SP.t:SP.a+d*(1-Math.exp(-dt*(SP.drag||SP.v?22:5.5)));
+  if(follow){const x=follow()-x0;tgt.x+=x;cam.x+=x}
+  const off=Math.abs(SP.a-Math.round(SP.a/(2*Math.PI))*2*Math.PI);
+  if(off<.0005&&SP.a===SP.t){if(SP.on){SP.a=SP.t=0;SP.on=false;if(st.sel&&!DATA.outlines[st.sel])select(null)}SP.mix=0;return}
+  SP.on=true;SP.mix=Math.min(1,off/.16);spinRoutes()}
+// in 3D, labels go to the parts of the system that can be seen from this side, biggest first
+let spinSeen={key:'',t:0,v:{}};
+function spinLabels(sys){const key=[SP.a,AGE.key,sys].join(),now=performance.now();
+  if(spinSeen.key!==key&&now-spinSeen.t>90){spinSeen={key,t:now,v:BodySpin.seen(spinView(),spinKeys().filter(k=>k!=='skin'))}}
+  const out=new Map();for(const [k,p] of Object.entries(spinSeen.v).sort((a,b)=>b[1].n-a[1].n)){if(p.n<3)continue;const n=infoOf(k)?.n||partOf(k).label.replace(/ \((L|R)\)$/,'');if(!out.has(n))out.set(n,{k,key:n,o:partOf(k),p:[p.x,p.y]})}
+  return [...out.values()].slice(0,14)}
+const spinCol={};
+const MUSCLE_TONE={trapezius:.22,deltoid:-.14,shoulder:.04,rotator:.3,back:-.1,upper_arm:.18,forearm:-.05,gluteal:.12,hamstrings:-.16,adductors:.24,quadriceps:.02,calf:.16,shin:-.12,abdominal:.24,chest:.1,neck:-.08,hand:.15,foot:.15};
+function spinColor(k,g){const id=(st.simple?'s':'d')+k;if(spinCol[id])return spinCol[id];const P=STY[st.skin][modeNow()],mate=k.replace(/_[lr]$/,'');let c;
+  if(!st.simple)c=g==='skeletal'?P.boneC:S[LAYER_SYS[g]].c;
+  else c=BodySimple.COLORS[k]||BodySimple.COLORS[mate]||{muscular:'#b9625c',skeletal:'#a9b8c9',nervous:'#a48fdc',circulatory:/vein|vena/.test(k)?'#5f86d8':'#e2596b',respiratory:'#a9cfe2',digestive:'#dc9a55'}[g]||S[LAYER_SYS[g]].c;
+  // neighbouring muscles get slightly different reds, so you can tell them apart
+  if(g==='muscular'){const i=Object.keys(MUSCLE_TONE).find(m=>mate.startsWith(m)),t=MUSCLE_TONE[i]||0;c='#'+mixc(hex(c),t<0?[60,14,30]:[255,214,190],Math.abs(t)).map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')}
+  return spinCol[id]=c}
+const spinKeys=()=>BodySpin.parts.filter(m=>st.vis.has(LAYER_SYS[m.g])&&(m.g==='integumentary'||m.k[0]!=='~')&&(!st.focus||LAYER_SYS[m.g]===st.focus||m.g==='integumentary'&&!st.focus)).map(m=>m.k);
+function drawSpin(dim){const P=STY[st.skin][modeNow()],ac=getComputedStyle(root).getPropertyValue('--accent').trim()||'#7fe3ff',parts=[];
+  const sel=st.sel&&(ALIAS[st.sel]||st.sel),same=k=>sel&&(k===st.sel||(ALIAS[k]||k)===sel);
+  for(const m of BodySpin.parts){const id=LAYER_SYS[m.g];if(m.g==='integumentary'||!st.vis.has(id))continue;let a=dim(id)*ageAlpha(m.g);
+    if(m.g==='skeletal'&&!st.focus&&st.vis.size>4)a*=.45; // bones step back so the organs behind them show
+    const on=same(m.k),hov=st.hover===m.k;if(on)a=1;
+    parts.push({k:m.k,c:spinColor(m.k,m.g),a:Math.round(a*100)/100,...(on||hov?{glow:[ac,on?.75:.4]}:{}),...(on?{through:1}:{})})}
+  let skin=null;if(st.vis.has('integumentary')){const alone=!parts.some(p=>p.a>.3);skin=st.simple?{back:'#17344c',edge:'#7fb2d4',ba:1,ea:1}:{back:P.skin.c,edge:P.skin.rim,ba:alone?1:.35,ea:.92};if(alone&&st.simple)skin.back='#2c5876';if(st.sel==='skin')skin.glow=[ac,.6]}
+  const c=BodySpin.draw(spinView(),parts,skin,{simple:st.simple});
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=Math.min(1,SP.mix*2);ctx.drawImage(c,0,0);ctx.restore()}
+function spinInit(){const el=$('#spin');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='spinFlip'){const h=2*Math.PI;spinTo(spinBack()?spinHome():Math.floor(SP.t/h+.25)*h+Math.PI)}else spinTurn(+b.dataset.turn)})}
+
 // ================= FRAME =================
 let last=performance.now(),flowMul=1,heatMul=1,virus=0,burst=null,bolus=null;
 // Moves the camera toward its target. Long zooms run at a steady speed, and the target
@@ -371,7 +449,7 @@ let last=performance.now(),flowMul=1,heatMul=1,virus=0,burst=null,bolus=null;
 function camStep(k,dt){const lr=Math.log(tgt.s/cam.s);const e=Math.abs(lr)>.001?Math.min(k,3*dt/Math.abs(lr)):k;const s=Math.abs(lr)<.5?cam.s+(tgt.s-cam.s)*e:cam.s*Math.exp(lr*e);
   const ex=(tgt.x-cam.x)*cam.s*(1-e),ey=(tgt.y-cam.y)*cam.s*(1-e);cam.s=s;cam.x=tgt.x-ex/s;cam.y=tgt.y-ey/s}
 function frame(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;ageStep(dt);const sp=st.speed;st.t+=dt*sp;
+  const dt=Math.min(.05,(now-last)/1000);last=now;ageStep(dt);spinStep(dt);const sp=st.speed;st.t+=dt*sp;
   // camera ease
   const k=1-Math.pow(.0015,dt);camStep(k,dt);micStep();micScale();
   if(micReady()&&mic.t1>=1){ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';drawMicro(now);drawLabels();hud(dt*sp);requestAnimationFrame(frame);return}
@@ -380,25 +458,28 @@ function frame(now){
   drawGrid();
   const P=STY[st.skin][modeNow()],dark=modeNow()==='dark';
   const dim=(id)=>st.web?.5:(st.focus&&st.focus!==id&&id!=='integumentary'?(id==='skeletal'?.22:.16):1);
-  if(st.simple)drawSimple(dim);
-  else for(const id of LAYERS){if(!st.vis.has(id))continue;const a=dim(id)*ageAlpha(id);if(a<=0)continue;ctx.globalAlpha=a;ctx.drawImage(tint(id),0,0,400,980)}
+  const flat=id=>dim(id)*Math.min(1,2-2*SP.mix); // the flat body fades out as the 3D one takes over
+  if(SP.on&&SP.mix>=1);
+  else if(st.simple)drawSimple(flat);
+  else for(const id of LAYERS){if(!st.vis.has(id))continue;const a=flat(id)*ageAlpha(id);if(a<=0)continue;ctx.globalAlpha=a;ctx.drawImage(tint(id),0,0,400,980)}
   ctx.globalAlpha=1;
-  if(st.focus&&S[st.focus].layer&&st.vis.has(st.focus)&&!st.web){const h=halo(S[st.focus].layer);if(h){ctx.globalCompositeOperation=dark?'lighter':'source-over';ctx.globalAlpha=dark?.55+.15*Math.sin(st.t*2):.25;ctx.drawImage(h,0,0,400,980);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
+  if(SP.on)drawSpin(dim);
+  if(!SP.on&&st.focus&&S[st.focus].layer&&st.vis.has(st.focus)&&!st.web){const h=halo(S[st.focus].layer);if(h){ctx.globalCompositeOperation=dark?'lighter':'source-over';ctx.globalAlpha=dark?.55+.15*Math.sin(st.t*2):.25;ctx.drawImage(h,0,0,400,980);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
   // lymph nodes (vector system)
-  if(st.vis.has('lymphatic')){const a=dim('lymphatic');ctx.globalAlpha=a;ctx.fillStyle=S.lymphatic.c;const pulse=st.scn&&SCN[st.scn].steps[st.step].sys==='lymphatic'?1.6+.4*Math.sin(st.t*6):1;for(const [x0,y0] of st.simple?BodySimple.NODES:LYMPH_NODES){const [x,y]=wp(x0,y0);ctx.beginPath();ctx.arc(x,y,2.2*pulse*Math.sqrt(AGE.g),0,7);ctx.fill()}ctx.globalAlpha=1}
+  if(!SP.on&&st.vis.has('lymphatic')){const a=dim('lymphatic');ctx.globalAlpha=a;ctx.fillStyle=S.lymphatic.c;const pulse=st.scn&&SCN[st.scn].steps[st.step].sys==='lymphatic'?1.6+.4*Math.sin(st.t*6):1;for(const [x0,y0] of st.simple?BodySimple.NODES:LYMPH_NODES){const [x,y]=wp(x0,y0);ctx.beginPath();ctx.arc(x,y,2.2*pulse*Math.sqrt(AGE.g),0,7);ctx.fill()}ctx.globalAlpha=1}
   // lanes
   ctx.lineCap='round';ctx.lineJoin='round';
   const seen=new Set();
-  for(const p of PARTS){if(!st.vis.has(p.s))continue;const key=p.r+p.s;if(seen.has(key))continue;seen.add(key);const a=dim(p.s)*(st.focus===p.s?2.2:1)*P.lane;ctx.globalAlpha=Math.min(.8,a);ctx.strokeStyle=p.c;ctx.lineWidth=(st.focus===p.s?1.4:.8);const raw=p.R.raw;ctx.beginPath();ctx.moveTo(raw[0][0],raw[0][1]);for(let i=1;i<raw.length;i++)ctx.lineTo(raw[i][0],raw[i][1]);ctx.stroke()}
+  for(const p of PARTS){if(!st.vis.has(p.s))continue;const key=p.r+p.s;if(seen.has(key))continue;seen.add(key);const a=dim(p.s)*(st.focus===p.s?2.2:1)*P.lane;ctx.globalAlpha=Math.min(.8,a);ctx.strokeStyle=p.c;ctx.lineWidth=(st.focus===p.s?1.4:.8);const raw=spinRoute(p.r)?.raw;if(!raw)continue;ctx.beginPath();ctx.moveTo(raw[0][0],raw[0][1]);for(let i=1;i<raw.length;i++)ctx.lineTo(raw[i][0],raw[i][1]);ctx.stroke()}
   ctx.globalAlpha=1;
   // particles
   ctx.globalCompositeOperation=dark&&P.glow?'lighter':'source-over';
-  for(const p of PARTS){if(!st.vis.has(p.s))continue;const a=dim(p.s);if(a<.2&&!st.web)continue;ctx.globalAlpha=st.web?.25:Math.min(1,a*1.1);
+  for(const p of PARTS){if(!st.vis.has(p.s))continue;const a=dim(p.s),R=spinRoute(p.r);if(!R||a<.2&&!st.web)continue;ctx.globalAlpha=st.web?.25:Math.min(1,a*1.1);
     const v=p.v*flowMul*(st.scnSpd&&st.focus===p.s?1.3:1);const spr=sprite(p.c);const sz=p.z*(st.focus===p.s?4.6:3.6)*(st.simple?.6*Math.max(.4,AGE.g):1);
-    for(let i=0;i<p.n;i++){let u=((st.t*v/p.R.L)+p.ph+i/p.n)%1;if(p.rev)u=1-u;const [x,y]=at(p.R,u);ctx.drawImage(spr,x-sz/2,y-sz/2,sz,sz);
-      if(dark&&P.glow){let u2=p.rev?u+4/p.R.L:u-4/p.R.L;if(u2>0&&u2<1){const [x2,y2]=at(p.R,u2);ctx.globalAlpha*=.45;ctx.drawImage(spr,x2-sz*.35,y2-sz*.35,sz*.7,sz*.7);ctx.globalAlpha/= .45}}}}
+    for(let i=0;i<p.n;i++){let u=((st.t*v/R.L)+p.ph+i/p.n)%1;if(p.rev)u=1-u;const [x,y]=at(R,u);ctx.drawImage(spr,x-sz/2,y-sz/2,sz,sz);
+      if(dark&&P.glow){let u2=p.rev?u+4/R.L:u-4/R.L;if(u2>0&&u2<1){const [x2,y2]=at(R,u2);ctx.globalAlpha*=.45;ctx.drawImage(spr,x2-sz*.35,y2-sz*.35,sz*.7,sz*.7);ctx.globalAlpha/= .45}}}}
   // heat
-  if(st.vis.has('integumentary')){const a=dim('integumentary')*(.35*heatMul);if(a>.02){ctx.globalAlpha=1;const spr=sprite(dark?'#ffb36b':'#d9783a');const hp=DATA.heat;for(let i=0;i<hp.length;i++){const [x,y]=wp(...hp[i]);const u=((st.t*.25+i*.37)%1);const dx=(x-200),dy=(y-wp(200,470)[1]);const L=Math.hypot(dx,dy)||1;ctx.globalAlpha=a*(1-u);const px=x+dx/L*u*16,py=y+dy/L*u*16;ctx.drawImage(spr,px-2,py-2,4,4)}}}
+  if(!SP.on&&st.vis.has('integumentary')){const a=dim('integumentary')*(.35*heatMul);if(a>.02){ctx.globalAlpha=1;const spr=sprite(dark?'#ffb36b':'#d9783a');const hp=DATA.heat;for(let i=0;i<hp.length;i++){const [x,y]=wp(...hp[i]);const u=((st.t*.25+i*.37)%1);const dx=(x-200),dy=(y-wp(200,470)[1]);const L=Math.hypot(dx,dy)||1;ctx.globalAlpha=a*(1-u);const px=x+dx/L*u*16,py=y+dy/L*u*16;ctx.drawImage(spr,px-2,py-2,4,4)}}}
   // virus
   if(virus){ctx.globalAlpha=1;const spr=sprite('#ff5a8a');for(let i=0;i<26;i++){const a=i*2.4+st.t*.6;const r=6+((i*7)%14)+3*Math.sin(st.t*2+i);const [vx,vy]=wp(200+Math.cos(a)*r*1.4,105+Math.sin(a)*r*.8+((i%5)*9));ctx.drawImage(spr,vx-3,vy-3,6,6)}}
   // burst
@@ -408,10 +489,10 @@ function frame(now){
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   ageMarks(ctx,cam,P,dark);
   // highlights
-  const hl=new Set(st.hl||[]);if(st.sel)hl.add(st.sel);
+  const hl=new Set(SP.on?[]:st.hl||[]);if(st.sel&&!SP.on)hl.add(st.sel);
   for(const k of hl){const p=agePath(k);if(!p)continue;ctx.save();ctx.strokeStyle=root.dataset.mode==='dark'?'#fff':'#000';const ac=getComputedStyle(root).getPropertyValue('--accent').trim()||'#7fe3ff';ctx.strokeStyle=ac;ctx.lineWidth=2.2/cam.s*1.4;if(dark){ctx.shadowColor=ac;ctx.shadowBlur=12}ctx.stroke(p);ctx.restore()}
-  if(st.quest&&st.hover&&!hl.has(st.hover)&&agePath(st.hover)){ctx.save();const ac=getComputedStyle(root).getPropertyValue('--accent').trim()||'#7fe3ff';ctx.fillStyle=ac;ctx.globalAlpha=.28;ctx.fill(agePath(st.hover));ctx.globalAlpha=.95;ctx.strokeStyle=ac;ctx.lineWidth=1.8/cam.s*1.4;ctx.stroke(agePath(st.hover));ctx.restore()}
-  else if(st.hover&&!hl.has(st.hover)&&agePath(st.hover)){ctx.save();ctx.strokeStyle=P.ink;ctx.globalAlpha=.7;ctx.setLineDash([3/cam.s,3/cam.s]);ctx.lineWidth=1.2/cam.s;ctx.stroke(agePath(st.hover));ctx.restore()}
+  if(!SP.on&&st.quest&&st.hover&&!hl.has(st.hover)&&agePath(st.hover)){ctx.save();const ac=getComputedStyle(root).getPropertyValue('--accent').trim()||'#7fe3ff';ctx.fillStyle=ac;ctx.globalAlpha=.28;ctx.fill(agePath(st.hover));ctx.globalAlpha=.95;ctx.strokeStyle=ac;ctx.lineWidth=1.8/cam.s*1.4;ctx.stroke(agePath(st.hover));ctx.restore()}
+  else if(!SP.on&&st.hover&&!hl.has(st.hover)&&agePath(st.hover)){ctx.save();ctx.strokeStyle=P.ink;ctx.globalAlpha=.7;ctx.setLineDash([3/cam.s,3/cam.s]);ctx.lineWidth=1.2/cam.s;ctx.stroke(agePath(st.hover));ctx.restore()}
   if(st.web)drawWeb(now);
   if(mic)drawMicro(now);
   drawLabels();
@@ -445,11 +526,12 @@ function drawLabels(){
     if(webHot){const ls=LINKS.filter(l=>l[0]===webHot||l[1]===webHot);/* exchange list shown in dossier */}
   }else{
     const sys=st.focus;const items=[];
-    if(sys&&!st.scn&&!st.quest){for(const [k,o] of Object.entries(DATA.outlines)){if(o.g!==S[sys].layer||o.area<30)continue;const key=ALIAS[k]||k;if(items.some(i=>i.key===key))continue;items.push({k,key,o})}}
+    if(sys&&!st.scn&&!st.quest){for(const [k,o] of SP.on?[]:Object.entries(DATA.outlines)){if(o.g!==S[sys].layer||o.area<30)continue;const key=ALIAS[k]||k;if(items.some(i=>i.key===key))continue;items.push({k,key,o})}}
+    if(SP.on&&sys&&spinOK())items.push(...spinLabels(sys));
     if(W>860||gameSide()||!(st.scn||st.quest))(st.hl||[]).forEach(k=>{const o=DATA.outlines[k];if(o&&!items.some(i=>i.k===k))items.push({k,key:ALIAS[k]||k,o})});
-    const L=[],R=[];items.slice(0,16).forEach(it=>{const n=INFO[it.key]?.n||it.o.label.replace(/ \((L|R)\)$/,'');(it.o.cx<200?L:R).push({...it,n})});
-    const place=(arr,side)=>{arr.sort((a,b)=>a.o.cy-b.o.cy);let lastY=-1e9;for(const it of arr){let [sx,sy]=w2s(...wp(it.o.cx,it.o.cy));let [lx]=w2s(wp(side<0?40:360,it.o.cy)[0],0);const topY=(parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86)+14;let ly=Math.max(sy,lastY+26,topY);const lw=it.n.length*10+34;if(W>860||gameSide())lx=side<0?Math.max(lx,(W>860?250:8)+lw):Math.min(lx,W-(gameSide()?$('#story').offsetWidth+20:0)-lw);lastY=ly;it.sx=sx;it.sy=sy;it.lx=lx;it.ly=ly;
-      html+=`<div class="lbl${side<0?' r':''}" style="left:${lx}px;top:${ly}px"><i style="background:${S[INFO[it.key]?.s||sys||'circulatory']?.c||'#fff'}"></i>${it.n}</div>`}};
+    const L=[],R=[];items.slice(0,16).forEach(it=>{const n=infoOf(it.k)?.n||it.o.label.replace(/ \((L|R)\)$/,''),p=it.p||wp(it.o.cx,it.o.cy);(p[0]<200?L:R).push({...it,n,p})});
+    const place=(arr,side)=>{arr.sort((a,b)=>a.p[1]-b.p[1]);let lastY=-1e9;for(const it of arr){let [sx,sy]=w2s(...it.p);let [lx]=w2s(wp(side<0?40:360,it.o.cy)[0],0);const topY=(parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86)+14;let ly=Math.max(sy,lastY+26,topY);const lw=it.n.length*10+34;if(W>860||gameSide())lx=side<0?Math.max(lx,(W>860?250:8)+lw):Math.min(lx,W-(gameSide()?$('#story').offsetWidth+20:0)-lw);lastY=ly;it.sx=sx;it.sy=sy;it.lx=lx;it.ly=ly;
+      html+=`<div class="lbl${side<0?' r':''}" style="left:${lx}px;top:${ly}px"><i style="background:${S[infoOf(it.k)?.s||sys||'circulatory']?.c||'#fff'}"></i>${it.n}</div>`}};
     place(L,-1);place(R,1);
     // leader lines on canvas in screen space
     ctx.setTransform(DPR,0,0,DPR,0,0);ctx.strokeStyle=STY[st.skin][modeNow()].ink;ctx.globalAlpha=.5;ctx.lineWidth=1;ctx.beginPath();
@@ -487,7 +569,7 @@ function buildUI(){
   document.querySelectorAll('#top [data-skin]').forEach(b=>b.onclick=()=>{st.skin=b.dataset.skin;save();applyTheme()});
   document.querySelectorAll('#top [data-mode]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;save();applyTheme()});
   document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{st.speed=+b.dataset.speed;document.querySelectorAll('[data-speed]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-  $('#simpleBtn').onclick=()=>setSimple(!st.simple);$('#simpleBtn').setAttribute('aria-pressed',st.simple);
+  spinInit();$('#simpleBtn').onclick=()=>setSimple(!st.simple);$('#simpleBtn').setAttribute('aria-pressed',st.simple);
   $('#allOn').onclick=()=>{SYS.forEach(s=>st.vis.add(s.id));renderRail()};
   $('#allOff').onclick=()=>{st.vis.clear();st.vis.add('integumentary');renderRail()};
   $('#webBtn').onclick=()=>{if(st.scn)endScn();st.web=!st.web;webHot=st.focus;$('#webBtn').setAttribute('aria-pressed',st.web);document.body.classList.toggle('web',st.web);$('#webBtn span').textContent=st.web?'Back to body':'Show connections';feedEl.innerHTML='';if(st.web){fitC=computeFit();const aw=fitS*420,ah=fitS*985;fit()}else fit();renderDossier()};
@@ -495,7 +577,7 @@ function buildUI(){
   $('#stNext').onclick=()=>{if(myst)mystNext();else if(st.quest?.organs)organNext();else if(st.quest){st.quest.i>=st.quest.qs.length?startQuest():nextQ()}else step(1)};$('#stBack').onclick=()=>myst&&myst.view==='end'?mystReplay():step(-1);$('#stClose').onclick=()=>{if(st.quest)endQuest();else endScn()};
   $('#stAuto').onclick=()=>{st.auto=!st.auto;$('#stAuto').setAttribute('aria-pressed',st.auto);$('#stAuto').classList.toggle('pri',st.auto);if(st.auto)armAuto()};
   $('#mini').onclick=e=>{const r=e.target.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*400,y=(e.clientY-r.top)/r.height*980;tgt.x=x;tgt.y=y};
-  addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(st.quest)endQuest();else if(st.scn)endScn();else if(mic)micBack();else{select(null);setFocus(null)}}if(e.key==='+'||e.key==='=')zc(1.3);if(e.key==='-')zc(1/1.3);if(e.key==='0')fit()});
+  addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(st.quest)endQuest();else if(st.scn)endScn();else if(mic)micBack();else{select(null);setFocus(null)}}if(e.key==='+'||e.key==='=')zc(1.3);if(e.key==='-')zc(1/1.3);if(e.key==='0')fit();if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&spinOK()&&!/^(A|BUTTON)$/.test(e.target.tagName)){e.preventDefault();spinTurn(e.key==='ArrowLeft'?-1:1)}});
   addEventListener('resize',()=>{resize();if(!st.scn)fit(true);else if(myst)myst.view==='end'?fit():focusOn(...SCN.daily.steps[st.step].f)});
 }
 function renderRail(){
@@ -515,7 +597,7 @@ function renderDossier(){
   const d=$('#dos');let h='';
   if(mic&&mic.lvl)h=micCard();
   else if(st.micList)h=micList();
-  else if(st.sel){const key=ALIAS[st.sel]||st.sel;const o=DATA.outlines[st.sel];const inf=INFO[key];const sysId=inf?.s||Object.keys(S).find(i=>S[i].layer===o.g)||'circulatory';const s=S[sysId];
+  else if(st.sel){const o=partOf(st.sel);const inf=infoOf(st.sel);const sysId=inf?.s||Object.keys(S).find(i=>S[i].layer===o.g)||'circulatory';const s=S[sysId];
     h=`<div class="tag" style="--c:${s.c}"><i></i><span class="hd">${s.name} system · Organ</span></div><h2>${inf?.n||o.label.replace(/ \((L|R)\)$/,'')}</h2><p>${inf?.p||s.job}</p>${inf&&inf.st.length?`<div class="stats" style="--c:${s.c}">${bars(inf.st)}</div>`:''}${depthRow(2)}${linkChips(sysId)}<div class="src">Sources: OpenStax Anatomy and Physiology 2e · anatomy shape from BodyParts3D · <a href="credits.html">All credits</a></div>`}
   else if(st.web){const id=webHot;if(id){const s=S[id];h=`<div class="tag" style="--c:${s.c}"><i></i><span class="hd">Connections</span></div><h2>${s.name}</h2><div class="stats">${LINKS.filter(l=>l[0]===id||l[1]===id).map(l=>{const o=l[0]===id?l[1]:l[0];return `<div class="chip" style="--c:${S[o].c};display:flex;flex-direction:column;align-items:flex-start;gap:3px"><b style="font-weight:600"><i style="display:inline-block;margin-right:6px"></i>${S[o].name}</b><span style="color:var(--mute)">${l[2]}</span></div>`}).join('')}</div>`}
     else h=`<span class="hd">Connections</span><h2>How the systems work together</h2><p>No system works alone. Each line is a real exchange, such as oxygen passing from the lungs into the blood. Tap a system to see its partners.</p><div class="fact"><b>${LINKS.length} connections</b> between 13 systems</div>`}
@@ -525,7 +607,7 @@ function renderDossier(){
   else{h=''} // no card for the whole body: the map speaks for itself
   d.innerHTML=h?'<button class="dosX" aria-label="Close card">×</button>'+h:'';document.body.classList.toggle('dos-none',!h);document.body.classList.toggle('dos-open',mic&&mic.lvl?!!st.micOpen:!!(st.sel||st.focus||st.web||st.ageOpen||st.micList));if(mic)d.scrollTop=0;
 }
-$('#dos').addEventListener('click',e=>{const mc=e.target.closest('[data-mic]');if(mc){st.micList=false;setFocus(null);micGo(MICRO[mc.dataset.mic].o,3);return}if(e.target.closest('.dosX')){st.ageOpen=false;st.micOpen=false;st.micList=false;document.body.classList.remove('dos-open');return}const c=e.target.closest('[data-focus2]');if(c){if(st.web){webHot=c.dataset.focus2;renderDossier()}else setFocus(c.dataset.focus2)}const dp=e.target.closest('[data-depth]');if(dp){const i=+dp.dataset.depth;if(i===0){select(null);setFocus(null);fit()}if(i===1&&st.sel){const key=ALIAS[st.sel]||st.sel;const sid=INFO[key]?.s;select(null);if(sid)setFocus(sid)}if(i===2&&mic)micBack();if(i>2)micGo(mic?mic.k:st.sel||(st.focus?MICRO[MIC_SYS[st.focus]].o:'skin'),i)}});
+$('#dos').addEventListener('click',e=>{const mc=e.target.closest('[data-mic]');if(mc){st.micList=false;setFocus(null);micGo(MICRO[mc.dataset.mic].o,3);return}if(e.target.closest('.dosX')){st.ageOpen=false;st.micOpen=false;st.micList=false;document.body.classList.remove('dos-open');return}const c=e.target.closest('[data-focus2]');if(c){if(st.web){webHot=c.dataset.focus2;renderDossier()}else setFocus(c.dataset.focus2)}const dp=e.target.closest('[data-depth]');if(dp){const i=+dp.dataset.depth;if(i===0){select(null);setFocus(null);fit()}if(i===1&&st.sel){const sid=micSys(st.sel);select(null);setFocus(sid)}if(i===2&&mic)micBack();if(i>2)micGo(mic?mic.k:st.sel||(st.focus?MICRO[MIC_SYS[st.focus]].o:'skin'),i)}});
 const feedEl=$('#feed');
 function feed(sys,t,x){const e=document.createElement('div');e.className='ev pn';e.style.cssText=`position:relative;--c:${S[sys]?.c||'#fff'}`;const bb=document.createElement('b');bb.textContent=t;e.append(bb,document.createTextNode(x));feedEl.prepend(e);while(feedEl.children.length>4)feedEl.lastChild.remove();setTimeout(()=>{e.style.transition='opacity .6s';e.style.opacity=0;setTimeout(()=>e.remove(),700)},7000)}
 
@@ -680,10 +762,10 @@ function ageInit(){
 // ---- extra drawing: height ruler, growth plates, soft spots ----
 function ageMarks(ctx,cam,P,dark){const a=AGE.age,F=AGE_ADULT.feet,top=wp(200,AGE_ADULT.top)[1];
   // growth plates (children and teens)
-  if(st.vis.has('skeletal')&&a<18){const al=a<14?1:(18-a)/4;const col=dark?'#7fe3ff':'#1f55d6';ctx.save();ctx.globalCompositeOperation=dark?'lighter':'source-over';
+  if(!SP.on&&st.vis.has('skeletal')&&a<18){const al=a<14?1:(18-a)/4;const col=dark?'#7fe3ff':'#1f55d6';ctx.save();ctx.globalCompositeOperation=dark?'lighter':'source-over';
     for(const [x,y,w] of AGE_PLATES){const [X,Y]=wp(x,y);const ww=w*AGE.g*ageSx(y);ctx.globalAlpha=al*(.55+.25*Math.sin(st.t*2.4+x));ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(X,Y,ww/2,Math.max(1.2,2.4*AGE.g),0,0,7);ctx.fill()}ctx.restore()}
   // soft spots on a baby's skull
-  if(st.vis.has('skeletal')&&a<1.6){const al=a<1?1:(1.6-a)/.6;const [X,Y]=wp(200,22);const s=9*AGE.g*AGE.sxH;ctx.save();ctx.globalAlpha=al*(.6+.3*Math.sin(st.t*3));ctx.strokeStyle=dark?'#ffd36b':'#b06a00';ctx.lineWidth=1.4/cam.s;ctx.beginPath();ctx.moveTo(X,Y-s);ctx.lineTo(X+s*.8,Y);ctx.lineTo(X,Y+s*1.2);ctx.lineTo(X-s*.8,Y);ctx.closePath();ctx.stroke();ctx.restore()}
+  if(!SP.on&&st.vis.has('skeletal')&&a<1.6){const al=a<1?1:(1.6-a)/.6;const [X,Y]=wp(200,22);const s=9*AGE.g*AGE.sxH;ctx.save();ctx.globalAlpha=al*(.6+.3*Math.sin(st.t*3));ctx.strokeStyle=dark?'#ffd36b':'#b06a00';ctx.lineWidth=1.4/cam.s;ctx.beginPath();ctx.moveTo(X,Y-s);ctx.lineTo(X+s*.8,Y);ctx.lineTo(X,Y+s*1.2);ctx.lineTo(X-s*.8,Y);ctx.closePath();ctx.stroke();ctx.restore()}
   // height ruler beside the body
   const rx=200+(186*AGE.g*Math.max(AGE.sxT,AGE.sxL))+14;const upc=(F-AGE_ADULT.top)/170;ctx.save();ctx.strokeStyle=P.ink;ctx.fillStyle=P.ink;ctx.globalAlpha=.45;ctx.lineWidth=1/cam.s;ctx.beginPath();ctx.moveTo(rx,F);ctx.lineTo(rx,top);
   for(let cm=0;cm<=AGE.v.hcm+.01;cm+=10){const y=F-cm*upc;const L=cm%50===0?8:4;ctx.moveTo(rx,y);ctx.lineTo(rx+L/cam.s,y)}
@@ -787,9 +869,9 @@ const MIC_NEAR={esophagus:'This is the tongue. The esophagus has the same kind o
 MIC_NEAR.adrenal_r=MIC_NEAR.adrenal_l;MIC_NEAR.ureter_r=MIC_NEAR.ureter_l;
 for(const m of Object.values(MICRO))m.c.lb=m.c.lb.map(([x,y,k,d])=>ORG[k]?[x,y,ORG[k][0],d||ORG[k][1],ORG[k][2]]:[x,y,k,d]);
 const CELL_PAGE=document.querySelector('.place a:not([aria-current])')?.href||'cell.html';
-const micFor=k=>MIC_OF[k]||MIC_SYS[DATA.outlines[k]?.g]||'skin';
-const micSys=k=>INFO[ALIAS[k]||k]?.s||Object.keys(S).find(i=>S[i].layer===DATA.outlines[k]?.g)||'integumentary';
-const micName=k=>INFO[ALIAS[k]||k]?.n||DATA.outlines[k].label.replace(/ \((L|R)\)$/,'');
+const micFor=k=>MIC_OF[k]||MIC_SYS[partOf(k).g]||'skin';
+const micSys=k=>infoOf(k)?.s||Object.keys(S).find(i=>S[i].layer===partOf(k).g)||'integumentary';
+const micName=k=>infoOf(k)?.n||partOf(k).label.replace(/ \((L|R)\)$/,'');
 let mic=null;const micImg={};
 function micLoad(f){if(micImg[f])return micImg[f];const im=new Image();const e=micImg[f]={im,ok:false,bad:false};im.onload=()=>{e.ok=true};im.onerror=()=>{e.bad=true;delete micImg[f];if(mic)feed(micSys(mic.k),'Picture not loaded','Check the connection, then zoom in again.')};im.src='img/micro/'+f+'.webp';return e}
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -802,16 +884,16 @@ function micOpen(k,x,y){fitC=computeFit();const id=micFor(k),m=MICRO[id];const z
   mic.zc=z1*Math.min(1.7,Math.sqrt(mic.z2/z1));mic.max=mic.z2/ft*2.2;st.sel=k;st.hover=null;tip.style.display='none';micLoad(id);micLoad(id+'-cells');document.body.classList.add('mic');renderMicBar();renderDossier()}
 function micClose(){if(!mic)return;mic=null;BKSOUND.depth(0);st.micOpen=false;document.body.classList.remove('mic');renderDossier()}
 // called whenever the zoom target grows: opens a tissue view when it is close enough
-function micTry(sx,sy){if(mic||st.web||st.scn||st.quest||tgt.s<fitS*MIC_IN)return;let k=pick(sx,sy);
+function micTry(sx,sy){if(SP.on||mic||st.web||st.scn||st.quest||tgt.s<fitS*MIC_IN)return;let k=pick(sx,sy);
   // over a gap: use the closest structure around the pointer
   for(let r=15;!k&&r<=Math.max(W,H)*.6;r+=15)for(let a=0;!k&&a<16;a++){const x=sx+r*Math.cos(a*Math.PI/8),y=sy+r*Math.sin(a*Math.PI/8);k=pick(x,y);if(k){sx=x;sy=y}}
   if(!k)return;
-  if(k==='skin'&&st.sel&&st.sel!=='skin'){const b=bbox(st.sel),[x,y]=iwp(...s2w(sx,sy));if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])k=st.sel}
+  if(k==='skin'&&st.sel&&st.sel!=='skin'&&DATA.outlines[st.sel]){const b=bbox(st.sel),[x,y]=iwp(...s2w(sx,sy));if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])k=st.sel}
   micOpen(k,...s2w(sx,sy))}
-function micGo(k,lvl){const o=DATA.outlines[k];if(!o)return;if(st.quest)endQuest(true);if(st.scn)endScn(true);if(st.web)$('#webBtn').click();
+function micGo(k,lvl){const o=partOf(k);if(!o.d)return;if(st.quest)endQuest(true);if(st.scn)endScn(true);if(st.web)$('#webBtn').click();
   if(!mic||mic.k!==k){const [x,y]=wp(o.cx,o.cy);micOpen(k,x,y)}
   st.micOpen=true;fitC=computeFit();const near=lvl>3;tgt.s=(near?mic.z2:mic.z1)*1.04;const [x,y]=near?[mic.cx,mic.cy]:[mic.x,mic.y];tgt.x=x-(fitC.cx-W/2)/tgt.s;tgt.y=y-(fitC.cy-H/2)/tgt.s;renderDossier()}
-function micBack(){const k=mic.k,o=DATA.outlines[k];if(o.area>20000)fit();else focusOn(o.cx,o.cy,3);st.micOpen=false}
+function micBack(){const k=mic.k,o=partOf(k);if(o.area>20000)fit();else focusOn(o.cx,o.cy,3);st.micOpen=false}
 // keep the camera over the picture, and pull it toward the cells as you get closer
 function micClamp(c){const t1=sstep(mic.z0,mic.z1,c.s),t2=sstep(mic.zc,mic.z2,c.s);const mx=mic.x+(mic.cx-mic.x)*t2,my=mic.y+(mic.cy-mic.y)*t2,q=mic.h*mic.m.cl,hc=mic.ft<1?Math.max(q,H/2/c.s*1.07):q,h=mic.h+(hc-mic.h)*t2;
   // near the cells, the middle of the screen stays close to the cut-open cell
@@ -875,16 +957,20 @@ function micAsk(q,strict){const raw=q.trim();q=raw.toLowerCase();
 
 // ================= POINTER =================
 const tip=$('#tip');let drag=null,pts=new Map(),pinch=null,moved=0;
-function pick(sx,sy){const [wx,wy]=iwp(...s2w(sx,sy));if(wx<0||wx>400||wy<0||wy>980)return null;ctx.setTransform(1,0,0,1,0,0);
+function pick(sx,sy){if(SP.on)return spinOK()?BodySpin.pick(spinView(),sx*DPR,sy*DPR,spinKeys()):null;const [wx,wy]=iwp(...s2w(sx,sy));if(wx<0||wx>400||wy<0||wy>980)return null;ctx.setTransform(1,0,0,1,0,0);
   const cands=Object.entries(DATA.outlines).filter(([k,o])=>PATHS[k]&&st.vis.has(Object.keys(S).find(i=>S[i].layer===o.g)||'x')&&(!st.focus||o.g===S[st.focus].layer||o.g==='integumentary')).sort((a,b)=>a[1].area-b[1].area);
   for(const [k,o] of cands){if(o.g==='integumentary'&&cands.length>1&&st.focus&&st.focus!=='integumentary')continue;if(ctx.isPointInPath(PATHS[k],wx,wy))return k}return null}
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;if(pts.size===1)drag={x:e.clientX,y:e.clientY,cx:tgt.x,cy:tgt.y};if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:tgt.s}}cv.classList.add('drag')});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;SP.drag=false;SP.v=0;if(pts.size===1)drag={a:SP.t,ex:e.clientX,et:e.timeStamp,x:e.clientX,y:e.clientY,cx:tgt.x,cy:tgt.y};if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:tgt.s}}cv.classList.add('drag')});
 cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinch&&pts.size===2){const [a,b]=[...pts.values()];moved=9;zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,pinch.s*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d/tgt.s);Object.assign(cam,tgt);return}
-  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));tgt.x=drag.cx-dx/cam.s;tgt.y=drag.cy-dy/cam.s;cam.x=tgt.x;cam.y=tgt.y;return}
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+    // with the whole body in view a sideways drag spins it; zoomed in, dragging moves the map
+    if(!drag.how&&moved>6)drag.how=spinOK()&&tgt.s<=fitS*1.35&&Math.abs(dx)>Math.abs(dy)?'spin':'move';
+    if(drag.how==='spin'){SP.drag=true;const t=drag.a+dx/(cam.s*AGE.g*115),ms=e.timeStamp-drag.et;if(ms>0){SP.vd=.6*(SP.vd||0)+.4*(e.clientX-drag.ex)/(cam.s*AGE.g*115)/ms*1000;drag.ex=e.clientX;drag.et=e.timeStamp}spinTo(t);return}
+    if(!drag.how)return;tgt.x=drag.cx-dx/cam.s;tgt.y=drag.cy-dy/cam.s;cam.x=tgt.x;cam.y=tgt.y;return}
   if(st.web)return;if(mic){st.hover=null;cv.classList.remove('hot');tip.style.display='none';return}const k=st.quest?pickNear(e.clientX,e.clientY):pick(e.clientX,e.clientY);st.hover=k;cv.classList.toggle('hot',!!k);
-  if(k&&!st.quest){const o=DATA.outlines[k];const key=ALIAS[k]||k;const sid=INFO[key]?.s||Object.keys(S).find(i=>S[i].layer===o.g);tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';tip.innerHTML=`<b>${INFO[key]?.n||o.label.replace(/ \((L|R)\)$/,'')}</b><span>${S[sid]?.name||''}</span>`}else tip.style.display='none'});
-const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size===0){cv.classList.remove('drag');if(drag&&moved<5&&!st.web&&!mic){const k=pick(e.clientX,e.clientY);if(st.quest){questAnswer(pickNear(e.clientX,e.clientY));drag=null;return}select(k);if(k){BKSOUND.body(micSys(k));const o=DATA.outlines[k];const key=ALIAS[k]||k;feed(INFO[key]?.s||'circulatory',INFO[key]?.n||o.label,'Selected. See the card on the right.')}}drag=null}};
+  if(k&&!st.quest){const o=partOf(k),sid=micSys(k);tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';tip.innerHTML=`<b>${infoOf(k)?.n||o.label.replace(/ \((L|R)\)$/,'')}</b><span>${S[sid]?.name||''}</span>`}else tip.style.display='none'});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size===0){cv.classList.remove('drag');if(SP.drag){SP.drag=false;const v=e.timeStamp-drag.et<90?Math.max(-7,Math.min(7,SP.vd||0)):0;SP.vd=0;SP.v=v||(Math.abs(SP.t-spinHome())<.22?.0001:0)}if(drag&&moved<5&&!st.web&&!mic){const k=pick(e.clientX,e.clientY);if(st.quest){questAnswer(pickNear(e.clientX,e.clientY));drag=null;return}select(k);if(k){BKSOUND.body(micSys(k));feed(micSys(k),infoOf(k)?.n||partOf(k).label,'Selected. See the card on the right.')}}drag=null}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{tip.style.display='none';st.hover=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
 function zoomAt(sx,sy,f){const [wx,wy]=s2w(sx,sy);const ns=Math.max(fitS*.6,Math.min(mic?mic.max:fitS*8,tgt.s*f));tgt.x=wx-(sx-W/2)/ns;tgt.y=wy-(sy-H/2)/ns;tgt.s=ns;BKSOUND.zoom(ns/fitS);if(f>1)micTry(sx,sy)}
@@ -1146,10 +1232,11 @@ function showQ(){const q=st.quest,[txt,keys,sys]=q.qs[q.i];q.tries=0;q.lock=fals
 function questAnswer(k){if(st.quest?.organs)return organAnswer(k);const q=st.quest;if(!q||q.lock||q.i>=q.qs.length)return;const [txt,keys,sys]=q.qs[q.i];
   if(!k){$('#stText').textContent='Click right on an organ. Zoom in with the mouse wheel if it is small.';return}
   if(keys.includes(k)){q.lock=true;const first=q.tries===0;q.streak=first?q.streak+1:0;BKSOUND.play('right',Math.max(0,q.streak-1));const pts=first?100*q.streak:50;q.score+=pts;q.res[q.i]=first?1:0;BKGAME.event('quest');BKGAME.event('quest','',first?2:1);
-    st.hl=[k];select(k);$('#stText').textContent=`Right! That's the ${oname(k)}. +${pts}${first&&q.streak>1?` (streak ×${q.streak})`:''}`;questHud();questT=setTimeout(nextQ,1700)}
+    st.hl=[k];select(k);$('#stText').textContent=`Right! That's the ${oname(k)}. +${pts}${first&&q.streak>1?` (streak ×${q.streak})`:''}`;questHud();laterQ(1700)}
   else{q.tries++;q.streak=0;BKSOUND.play(q.tries>=2?'reveal':'wrong');st.hl=[k];select(k);
-    if(q.tries>=2){q.lock=true;q.res[q.i]=0;BKGAME.event('quest');st.hl=[keys[0]];select(keys[0]);const o=DATA.outlines[keys[0]];focusOn(o.cx,o.cy,2.6);$('#stText').textContent=`That's the ${oname(k)}. The answer is the ${oname(keys[0])}, shown on the map.`;questHud();questT=setTimeout(nextQ,2600)}
+    if(q.tries>=2){q.lock=true;q.res[q.i]=0;BKGAME.event('quest');st.hl=[keys[0]];select(keys[0]);const o=DATA.outlines[keys[0]];focusOn(o.cx,o.cy,2.6);$('#stText').textContent=`That's the ${oname(k)}. The answer is the ${oname(keys[0])}, shown on the map.`;questHud();laterQ(2600)}
     else{$('#stText').textContent=`That's the ${oname(k)}. Try once more.`;questHud()}}}
+const laterQ=ms=>{clearTimeout(questT);questT=setTimeout(()=>BKGAME.busy?.()?laterQ(900):nextQ(),ms)}; // waits while a level-up covers the game
 function nextQ(){const q=st.quest;if(!q)return;clearTimeout(questT);if(q.i<q.qs.length&&q.res[q.i]===undefined){q.res[q.i]=0;q.streak=0}q.i++;
   if(q.i>=q.qs.length){BKGAME.hold(false);BKSOUND.play('done');q.lock=true;const right=q.res.filter(x=>x===1).length;const nb=q.score>q.best;if(nb){q.best=q.score;try{localStorage.setItem('bk3q',q.score)}catch(e){}}
     st.hl=[];st.sel=null;st.focus=null;renderRail();renderDossier();fit();

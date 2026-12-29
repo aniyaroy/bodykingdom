@@ -37,10 +37,12 @@ function toast() {
   BKSOUND.play('points', gained > R.PLAY ? 1 : 0);
   bubble?.remove(); bubble = document.createElement('div'); bubble.className = 'gain'; bubble.setAttribute('role', 'status');
   bubble.innerHTML = `<b>+${num(gained)}</b><span>${esc(why)}</span>`; document.body.append(bubble); gained = 0;
-  const me = bubble; setTimeout(() => me.remove(), 2600); if (!held) setTimeout(celebrate, 1100);
+  const me = bubble; setTimeout(() => me.remove(), 2600); setTimeout(celebrate, 700);
 }
-// While a round is being played, level-ups wait until it ends.
-function hold(on) { held = on; if (!on && level() > G.seen) setTimeout(() => !held && celebrate(), 700); }
+// A round is being played. Level-ups still pop up right away, but without the buttons that would leave the round.
+function hold(on) { held = on; if (!on && level() > G.seen) setTimeout(celebrate, 700); }
+// Something covers the game, so its timers should wait.
+const busy = () => !!document.querySelector('.lvup, #game.show');
 
 // ---------- pictures ----------
 const thumb = i => `background-position:${(i % 8) / 7 * 100}% ${Math.floor(i / 8) / 6 * 100}%`;
@@ -56,15 +58,16 @@ function chip() {
 
 // ---------- level up ----------
 function celebrate() {
-  const l = level(); if (l <= G.seen || held || document.querySelector('.lvup')) return;
+  const l = level(); if (l <= G.seen || document.querySelector('.lvup')) return;
   const from = G.seen, a = ANIMALS[l - 1]; G.seen = l; save(); BKSOUND.play('level');
   const d = document.createElement('div'); d.className = 'lvup'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Level up');
   const passed = ANIMALS.slice(from, l - 1).map((_, i) => hex(from + i)).slice(-8).join('');
-  d.innerHTML = `<div class="lvcard"><div class="lvpic" style="background-image:url(${pic(l - 1)})"></div><div class="lvtxt"><span class="hd">Level up · level ${l} of ${R.LEVELS}</span><h2>${esc(a.n)}</h2><p>${esc(a.brain)}</p>${passed ? `<div class="lvpass"><small>You also passed</small>${passed}</div>` : ''}<div class="gbtns"><button class="btn pri" data-a="ok">Keep playing</button>${inside(l - 1) ? `<a class="btn" href="animal.html#${a.k}">Look inside</a>` : ''}<button class="btn" data-a="see">See my journey</button></div></div></div>`;
+  d.innerHTML = `<div class="lvcard"><div class="lvpic" style="background-image:url(${pic(l - 1)})"></div><div class="lvtxt"><span class="hd">Level up · level ${l} of ${R.LEVELS}</span><h2>${esc(a.n)}</h2><p>${esc(a.brain)}</p>${passed ? `<div class="lvpass"><small>You also passed</small>${passed}</div>` : ''}<div class="gbtns"><button class="btn pri" data-a="ok">Keep playing</button>${!held && inside(l - 1) ? `<a class="btn" href="animal.html#${a.k}">Look inside</a>` : ''}${held ? '' : '<button class="btn" data-a="see">See my journey</button>'}</div></div></div>`;
   document.body.append(d); const back = document.activeElement;
+  const born = Date.now(), early = () => Date.now() - born < 1000; // a click or key meant for the game must not close it unseen
   const shut = () => { d.remove(); back?.focus?.(); };
-  d.onclick = e => { const b = e.target.closest('[data-a]'); if (b || e.target === d) { shut(); if (b?.dataset.a === 'see') open('journey'); } };
-  d.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') shut(); });
+  d.onclick = e => { if (early()) return; const b = e.target.closest('[data-a]'); if (b || e.target === d) { shut(); if (b?.dataset.a === 'see') open('journey'); } };
+  d.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape' && !early()) shut(); });
   d.querySelector('.pri').focus();
 }
 
@@ -328,7 +331,7 @@ function share(btn, stars) {
 }
 
 R.roll(G.state, today());
-window.BKGAME = { event, hold, open, level, duelDone, share, ready() {
+window.BKGAME = { event, hold, busy, open, level, duelDone, share, ready() {
   document.getElementById('lvl').onclick = () => open(document.getElementById('lvl').classList.contains('ping') ? 'friends' : 'journey');
   chip(); if (G.token) flush().then(() => call('me')).then(x => { take(x); sendLook(); }).catch(e => e.status === 401 && signedOut());
   if (SOCIAL && inviteCode()) open('friends');

@@ -100,7 +100,7 @@ const TRIPS = [
     ['body', ['pages_body'], 'Bring it to life', 'Color, light and movement are added last, in your browser.']] },
 ];
 const FILES = [
-  ['index.html', 'The body map page and its styles'], ['help.html', 'Help, with our story, this page and the credits beside it'], ['privacy.html', 'What is saved, why, and who to contact'], ['app.js', 'Draws the map and runs zoom, missions, the quest and the age slider'], ['data.json', 'Outlines and routes, made by the Map maker'], ['simple.js', 'The flat, simple look of the body'],
+  ['index.html', 'The body map page and its styles'], ['help.html', 'Help, with our story, this page and the credits beside it'], ['privacy.html', 'What is saved, why, and who to contact'], ['app.js', 'Draws the map and runs zoom, missions, the quest and the age slider'], ['data.json', 'Outlines and routes, made by the Map maker'], ['spin.js', 'Draws the 3D body while you spin it, from spin-body.bin'], ['simple.js', 'The flat, simple look of the body'],
   ['cell.html', 'The cell page'], ['cell-model.js', 'Builds the 3D cells'], ['cell-data.js', 'Facts, missions and quiz of the cell page'], ['animal.html', 'The animal explorer'], ['inside-data.js and three more', 'Facts, missions and clues of the 51 animals'], ['sound.js', 'Music and sound effects'],
   ['mysteries.js', 'The 30 mysteries of the day'], ['organ-mysteries.js', 'Clues for the mystery organs'], ['game.js', 'Levels, animals and friends'], ['avatar.js', 'The profile pictures'], ['game-rules.js', 'Every point and level number'],
   ['pipeline', 'The Map maker, the Tissue studio and the animal drawings'], ['worker', 'The Ask server'], ['game-server', 'The friends server and its database'], ['local', 'Ask the body on your own computer'],
