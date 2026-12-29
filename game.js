@@ -117,8 +117,8 @@ const refresh = () => G.token && act('me');
 // ---------- the preview's made-up friends ----------
 function demo(name, b) {
   const day = today(), wk = R.weekOf(day), D = G.demo ||= { name: R.makeName(), code: 'K7RX4M', friends: [ // the letters and digits in look are a picture, see avatar.js
-    { id: 2, name: 'Lunar Panther 58', pts: 3010, wk, wkPts: 640, streak: 9, last: day, look: '68010845015' }, { id: 3, name: 'Sneaky Toucan 24', pts: 610, wk, wkPts: 210, streak: 2, last: day - 1, look: '21420126004' }, { id: 4, name: 'Cosmic Narwhal 77', pts: 11800, wk, wkPts: 455, streak: 31, last: day, look: '45911014068' }],
-    asks: [{ id: 5, name: 'Turbo Penguin 31', look: '1b612032013' }], duels: [{ id: 1, with: 3, name: 'Sneaky Toucan 24', seed: 4821, byMe: false, mine: null, played: true, their: 9 }], n: 2 };
+    { id: 2, name: 'Lunar Panther 58', pts: 3010, wk, wkPts: 640, streak: 9, last: day, look: '6080883900005' }, { id: 3, name: 'Sneaky Toucan 24', pts: 610, wk, wkPts: 210, streak: 2, last: day - 1, look: '12a4544710012' }, { id: 4, name: 'Cosmic Narwhal 77', pts: 11800, wk, wkPts: 455, streak: 31, last: day, look: '4159w10005709' }],
+    asks: [{ id: 5, name: 'Turbo Penguin 31', look: '2341y00020001' }], duels: [{ id: 1, with: 3, name: 'Sneaky Toucan 24', seed: 4821, byMe: false, mine: null, played: true, their: 9 }], n: 2 };
   const no = t => { throw new Error(t); };
   if (name === 'login') { D.in = 1; }
   if (name === 'rename') D.name = b.name;
@@ -203,7 +203,7 @@ function signIn() {
   return hero(level() - 1, `<div class="gcap"><span class="hd">Play with friends</span><h2>Sign in to add friends</h2><p>See which animal each friend has reached, compare points every week, and challenge them to the same five mystery organs.</p>
    ${DEMO ? '<button class="btn pri" data-a="demoin">Sign in with Google (preview)</button><p class="note">This is a preview, so the button skips Google and the friends are made up. Nothing leaves this browser.</p>' : `<label class="ginv">Invite code from a friend<input id="ginv" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(invite)}"></label><div id="gsi"></div><p class="note">You only need the code the first time you sign in.</p>`}
    ${message ? `<p class="gmsg" role="alert">${esc(message)}</p>` : ''}
-   <p class="note">Google checks your password, and we never see it. We save an account number from Google, your points and your friends. We do not save your real name, email or photo. Friends see a made-up name and the cartoon picture you make. <a href="privacy.html">Privacy page</a></p></div>`);
+   <p class="note">Google checks your password, and we never see it. We save an account number from Google, your points and your friends. We do not save your real name, email or photo. Friends see a made-up name and the little person you make. <a href="privacy.html">Privacy page</a></p></div>`);
 }
 let invite = inviteCode(); // typed on the sign-in page, or from an invite link
 const wkPts = p => R.weekNow(p, today());
@@ -237,10 +237,11 @@ function nameBox(name) {
     <div class="gbtns"><button class="btn pri">Save name</button><button type="button" class="btn" data-a="dice">Surprise me</button><button type="button" class="btn" data-a="noname">Cancel</button></div></form>`;
 }
 // The picture maker. Everything is picked from drawings, never uploaded, so no real faces get in.
-const GROUPS = { Skin: ['skin'], Hair: ['hair', 'hairColor'], Face: ['eyes', 'mouth'], Clothes: ['top', 'topColor', 'legs', 'legColor'], Extras: ['extra'], Background: ['back'] };
-const PART = { skin: 'Skin', hair: 'Hair', hairColor: 'Hair color', eyes: 'Eyes', mouth: 'Mouth', top: 'Top', topColor: 'Top color', legs: 'Bottoms', legColor: 'Bottoms color', extra: 'Something extra', back: 'Background color' };
+const GROUPS = { Face: ['skin', 'face'], Hair: ['hair', 'hairColor'], Tops: ['top', 'topColor'], Bottoms: ['legs', 'legColor'], Shoes: ['shoes'], Hats: ['hat', 'hatColor'], Extras: ['extra'], Background: ['back'] };
+const PART = { skin: 'Skin', face: 'Face', hair: 'Hair', hairColor: 'Hair color', top: 'Tops and outfits', topColor: 'Color', legs: 'Bottoms', legColor: 'Color', shoes: 'Shoes', hat: 'Hats', hatColor: 'Hat color', extra: 'Something extra', back: 'Background color' };
+const CROP = { top: 'body', legs: 'body', shoes: 'body', extra: '' }; // which part of the person a choice shows, the head if not listed
 let mk = null, late = false; // mk: the picture being made, { look, group, end, clock }. late: the last one was saved by the clock
-function startMake() { stopMake(); nm = null; late = false; message = ''; tab = 'you'; mk = { look: lookOf(G.state) || BKAVATAR.random(), group: 'Skin', end: Date.now() + R.LOOK_SECONDS * 1000, clock: setInterval(tick, 200) }; draw(); box.querySelector('[data-mg]').focus(); }
+function startMake() { stopMake(); nm = null; late = false; message = ''; tab = 'you'; mk = { look: lookOf(G.state) || BKAVATAR.random(), group: 'Face', end: Date.now() + R.LOOK_SECONDS * 1000, clock: setInterval(tick, 200) }; draw(); box.querySelector('[data-mg]').focus(); }
 function stopMake() { if (mk) clearInterval(mk.clock); mk = null; late = false; }
 function tick() {
   const left = Math.max(0, Math.ceil((mk.end - Date.now()) / 1000)), b = box.querySelector('.gclock'); if (!left) return doneMake(true);
@@ -253,19 +254,19 @@ function doneMake(byClock) {
   draw(); box.querySelector('[data-a=pic]')?.focus(); sendLook();
 }
 function maker() {
-  const A = BKAVATAR, o = A.read(mk.look), parts = GROUPS[mk.group].filter(k => o.top !== 5 || !k.startsWith('leg')); // a dress has no bottoms
+  const A = BKAVATAR, o = A.read(mk.look), parts = GROUPS[mk.group], under = mk.group === 'Bottoms' && o.top >= A.FULL;
   const tile = (k, i) => { const on = `data-mk="${k}:${i}" aria-pressed="${o[k] === i}" aria-label="${esc(A.name(k, i))}" title="${esc(A.name(k, i))}"`;
-    return A.COLORS[k] ? `<button class="gsw" ${on} style="background:${A.COLORS[k][i][1]}"></button>` : `<button class="gtile" ${on}>${A.svg(A.write({ ...o, [k]: i }), k === 'top' || k === 'legs' || i === 8 && k === 'extra' ? '' : 'face')}</button>`; };
+    return A.COLORS[k] ? `<button class="gsw" ${on} style="background:${A.COLORS[k][i][1]}"></button>` : `<button class="gtile" ${on}>${A.svg(A.write({ ...o, [k]: i }), CROP[k] ?? 'face')}</button>`; };
   return `<div class="gmake"><div class="gstage"><div class="gdoll big" role="img" aria-label="Your picture so far">${A.svg(mk.look)}</div>
      <div class="gclock"><b>${R.LOOK_SECONDS}</b><span>seconds left</span><u></u></div><span class="gsay" role="status"></span>
      <div class="gbtns"><button class="btn pri" data-a="picok">Save picture</button><button class="btn" data-a="picdice">Surprise me</button><button class="btn" data-a="picno">Cancel</button></div></div>
     <div class="gparts"><div class="ggroups" role="group" aria-label="Parts of the picture">${Object.keys(GROUPS).map(n => `<button class="btn" data-mg="${n}" aria-pressed="${n === mk.group}">${n}</button>`).join('')}</div>
-     <div class="gopts">${parts.map(k => `<h3>${PART[k]}</h3><div class="gset" role="group" aria-label="${PART[k]}">${Array.from({ length: R.LOOK[k] }, (_, i) => tile(k, i)).join('')}</div>`).join('')}</div></div></div>`;
+     <div class="gopts">${under ? `<p class="note">The ${esc(A.name('top', o.top).toLowerCase())} covers these. Pick another top to see them.</p>` : ''}${parts.map(k => `<h3>${PART[k]}</h3><div class="gset" role="group" aria-label="${PART[k]}">${Array.from({ length: R.LOOK[k] }, (_, i) => tile(k, i)).join('')}</div>`).join('')}</div></div></div>`;
 }
 function picBox() {
   const look = lookOf(G.state);
   return `<h3>Profile picture</h3><div class="gpic">${look ? `<div class="gdoll" role="img" aria-label="Your profile picture">${BKAVATAR.svg(look)}</div>` : ''}<div>${late ? '<p class="gmsg" role="status">Time is up! We saved your picture as it was.</p>' : ''}
-    <p>${look ? (SOCIAL ? 'This is what friends see on your profile.' : 'This is your little person.') : 'Make a little cartoon person for your profile.'} You get ${R.LOOK_SECONDS} seconds, and you can try again any time.</p><button class="btn${look ? '' : ' pri'}" data-a="pic">${look ? 'Make a new one' : 'Make my picture'}</button></div></div>`;
+    <p>${look ? (SOCIAL ? 'This is what friends see on your profile.' : 'This is your little person.') : 'Make a little person for your profile, with lots of clothes to choose from.'} You get ${R.LOOK_SECONDS} seconds, and you can try again any time.</p><button class="btn${look ? '' : ' pri'}" data-a="pic">${look ? 'Make a new one' : 'Make my picture'}</button></div></div>`;
 }
 function you() {
   if (mk) return maker();

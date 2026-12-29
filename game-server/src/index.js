@@ -63,7 +63,7 @@ async function change(db, id, fn) {
   throw new Oops(503, "Busy. Try again.");
 }
 const card = p => { const s = rowState(p); return { id: p.id, name: p.name, pts: s.pts, wk: s.wk, wkPts: s.wkPts, streak: s.streak, last: s.last, ...lookOf(s) }; };
-const lookOf = s => (R.lookOk(s.look) ? { look: s.look } : {}); // the cartoon picture, a short code kept with the points
+const lookOf = s => (R.lookOk(s.look) ? { look: s.look } : {}); // the drawn picture, a short code kept with the points
 async function everything(db, id) {
   const [me, fr, du] = await db.batch([
     db.prepare("SELECT * FROM players WHERE id = ?").bind(id),
