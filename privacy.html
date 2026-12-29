@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060c">
+<meta name="apple-mobile-web-app-title" content="Body Kingdom">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-48.png">
+<link rel="apple-touch-icon" href="img/icon-apple.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Body Kingdom privacy</title>
@@ -10,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="info.css">
+<link rel="stylesheet" href="install.css">
 </head>
 <body>
 <header id="top" class="pn">
@@ -29,7 +36,8 @@
 <section id="noaccount"><h2>Without an account</h2>
 <ul>
 <li>Your points, settings and solved games stay in your own browser. Clear the browser's data and they are gone.</li>
-<li><b>Ask the body:</b> what you type goes through our server to Claude, an AI made by Anthropic, which writes the answer. Our server doesn't save the question or who asked. It keeps the answer for up to 90 days so the next person gets it faster. Please don't type names or private things there.</li>
+<li>A copy of the pages and pictures is also kept on your device, so the game opens without internet. It holds nothing about you, and goes when you clear the browser's data or remove the app.</li>
+<li><b>Ask the body:</b> what you type goes through our server to Claude, an AI made by Anthropic, which writes the answer. Our server doesn't save the question or who asked. It keeps the answer for up to 90 days so the next person gets it faster. If you press "Report this answer", the question and the answer are saved for up to 90 days so we can check them, without your name or address. Please don't type names or private things there.</li>
 </ul></section>
 
 <section id="save"><h2>If you sign in</h2>
@@ -66,5 +74,6 @@
 </section>
 </div></main>
 <footer><div class="wrap"><span><a href="index.html">Back to the body</a></span><span><a href="credits.html">Credits</a></span></div></footer>
+<script src="install.js"></script>
 </body>
 </html>

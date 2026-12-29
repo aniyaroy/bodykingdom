@@ -36,10 +36,19 @@ Commit and push, and the site uses it within a minute or two.
 - The server only answers requests from `https://bodykingdom.org`, `https://www.bodykingdom.org`, `https://aniyaroy.github.io` and `http://localhost:8000`, limits each visitor to 6 new questions a minute, and caps questions at 300 characters.
 - Questions that aren't about the body, or aren't suitable for kids, get a short, friendly redirect instead of a mission.
 - **Saved answers:** when a question has been asked before, the server sends the same mission again without calling Claude. Capital letters, punctuation and openings like "what happens when" don't matter, so "What happens when I eat pizza?" and "I eat pizza" share one answer. Other wording, such as "I ate a pizza", counts as a new question.
-- Answers are kept for 90 days in Cloudflare KV storage, under a one-way code made from the question. The question and the visitor are not stored. Redirects are never saved. Changing the model, the rules or the answer format starts fresh.
+- Answers are kept for 90 days in Cloudflare KV storage, under a one-way code made from the question. The question and the visitor are not stored, except when a player reports an answer (below). Redirects are never saved. Changing the model, the rules or the answer format starts fresh.
 
 The storage's id is in `wrangler.toml`. To run the server on your own Cloudflare account, remove that `id` line, and the first `npx wrangler deploy` creates new storage. To check the server on your own computer without spending anything, run `npm test`, which uses a pretend Claude.
 
 ## Cost
 
 Each question is one Claude Sonnet 5.6 request, roughly 1 to 3.5 cents. The long list of organs is cached, so most of a request's input is billed at the cached rate. A repeated question costs nothing. Check real costs on the Usage page of the Claude Console after a few days, and keep the spend limit on.
+
+## Reported answers
+
+"Report this answer" sends the question and the answer here. The saved answer is deleted, and the report stays in the same KV storage for 90 days under a key that starts with `r:` and the date. Nothing about the player is kept. To read them, in this folder:
+
+```
+npx wrangler kv key list --binding ANSWERS --remote --prefix r:
+npx wrangler kv key get --binding ANSWERS --remote "<key>"
+```

@@ -9,7 +9,10 @@
 'use strict'; // keeps functions such as open() inside this block, so they don't replace the browser's window.open that Google sign-in needs
 {
 const R = BKRULES, meta = n => (document.querySelector(`meta[name="${n}"]`)?.content || '').trim();
-const API = meta('bk-game'), GOOGLE = meta('bk-google'), DEMO = API === 'demo', SOCIAL = !!API;
+// Inside the phone apps there are no accounts: Google's rules for kids' apps say no to Google sign-in. The app opens index.html?app=android. The iPhone app sets bkApp itself.
+let inApp = /[?&]app=android\b/.test(location.search) || document.referrer.startsWith('android-app://org.bodykingdom.app');
+try { if (inApp) sessionStorage.setItem('bkApp', '1'); else inApp = sessionStorage.getItem('bkApp') === '1'; } catch (e) {}
+const API = inApp ? '' : meta('bk-game'), GOOGLE = meta('bk-google'), DEMO = API === 'demo', SOCIAL = !!API;
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const num = n => Math.round(n).toLocaleString('en-US'), plural = (n, w) => `${num(n)} ${w}${n === 1 ? '' : 's'}`;
 const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
@@ -53,7 +56,7 @@ function chip() {
   const b = document.getElementById('lvl'), t = toNext(G.state.pts), a = ANIMALS[t.l - 1]; if (!b) return;
   b.innerHTML = `${hex(t.l - 1)}<span><b>Level <em>${t.l}</em></b><small>${esc(a.n)}</small><u style="--p:${t.part * 100}%"></u></span>`;
   b.setAttribute('aria-label', `Level ${t.l}, ${a.n}, ${num(G.state.pts)} points. Open your journey.`);
-  b.classList.toggle('ping', !!(G.token && G.all && (G.all.asks.length || G.all.duels.some(d => d.mine === null))));
+  b.classList.toggle('ping', !!(SOCIAL && G.token && G.all && (G.all.asks.length || G.all.duels.some(d => d.mine === null))));
 }
 
 // ---------- level up ----------
@@ -90,7 +93,7 @@ function take(x) { // the server's numbers win, plus whatever has not been sent 
 const lookOf = p => (R.lookOk(p?.look) ? p.look : '');
 // G.lookNew: the server still needs it. If sending fails, the picture is safe in this browser and the next visit tries again.
 function sendLook() {
-  const look = lookOf(G.state); if (!G.token || !look || !G.lookNew) return;
+  const look = lookOf(G.state); if (!SOCIAL || !G.token || !look || !G.lookNew) return;
   line = line.then(async () => {
     try { await flush(); const x = await call('look', { look }); if (lookOf(G.state) === look) delete G.lookNew; take(x); if (!mk) draw(); }
     catch (e) { if (e.status === 401) signedOut(); }
@@ -98,7 +101,7 @@ function sendLook() {
 }
 let sending = null;
 function flush() {
-  if (!G.token || !G.queue.length) return Promise.resolve();
+  if (!SOCIAL || !G.token || !G.queue.length) return Promise.resolve();
   return sending ||= (async () => {
     const n = Math.min(60, G.queue.length);
     try { const x = await call('play', { events: G.queue.slice(0, n) }); G.queue.splice(0, n); take(x); }
@@ -115,7 +118,7 @@ async function send(name, body, done) {
   catch (e) { if (e.status === 401 && name !== 'login') signedOut(); message = e.status || DEMO ? e.message : 'The game server cannot be reached. Try again in a moment.'; }
   draw();
 }
-const refresh = () => G.token && act('me');
+const refresh = () => SOCIAL && G.token && act('me');
 
 // ---------- the preview's made-up friends ----------
 function demo(name, b) {
@@ -275,12 +278,12 @@ function you() {
   if (mk) return maker();
   const x = G.all?.me, K = R.KINDS, row = k => `<tr><th scope="row">${K[k].name}</th><td>${R.PLAY}</td><td>${k === 'mission' ? '' : K[k].stars ? [...K[k].stars].reverse().join(', ') : R.RIGHT}</td></tr>`;
   return `<div class="gscroll gyou">${message ? `<p class="gmsg" role="alert">${esc(message)}</p>` : ''}${picBox()}
-   ${G.token && x ? `<h3>Player</h3>${nameBox(x.name)}` : SOCIAL ? '<h3>Player</h3><p>Your points are saved in this browser. Sign in to keep them on every device and add friends.</p><button class="btn pri" data-tab="friends">Sign in</button>' : '<p>Your points are saved in this browser.</p>'}
+   ${SOCIAL && G.token && x ? `<h3>Player</h3>${nameBox(x.name)}` : SOCIAL ? '<h3>Player</h3><p>Your points are saved in this browser. Sign in to keep them on every device and add friends.</p><button class="btn pri" data-tab="friends">Sign in</button>' : '<p>Your points are saved in this browser.</p>'}
    <h3>How to get points</h3><table><thead><tr><th scope="col">Game</th><th scope="col">For playing</th><th scope="col">If you get it right</th></tr></thead><tbody>${['daily', 'organ', 'past', 'quest', 'mission'].map(row).join('')}</tbody></table>
    <p>In Mystery organs you get ${R.KINDS.organ.stars[2]} points with one clue, ${R.KINDS.organ.stars[1]} with two and ${R.KINDS.organ.stars[0]} with all three. A wrong answer costs as much as a clue. After two you get four choices, and you can keep trying.</p>
    <p>${R.PER_LEVEL} right answers worth ${R.RIGHT} points take you up one level. Wrong answers still count, but if every answer is wrong it takes ${R.PER_LEVEL * R.RIGHT / R.PLAY}. Solve the Mystery of the day on days in a row for up to +${R.STREAK_MAX} extra each day.${SOCIAL ? ` Winning a challenge gives +${R.DUEL.win}.` : ''}</p>
    <p class="note">Each game gives points for a set number of plays a day. After that you can keep playing for fun.</p>
-   ${G.token && x ? `<h3>Account</h3><div class="gbtns"><button class="btn" data-a="out">Sign out</button><button class="btn" data-a="leave">${sure === 'leave' ? 'Yes, delete everything' : 'Delete my account'}</button></div>${sure === 'leave' ? '<p class="gmsg">This deletes your points, friends and challenges for good.</p>' : ''}` : ''}</div>`;
+   ${SOCIAL && G.token && x ? `<h3>Account</h3><div class="gbtns"><button class="btn" data-a="out">Sign out</button><button class="btn" data-a="leave">${sure === 'leave' ? 'Yes, delete everything' : 'Delete my account'}</button></div>${sure === 'leave' ? '<p class="gmsg">This deletes your points, friends and challenges for good.</p>' : ''}` : ''}</div>`;
 }
 let gsi = null;
 function googleButton() {
@@ -333,7 +336,7 @@ function share(btn, stars) {
 R.roll(G.state, today());
 window.BKGAME = { event, hold, busy, open, level, duelDone, share, ready() {
   document.getElementById('lvl').onclick = () => open(document.getElementById('lvl').classList.contains('ping') ? 'friends' : 'journey');
-  chip(); if (G.token) flush().then(() => call('me')).then(x => { take(x); sendLook(); }).catch(e => e.status === 401 && signedOut());
+  chip(); if (SOCIAL && G.token) flush().then(() => call('me')).then(x => { take(x); sendLook(); }).catch(e => e.status === 401 && signedOut());
   if (SOCIAL && inviteCode()) open('friends');
   if (location.hash === '#journey') { history.replaceState(null, '', location.pathname); open('journey'); } // back from animal.html
   addEventListener('online', flush);

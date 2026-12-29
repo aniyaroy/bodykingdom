@@ -2,13 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060c">
+<meta name="apple-mobile-web-app-title" content="Body Kingdom">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-48.png">
+<link rel="apple-touch-icon" href="img/icon-apple.png">
 <title>Body Kingdom: inside a cell</title>
 <meta name="claude:search" content="An interactive 3D animal cell, plant cell and cancer cell, cut open so you can look inside. You switch between them, turn and zoom, click parts such as the nucleus, mitochondria, chloroplasts and cell wall for facts, follow missions such as making a protein or making sugar from sunlight, and take a quiz. It looks like a dark sci-fi strategy game and belongs to Body Kingdom.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="cell.css">
 <link rel="stylesheet" href="sound.css">
+<link rel="stylesheet" href="install.css">
 </head>
 <body>
 <div id="load"><div><b>Inside a cell</b><small id="loadTxt">Growing organelles…</small></div></div>
@@ -54,5 +61,6 @@
 <div id="tip"></div>
 <script src="sound.js"></script>
 <script type="module" src="cell.js"></script>
+<script src="install.js"></script>
 </body>
 </html>

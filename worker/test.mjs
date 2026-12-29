@@ -8,7 +8,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { animalRules, isAnimal } from "./src/animal-prompt.js";
-import { answerKey, normalize, readAnswer, saveAnswer } from "./src/answers.js";
+import { answerKey, normalize, readAnswer, saveAnswer, saveReport } from "./src/answers.js";
 
 // Which questions count as the same
 for (const q of ["What happens when I eat pizza?", "what happens if i eat pizza", "  I eat   PIZZA!! ", "What happens to my body when I eat pizza"]) assert.equal(normalize(q), "i eat pizza");
@@ -24,6 +24,9 @@ const warn = console.warn; console.warn = () => {};
 assert.equal(await readAnswer(broken, "k"), null);
 await saveAnswer(broken, "k", {});
 console.warn = warn;
+// A report keeps the question and answer, and nothing else
+const kept = {}, gone = []; await saveReport({ put: async (k, v) => { kept[k] = v; }, delete: async (k) => { gone.push(k); } }, "k", { q: "a", animal: undefined, text: "b" });
+assert.match(Object.keys(kept)[0], /^r:\d{4}-/); assert.deepEqual(JSON.parse(Object.values(kept)[0]), { q: "a", text: "b" }); assert.deepEqual(gone, ["k"]);
 
 // Animals: only real ones, and the rules hold only the parts that are drawn
 assert.ok(isAnimal("ant")); for (const k of ["human", "unicorn", "constructor", "", null, {}]) assert.ok(!isAnimal(k));
@@ -60,10 +63,13 @@ try {
   assert.equal(cat.animal, "cat"); assert.equal(first.animal, undefined); assert.equal(asked, 4); assert.match(lastSystem, /inside a cat/);
   assert.deepEqual(await ask("i eat pizza?", "cat"), cat); assert.equal(asked, 4);
   assert.equal((await ask("I eat pizza", "unicorn")).status, 400); assert.equal(asked, 4);
+  // A report forgets the saved answer without asking Claude, and counts toward the limit
+  const rep = await fetch("http://127.0.0.1:8796/", { method: "POST", headers: { Origin: "http://localhost:8000", "Content-Type": "application/json" }, body: JSON.stringify({ report: true, q: "I eat pizza", animal: "cat", text: "Bad" }) });
+  assert.deepEqual(await rep.json(), { reported: true }); assert.equal(asked, 4);
   // New questions still count toward 6 a minute, and a saved answer still works after that
-  for (let i = 0; i < 2; i++) assert.equal((await ask("new question " + i)).status, 200);
+  assert.notDeepEqual(await ask("I eat pizza", "cat"), cat); assert.equal(asked, 5);
   assert.equal((await ask("one too many")).status, 429);
-  assert.equal(asked, 6);
+  assert.equal(asked, 5);
   assert.deepEqual(await ask("I eat pizza"), first);
   console.log("All good");
 } catch (e) { console.error(log); throw e; }

@@ -1,0 +1,49 @@
+/* Phones and the home screen app: room for the notch and the home bar, and the install offer (install.js).
+   The --s variables are 0 on screens without a notch, so nothing moves there. Load this after the other styles. */
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+#top{margin:var(--st) var(--sr) 0 var(--sl)}
+#rail{margin:0 0 var(--sb) var(--sl)}
+#dos{margin-right:var(--sr)}
+#cmd{margin-bottom:var(--sb)}
+#zoom,#mini{margin:0 var(--sr) var(--sb) 0}
+#dosA{margin:0 var(--sr) var(--sb) var(--sl)}
+#game{padding:var(--st) var(--sr) var(--sb) var(--sl)}
+.lvup{padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
+main{padding:var(--st) var(--sr) 0 var(--sl)}footer{margin-bottom:var(--sb)}
+@media (min-width:600px){body:is(.myst,.quest,.play) #story{margin-right:var(--sr)}}
+@media (max-width:860px){
+#rail,#dos,#story,body>#age,#micbar,#inst,#spin{margin:0 var(--sr) 0 var(--sl)}
+#cmd{margin:0 var(--sr) var(--sb) var(--sl)}
+}
+
+@media (pointer:coarse){button,.seg,#map,#stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}}
+html:has(#map,#stage){overscroll-behavior:none}
+
+/* a phone on its side: one row at the bottom and less in the top bar, so the body gets the height */
+@media (max-height:480px) and (max-width:1100px){
+body:has(#ask) #cmd{flex-flow:row wrap;align-items:center}body:has(#ask) #cmd .missions{flex:1 1 0;min-width:0}body:has(#ask) #cmd .ask{flex:0 0 240px}#say{flex-basis:100%}
+body:has(#ask) #cmd .ask :is(input,button){height:38px}
+body #inst,#mini,#zoom,#vitals,body:has(#map,#kind) .brand,#simpleBtn span{display:none}#top .ctl{margin-left:auto}
+}
+@media (max-height:480px) and (max-width:860px){ /* the age bar and the cell switch sit inside the top bar */
+body>#age{top:9px;left:14px;right:auto;width:250px;height:48px;margin-top:var(--st);padding:5px 6px 0;border:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body>#age .ageticks,body>#age .ageh{display:none}html body>#age::before,html body>#age::after{display:none!important}
+#kind{top:9px;left:10px;height:50px;margin:var(--st) 0 0 var(--sl);transform:none;border:0;background:none;box-shadow:none}#kind::before{display:none}
+#home{top:9px;height:48px;margin-top:var(--st)}
+}
+@media (max-height:480px) and (max-width:1100px) and (min-width:861px){
+body:has(#map) #cmd{margin:0 var(--sr) var(--sb) var(--sl);right:12px}
+body:has(#stage) #cmd{left:calc(268px + var(--sl));right:calc(12px + var(--sr));transform:none;width:auto;max-width:none}
+#spin{left:calc(256px + var(--sl))}
+body:has(#stage) #kind{left:calc(268px + var(--sl));transform:none}
+}
+
+#inst{top:var(--top,68px);left:8px;right:8px;z-index:6;min-height:78px;display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--panel-solid)}
+#inst img{border-radius:11px;flex:none}#inst p{flex:1;margin:0;line-height:1.3}#inst b{display:block;font:700 18px/1.15 var(--f-head);letter-spacing:.03em}#inst span{font-size:13px;color:var(--mute)}
+#inst .btn{height:44px;padding:0 18px}#inst .x{width:44px;height:44px;flex:none;margin-right:-8px;border:0;background:none;color:var(--mute);font-size:24px}
+body:is(.scn,.quest,.myst,.mic,.web) #inst{display:none}
+#instSteps{width:min(420px,calc(100% - 32px));padding:22px;border:1px solid var(--line2);background:#0b1324;color:var(--ink);font-size:16px;line-height:1.45}
+#instSteps::backdrop{background:rgba(2,4,10,.78)}
+#instSteps h2{margin:0;font:700 24px/1.1 var(--f-head);text-transform:uppercase;letter-spacing:.04em}
+#instSteps ol{margin:16px 0;padding-left:22px;display:grid;gap:12px}#instSteps svg{width:20px;height:20px;vertical-align:-4px;color:var(--accent)}
+#instSteps p{margin:0 0 18px;color:var(--mute);font-size:14px}#instSteps .btn{width:100%;height:46px}
