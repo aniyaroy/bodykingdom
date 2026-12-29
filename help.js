@@ -8,7 +8,7 @@ const TOUR = [
   [1.6, 95, 'Show connections', 'See how the systems trade oxygen, food, signals and hormones.'],
   [30, 9.3, 'Age', 'Slide from newborn to 90 and watch the body change.'],
   [30, 85.5, 'Mystery of the day', 'The body is doing something. Read the clues and guess what. There is a new one every day.'],
-  [41.5, 85.5, 'Mystery organs', '"Who am I?" Read a clue, then click the organ.'],
+  [41.5, 85.5, 'Mystery organs', '"Who am I?" Read a clue, then click the organ. Stuck? You get four choices.'],
   [50.7, 85.5, 'Organ quest', 'Ten questions. Answer by clicking the body, and keep your streak alive.'],
   [69, 85.5, 'Missions', 'Follow one event through the body, such as eating pizza, sprinting or getting scared. Slide sideways for more.'],
   [23.7, 95, 'Ask the body', 'Type anything that can happen to a body. AI turns it into a mission on the map.'],
