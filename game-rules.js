@@ -60,5 +60,11 @@ globalThis.BKRULES = (() => {
   const makeName = (rnd = Math.random) => `${FIRSTS[Math.floor(rnd() * FIRSTS.length)]} ${LASTS[Math.floor(rnd() * LASTS.length)]} ${10 + Math.floor(rnd() * 90)}`;
   const nameOk = n => { const p = String(n).split(" "); return p.length === 3 && FIRSTS.includes(p[0]) && LASTS.includes(p[1]) && /^[1-9]\d$/.test(p[2]); };
 
-  return { KINDS, PLAY, RIGHT, PER_LEVEL, DUEL, STREAK, STREAK_MAX, LEVELS, need, levelOf, weekOf, fresh, roll, add, apply, streakNow, weekNow, makeName, nameOk, FIRSTS, LASTS, ORGANS_PER_ROUND: 5 };
+  // Profile pictures are a code with one letter or digit for each of these, in this order. The number is how many choices there are.
+  // avatar.js draws them.
+  const LOOK = { skin: 8, face: 8, hair: 16, hairColor: 12, top: 36, topColor: 14, legs: 12, legColor: 14, shoes: 8, hat: 18, hatColor: 14, extra: 12, back: 10 };
+  const LOOK_SECONDS = 90; // how long a player has to make one
+  const lookOk = c => typeof c === "string" && c.length === Object.keys(LOOK).length && Object.values(LOOK).every((n, i) => /[0-9a-z]/.test(c[i]) && parseInt(c[i], 36) < n);
+
+  return { KINDS, PLAY, RIGHT, PER_LEVEL, DUEL, STREAK, STREAK_MAX, LEVELS, need, levelOf, weekOf, fresh, roll, add, apply, streakNow, weekNow, makeName, nameOk, LOOK, LOOK_SECONDS, lookOk, FIRSTS, LASTS, ORGANS_PER_ROUND: 5 };
 })();

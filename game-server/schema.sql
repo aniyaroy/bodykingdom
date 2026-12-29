@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS players (
   google_id TEXT NOT NULL UNIQUE,   -- the account number Google gives us, nothing else from the account
   name TEXT NOT NULL,               -- a made-up name such as "Cosmic Otter 42"
   code TEXT NOT NULL UNIQUE,        -- friend code
-  state TEXT NOT NULL,              -- points, streak and today's counts (see game-rules.js)
+  state TEXT NOT NULL,              -- points, streak, today's counts and the picture's code (see game-rules.js)
   ver INTEGER NOT NULL DEFAULT 0,   -- goes up with every change, so two devices can't overwrite each other
   created INTEGER NOT NULL
 );

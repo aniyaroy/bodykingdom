@@ -9,6 +9,7 @@ It is a small Cloudflare Worker with a D1 database, separate from the Ask the bo
 - the account number Google gives us. Not the real name, email, photo or password: Google checks the password, and the game never sees it.
 - a made-up name such as "Cosmic Otter 42", chosen from a list, so nobody can type a real name or a rude one
 - points, streak, friends and challenges
+- the drawn profile picture, as a short code for the chosen hair, clothes and so on. It is never a photo or an upload
 
 There is no chat and no search for players. Two people become friends only when one has the other's code and the other says yes. "Delete my account" removes everything.
 
