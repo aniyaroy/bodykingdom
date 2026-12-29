@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body Kingdom classroom</title>
+<meta name="claude:search" content="The classroom page of Body Kingdom, the clickable map of the human body. Student mode lists 15 worksheets that open beside the live body. Teacher mode shows the same worksheets with answer keys, scoring guides and print buttons, sorted by Depth of Knowledge level. Dark star map look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="info.css">
+<link rel="stylesheet" href="classroom.css">
+</head>
+<body class="room">
+<header id="top" class="pn">
+  <a class="brand" href="index.html"><b>Body Kingdom</b><small>Classroom</small></a>
+  <nav class="seg" aria-label="Pages"><a href="index.html">Play</a><a href="classroom.html" aria-current="page">Class</a><a href="help.html">Help</a></nav>
+</header>
+<main><div class="wrap">
+  <div id="modes" role="group" aria-label="Who are you?">
+    <button data-mode="student"><b>Student</b><span>Pick a worksheet and find the answers on the body</span></button>
+    <button data-mode="teacher"><b>Teacher</b><span>See answer keys, print, and share links</span></button>
+  </div>
+  <div id="intro"></div>
+  <div id="sheets"></div>
+</div></main>
+<footer><div class="wrap"><span>Anatomy: BodyParts3D © DBCLS, CC BY 4.0. <a href="credits.html">All credits</a></span><span><a href="privacy.html">Privacy</a></span><span><a href="index.html">Back to the body</a></span></div></footer>
+<script src="worksheets.js"></script>
+<script src="sheet.js"></script>
+<script src="classroom.js"></script>
+</body>
+</html>

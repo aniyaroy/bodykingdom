@@ -313,6 +313,13 @@ body:is(.myst,.quest) #story .meta .stars{display:block;margin:5px 0 0}
 body.quest #story{padding:8px 12px;gap:4px}body.quest #story .btn{height:32px}
 body.quest #story .nav{margin-top:0}
 }
+/* beside a worksheet (index.html?class): only what a lesson needs */
+[data-class] :is(#lvl,#helpBtn,.place,.vitals,.ms.daily,.ms.organs,.ms.quest,form.ask,.clock){display:none!important}
+[data-class] #top .ctl{margin-left:auto}[data-class] :is(#mini,.ms.room){display:none!important}
+@media (min-width:861px){[data-class] #cmd{left:250px;right:76px;width:auto;transform:none}[data-class] #story{left:250px;right:76px;width:auto;max-width:640px;margin:0 auto;transform:none}}
+/* small screens have no room for Class in the top bar, so it moves to the row of missions */
+.ms.room{display:none;text-decoration:none;color:inherit}
+@media (max-width:1180px){.place a[href="classroom.html"]{display:none}.ms.room{display:flex}}
 </style>
 <link rel="stylesheet" href="game.css">
 <link rel="stylesheet" href="sound.css">
@@ -328,7 +335,7 @@ body.quest #story .nav{margin-top:0}
   <div class="ctl">
     <button id="lvl"></button>
     <a id="helpBtn" href="help.html" aria-label="Help, story and credits" title="Help, story and credits">?</a>
-    <nav class="seg place" aria-label="Part of Body Kingdom"><a href="index.html" aria-current="page">Body</a><a href="cell.html">Cell</a></nav>
+    <nav class="seg place" aria-label="Part of Body Kingdom"><a href="index.html" aria-current="page">Body</a><a href="cell.html">Cell</a><a href="classroom.html">Class</a></nav>
     <button id="simpleBtn" aria-pressed="true" aria-label="Simple look" title="Switch between the detailed body and a simpler one"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="5" r="2.6"/><path d="M12 9.5v6M6.5 11.5h11M12 15.5l-3.5 6M12 15.5l3.5 6"/></svg><span>Simple</span></button>
     <div class="seg" role="group" aria-label="Time speed">
       <button data-speed="0" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg></button>
