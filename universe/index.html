@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ryan's Universe</title>
+<meta name="claude:search" content="Ryan's Universe is a 3D space game for elementary and middle schoolers. Players fly a ship to discover planets, stars and galaxies from the solar system to TON 618, land on worlds with real mountains and walk or run on them, cut them open to see their layers, and set off comet impacts, supernovas and galaxy crashes. They can type or say a space question and watch the answer acted out, and play two arcade games. It looks like a sci-fi star map with hexagons. Also described as a space simulator, planetarium or astronomy learning game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050810">
+<meta name="apple-mobile-web-app-title" content="Body Kingdom">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../img/icon-48.png">
+<link rel="apple-touch-icon" href="../img/icon-apple.png">
+<!-- Only code from this site and Cloudflare's visitor counter may run, and data may only go to the servers listed here. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://body-kingdom-ask.bodykingdom.workers.dev https://cloudflareinsights.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- The Ask server, the same as in ../index.html -->
+<meta name="bk-ai" content="https://body-kingdom-ask.bodykingdom.workers.dev">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700&family=Saira:wdth,wght@87,300;87,400;87,500;87,600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D map of space. Drag to look around, scroll or pinch to zoom, arrow keys also work."></canvas>
+<div id="labels"></div>
+<div id="shade"></div><div id="white"></div><div id="heat"></div>
+<div id="warp"></div>
+
+<header id="top">
+  <button id="homeBtn" class="brand" aria-label="Ryan's Universe, back to the title screen"><svg viewBox="0 0 40 44"><path d="M20 2 37 12v20L20 42 3 32V12z"/><circle cx="20" cy="22" r="6.5"/><path d="M7 27C12 33 31 22 33 16"/></svg><span>Ryan's Universe</span></button>
+  <div id="where"><h1 id="rName"></h1><p id="rSub"></p></div>
+  <nav id="menu">
+    <button id="bArcade"><svg viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 5 5c0 5-4 6-6 2.500H8C6 19 2 18 2 13a5 5 0 0 1 5-5zM7 11v4M5 13h4M15.500 12h.1M18 14h.1"/></svg><span>Arcade</span> <b id="arcN">0</b></button>
+    <button id="bAtlas" aria-label="Atlas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span>Atlas</span> <b id="found">0</b><i id="fresh" hidden></i></button>
+    <button id="bLog"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/></svg><span>Logbook</span></button>
+    <button id="bSound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><g class="on"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></g><path class="fx" d="M16 9c1.500 2 1.500 4 0 6M18.500 6.500c3 3.500 3 7.500 0 11"/><path class="no" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+    <a id="bkHome" href="../index.html" aria-label="Back to Body Kingdom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M5 10.5l7-1.5 7 1.5M12 9v6M12 15l-3.5 6.5M12 15l3.5 6.5"/></svg><span>Body Kingdom</span></a>
+  </nav>
+</header>
+
+<button id="mission"><small id="mCount"></small><strong id="mName"></strong><span id="mText"></span><em id="mGo">Take me there</em></button>
+
+<aside id="panel" aria-live="polite"></aside>
+
+<div id="caption" role="status"><p id="capText"></p><div><button id="capAct" class="act hot"></button><button id="capSkip" class="ghost">Skip ahead</button></div></div>
+
+<div id="gamebar"><button class="ghost" id="gQuit">Arcade</button><div><h2 id="gName"></h2><p id="gGoal"></p></div><span id="gStars"></span></div>
+<div id="console"></div>
+
+<div id="flyui">
+  <div id="gauge"></div>
+  <div id="layer" role="status"></div>
+  <div id="fbar">
+    <button class="act" id="fWalk">Walk on the surface</button>
+    <div class="read"><p><b id="fAlt"></b><span id="fAltL"></span></p><p><b id="fGround"></b><span id="fGroundL"></span></p><p><b id="fKind"></b><span id="fKindL"></span></p></div>
+    <canvas id="prof" aria-hidden="true"></canvas><p id="profL"></p>
+    <div class="fbtn"><button class="act" id="fDown">Down</button><button class="act" id="fUp">Up</button><button class="ghost" id="fGlide">Stop</button><button class="ghost" id="fFacts">Places and facts</button><button class="ghost" id="fIn">Look inside</button><button class="ghost" id="fBack">Leave</button></div>
+  </div>
+</div>
+
+<div id="walkui">
+  <p id="wSay" role="status"></p>
+  <div id="wPad" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg><i id="wKnob"></i></div>
+  <div id="wBar">
+    <div class="read"><p><b id="wG"></b><span>gravity</span></p><p><b id="wT"></b><span>temperature</span></p><p><b id="wD"></b><span>walked</span></p></div>
+    <button class="ghost" id="wBack">Back to the ship</button>
+  </div>
+  <div id="wAct"><button class="act" id="wJump">Jump</button><button class="ghost" id="wRun" aria-pressed="false">Run</button></div>
+</div>
+
+<button id="flyGo"><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg>Fly around</button>
+<div id="pilot">
+  <button id="lead"><i id="leadA"><svg viewBox="0 0 24 24"><path d="M12 4v16M5 11l7-7 7 7"/></svg></i><span><small id="leadS"></small><strong id="leadT"></strong></span></button>
+  <button id="stick" aria-label="Fly forward"><span id="stickN"><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg><b id="stickT">Fly</b></span></button>
+  <button class="ghost" id="flyEnd">Whole map</button>
+</div>
+<div id="fcard" role="status"><p><strong id="fcT"></strong><span id="fcB"></span></p><button class="ghost" id="fcGo">Learn more</button></div>
+
+<div id="dive"><button class="act" id="dLand"></button><button class="act" id="dIn">Look inside</button></div>
+
+<div id="askbox">
+  <div id="tips"></div>
+  <form id="ask"><input id="q" type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Ask about space, or what would happen if..." aria-label="Ask a space question"><button type="button" id="mic" aria-label="Say your question" title="Say your question" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M9 21h6"/></svg></button><button class="act">Ask</button></form>
+  <div id="think" role="status"><p><strong id="thinkQ"></strong><span id="thinkT"></span></p><button class="ghost" id="stopAsk">Stop</button></div>
+</div>
+
+<footer id="bottom">
+  <div id="clock"><button id="slower" aria-label="Slower">−</button><div><strong id="date"></strong><span id="speed"></span></div><button id="faster" aria-label="Faster">+</button></div>
+  <nav id="ladder" aria-label="Zoom level"></nav>
+  <p id="scale"></p>
+</footer>
+
+<section id="arcade" aria-label="Arcade"></section>
+<div id="toast" role="status"></div>
+<div id="modal"><div id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+
+<section id="title">
+  <div>
+    <svg viewBox="0 0 40 44"><path d="M20 2 37 12v20L20 42 3 32V12z"/><circle cx="20" cy="22" r="6.5"/><path d="M7 27C12 33 31 22 33 16"/></svg>
+    <h2>Ryan's Universe</h2>
+    <p>Fly from Earth to the edge of everything. Crash comets, blow up stars and see what changes.</p>
+    <button id="start" class="act" disabled>Loading planets</button>
+    <small>Real places and real facts. Distances are squeezed so you can see it all.</small>
+    <a id="bkTitle" href="../index.html">Back to Body Kingdom</a>
+  </div>
+</section>
+<noscript>This game needs JavaScript.</noscript>
+
+<script src="site.js"></script>
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="gfx.js"></script>
+<script src="realms.js"></script>
+<script src="music.js"></script>
+<script src="arcade.js"></script>
+<script src="stage.js"></script>
+<script src="ask.js"></script>
+<script src="worlds.js"></script>
+<script src="land.js"></script>
+<script src="inner.js"></script>
+<script src="inside.js"></script>
+<script src="walk.js"></script>
+<script src="fly.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

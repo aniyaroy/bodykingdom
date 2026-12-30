@@ -2,10 +2,11 @@
 // The network always comes first and the copy is used only when it fails, so updates show up as fast as without this file.
 // Servers (Ask, friends, sign-in) are never touched or saved here.
 const NAME = 'body-kingdom';
-const PAGES = ['index.html', 'cell.html', 'animal.html', 'help.html', 'story.html', 'architecture.html', 'credits.html', 'privacy.html'];
+const PAGES = ['index.html', 'cell.html', 'animal.html', 'help.html', 'story.html', 'architecture.html', 'credits.html', 'privacy.html', 'universe/index.html'];
 // What the pages load that is not written in their HTML. Everything in the HTML is found below. Other pictures are saved when they are first seen.
 const MORE = ['data.json', 'spin-body.bin', 'img/inside/cells/map.json', 'manifest.webmanifest', 'img/animals/thumbs.webp',
   'cell-data.js', 'cell-model.js', 'cell-simple.js', 'vendor/three/three.module.min.js', 'vendor/three/three.core.min.js',
+  ...['earth', 'night', 'mars', 'moon', 'venus', 'mercury', 'jupiter', 'io', 'europa', 'ganymede', 'callisto', 'saturn', 'ring', 'titan', 'uranus', 'neptune', 'pluto'].map(n => `universe/tex/${n}.webp`), // Ryan's Universe needs these to start. Its landing maps are saved when they are first seen.
   ...['circulatory', 'digestive', 'endocrine', 'immune', 'integumentary', 'muscular', 'nervous', 'reproductive', 'respiratory', 'sensory', 'skeletal', 'urinary'].map(n => `img/${n}.webp`)];
 
 const here = path => new URL(path, registration.scope).href;
@@ -18,7 +19,7 @@ async function fill() {
   const found = new Set(MORE), type = new Set();
   await Promise.all(PAGES.map(async p => {
     const html = await (await grab(p))?.text() || '';
-    for (const [, f] of html.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css|png|webp))"/g)) found.add(f);
+    for (const [, f] of html.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css|png|webp))"/g)) found.add(new URL(f, here(p)).href);
     for (const [css] of html.matchAll(/https:\/\/fonts\.googleapis\.com\/css2[^"]+/g)) type.add(css);
   }));
   await Promise.all([...found, ...type].map(grab));
