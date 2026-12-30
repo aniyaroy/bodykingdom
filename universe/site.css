@@ -18,4 +18,4 @@
 #arcade,#title,#modal{border:0 solid transparent;border-width:var(--st) var(--sr) var(--sb) var(--sl);background-clip:border-box}
 @media(max-width:620px){#panel{margin:0 0 var(--sb)}}
 /* a phone on its side: the clock makes way, so the buttons don't cover the mission */
-@media(max-height:480px) and (min-width:621px){#clock,#clock.show{display:none}#askbox{bottom:66px}#flyGo{bottom:62px}}
+@media(max-height:480px) and (min-width:621px){#clock,#clock.show{display:none}#askbox{bottom:66px}#flyGo{bottom:128px}}
