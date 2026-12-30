@@ -132,6 +132,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 #tx li{display:flex;gap:14px;font-size:15px;color:var(--mute);line-height:1.45}#tx i{flex:none;width:52px;height:52px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}#tx svg{width:27px}
 #tx b{display:block;color:var(--ink);font:600 18px/1.3 var(--f-head);text-transform:uppercase;letter-spacing:.05em}#tx em{font:600 12px/1 var(--f-body);letter-spacing:0;color:var(--accent);border:1px solid currentColor;padding:2px 5px;margin-left:4px;vertical-align:2px}#tx .plus{color:var(--gold);text-transform:none}
 .cols3>div>p{margin-top:14px;color:var(--mute)}
+.wrap:has(>#saturn){position:relative}
+#saturn{position:absolute;right:24px;top:-72px;width:48px;height:52px;padding:8px 9px;transform:translateY(-50%);background:var(--bg);color:var(--mute)}
+#saturn svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.4;transition:opacity .25s,transform .25s}
+#saturn:is(:hover,:focus-visible){color:var(--gold)}#saturn:is(:hover,:focus-visible) svg{opacity:1;transform:rotate(-12deg) scale(1.15)}
 
 /* ---------- story ---------- */
 .scene,.scene svg{position:absolute;inset:0;width:100%;height:100%}
@@ -169,6 +173,7 @@ section.band{padding:52px 0}.wrap{padding:0 16px}
 .files li{grid-template-columns:minmax(0,1fr);gap:2px}
 #hero{padding-top:90px}#hero .wrap{grid-template-columns:minmax(0,1fr)}#who{height:520px}#who a{padding:6px 8px;max-width:34%;font-size:12px;overflow-wrap:break-word}#who a b{font-size:13px;letter-spacing:.02em}
 .src li{grid-template-columns:minmax(0,1fr)}
+#saturn{right:16px;top:-52px}
 #tour{padding:84px 0 44px}#tourBox{grid-template-columns:minmax(0,1fr)}#shot button{width:24px;height:24px;font-size:13px}#shot button::after{inset:-3px}#first,#tx{grid-template-columns:minmax(0,1fr);gap:18px}
 #open{align-items:flex-start;padding-top:92px;height:max(700px,100svh)}#open .lead{font-size:17px}#night svg{height:100%}
 #path{padding:20px 16px 60px}.ch,.ch:nth-of-type(even){grid-template-columns:minmax(0,1fr);gap:20px;padding:34px 0}.ch:nth-of-type(even) .art{order:0}.ch p{font-size:17px}
