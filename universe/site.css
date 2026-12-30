@@ -1,0 +1,21 @@
+/* What the website adds to the game's own style.css: the way back to the body, and room for the notch and the home bar. */
+#bkHome{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;padding:0 10px;font:400 16px var(--head);color:var(--ink);text-decoration:none;white-space:nowrap}
+#bkHome:hover{color:var(--tint)}#bkTitle{color:var(--dim);font-size:16px;padding:10px 0}
+#bkHome:focus-visible,#bkTitle:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+#askBad{margin-top:10px;font-size:14px}
+@media(max-width:1200px){#bkHome span{display:none}}
+@media(max-width:620px){#bkHome{min-width:36px;padding:0 6px}}
+
+/* The insets are 0 on screens without a notch, so nothing moves there. */
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+#top,#gamebar{margin:var(--st) var(--sr) 0 var(--sl)}
+#mission,#layer,#fcard,#toast{margin-top:var(--st)}
+#bottom{margin:0 var(--sr) var(--sb) var(--sl)}
+#caption,#askbox,#fbar,#dive,#wBar,#wPad,#wAct,#wSay,#flyGo,#pilot,#console{margin-bottom:var(--sb)}
+#mission,#gauge,#flyGo,#wPad{margin-left:var(--sl)}
+#panel,#wAct{margin-right:var(--sr)}
+#panel{margin-top:var(--st)}
+#arcade,#title,#modal{border:0 solid transparent;border-width:var(--st) var(--sr) var(--sb) var(--sl);background-clip:border-box}
+@media(max-width:620px){#panel{margin:0 0 var(--sb)}}
+/* a phone on its side: the clock makes way, so the buttons don't cover the mission */
+@media(max-height:480px) and (min-width:621px){#clock,#clock.show{display:none}#askbox{bottom:66px}#flyGo{bottom:128px}}

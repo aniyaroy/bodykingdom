@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { animalRules, isAnimal } from "../worker/src/animal-prompt.js";
 import { SCHEMA, SYSTEM_PROMPT } from "../worker/src/prompt.js";
+import { earlier, spaceRules, withEarlier } from "../worker/src/space-prompt.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = Number(process.env.PORT) || 8787;
@@ -36,8 +37,8 @@ const quote = (a) => (NEEDS_SHELL ? `"${a}"` : a);
 // The answer format goes in the system prompt instead of --json-schema,
 // because Windows' shell breaks JSON passed as an argument.
 const promptDir = await mkdtemp(path.join(tmpdir(), "body-kingdom-"));
-async function promptFile(animal) { // one for the body, and one for each animal
-  const { system, schema } = animal ? animalRules(animal) : { system: SYSTEM_PROMPT, schema: SCHEMA }, file = path.join(promptDir, `${animal || "body"}.txt`);
+async function promptFile(animal, space) { // one for the body, one for space, and one for each animal
+  const { system, schema } = space ? spaceRules() : animal ? animalRules(animal) : { system: SYSTEM_PROMPT, schema: SCHEMA }, file = path.join(promptDir, `${space ? "space" : animal || "body"}.txt`);
   await writeFile(file, `${system}
 
 Reply with ONLY one JSON object, no other text and no code fences, matching this JSON Schema:
@@ -62,8 +63,8 @@ function runClaude(args, input, timeoutMs) {
   });
 }
 
-async function askClaude(question, animal) {
-  const out = await runClaude(["-p", "--output-format", "json", "--system-prompt-file", await promptFile(animal),
+async function askClaude(question, animal, space) {
+  const out = await runClaude(["-p", "--output-format", "json", "--system-prompt-file", await promptFile(animal, space),
     "--tools", "", "--strict-mcp-config", "--no-session-persistence"], question, 180_000);
   let r;
   try { r = JSON.parse(out); } catch { throw new Error("Claude's reply was not JSON: " + out.slice(0, 200)); }
@@ -73,7 +74,7 @@ async function askClaude(question, animal) {
   const a = text.indexOf("{"), b = text.lastIndexOf("}");
   if (a < 0 || b < a) throw new Error("Claude did not return a mission: " + text.slice(0, 200));
   const mission = JSON.parse(text.slice(a, b + 1));
-  if (typeof mission.ok !== "boolean" || !Array.isArray(mission.steps)) throw new Error("Claude's mission was missing parts");
+  if (typeof mission.ok !== "boolean" || !(space ? typeof mission.answer === "string" : Array.isArray(mission.steps))) throw new Error("Claude's mission was missing parts");
   return mission;
 }
 
@@ -87,14 +88,14 @@ http.createServer(async (req, res) => {
   if (req.method === "POST" && url.pathname === "/ask") {
     let body = "";
     for await (const chunk of req) { body += chunk; if (body.length > 10_000) break; }
-    let q = "", animal;
-    try { const sent = JSON.parse(body); q = String(sent.q || "").trim().slice(0, 300); animal = isAnimal(sent.animal) ? sent.animal : undefined; } catch {}
+    let q = "", animal, space = false, before = [];
+    try { const sent = JSON.parse(body); q = String(sent.q || "").trim().slice(0, 300); animal = isAnimal(sent.animal) ? sent.animal : undefined; space = sent.space === true; before = earlier(sent.before); } catch {}
     if (!q) return send(res, 400, "application/json", JSON.stringify({ error: "Ask a question" }));
     const started = Date.now();
     console.log(`Asking Claude: ${q}`);
     try {
-      const answer = { ...(await askClaude(q, animal)), ...(animal && { animal }) };
-      console.log(`  answered in ${((Date.now() - started) / 1000).toFixed(1)}s: ${answer.name || answer.reply}`);
+      const answer = { ...(await askClaude(space ? withEarlier(q, before) : q, animal, space)), ...(animal && { animal }), ...(space && { space }) };
+      console.log(`  answered in ${((Date.now() - started) / 1000).toFixed(1)}s: ${answer.name || answer.reply || answer.scene?.title}`);
       return send(res, 200, "application/json", JSON.stringify(answer));
     } catch (e) {
       console.error(`  failed: ${e.message}`);
@@ -102,13 +103,13 @@ http.createServer(async (req, res) => {
     }
   }
   if (req.method !== "GET") return send(res, 405, "text/plain", "GET or POST /ask");
-  const rel = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
+  const rel = decodeURIComponent(url.pathname.replace(/\/$/, "/index.html"));
   const file = path.join(ROOT, path.normalize(rel));
   if (!file.startsWith(ROOT + path.sep) || /[\\/](\.|node_modules|worker|local|game-server)/.test(file.slice(ROOT.length)))
     return send(res, 404, "text/plain", "Not found");
   try {
     let data = await readFile(file);
-    if (rel === "/index.html" || rel === "/animal.html") data = data.toString().replace(/<meta name="bk-ai" content="[^"]*">/, '<meta name="bk-ai" content="/ask">');
+    if (["/index.html", "/animal.html", "/universe/index.html"].includes(rel)) data = data.toString().replace(/<meta name="bk-ai" content="[^"]*">/, '<meta name="bk-ai" content="/ask">');
     send(res, 200, TYPES[path.extname(file)] || "application/octet-stream", data);
   } catch { send(res, 404, "text/plain", "Not found"); }
 }).listen(PORT, "127.0.0.1", async () => {
