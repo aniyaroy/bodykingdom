@@ -3,14 +3,14 @@
 const $ = s => document.querySelector(s);
 // The picture is img/help-map.webp, 1440 x 860. Take a new one when the map changes, and move the numbers: x, y in percent.
 const TOUR = [
-  [1.6, 10.2, 'Body systems', 'All 13 are here. Click a name to look at one system by itself. The eye switches a system on or off.'],
-  [47, 28, 'The body', 'Drag to move, scroll or pinch to zoom, and click any organ to open its card. Zoom far enough and you reach tissue, then cells.'],
+  [26, 85.5, 'Body systems', 'Click Body systems to open this list of all 13. Click a name to look at one system by itself. The eye switches a system on or off. The arrow on the edge tucks the list away.'],
+  [47, 28, 'The body', 'Drag it sideways to spin it around, or press See the back. Scroll or pinch to zoom, then drag to move. Click any organ to open its card. Zoom far enough from the front and you reach tissue, then cells.'],
   [1.6, 95, 'Show connections', 'See how the systems trade oxygen, food, signals and hormones.'],
   [30, 9.3, 'Age', 'Slide from newborn to 90 and watch the body change.'],
-  [30, 85.5, 'Mystery of the day', 'The body is doing something. Read the clues and guess what. There is a new one every day.'],
-  [41.5, 85.5, 'Mystery organs', '"Who am I?" Read a clue, then click the organ. Stuck? You get four choices.'],
-  [50.7, 85.5, 'Organ quest', 'Ten questions. Answer by clicking the body, and keep your streak alive.'],
-  [69, 85.5, 'Missions', 'Follow one event through the body, such as eating pizza, sprinting or getting scared. Slide sideways for more.'],
+  [39, 85.5, 'Mystery of the day', 'The body is doing something. Read the clues and guess what. There is a new one every day.'],
+  [50.4, 85.5, 'Mystery organs', '"Who am I?" Read a clue, then click the organ. Stuck? You get four choices.'],
+  [59.8, 85.5, 'Organ quest', 'Ten questions. Answer by clicking the body, and keep your streak alive.'],
+  [74.8, 85.5, 'Missions', 'Follow one event through the body, such as eating pizza, sprinting or getting scared. Slide sideways for more.'],
   [23.7, 95, 'Ask the body', 'Type anything that can happen to a body. AI turns it into a mission on the map.'],
   [65, 9.3, 'Your level', 'Every game earns points. Click here to see the 52 animals you climb past, from amoeba to human, to look inside the ones you have reached, and to find your friends.'],
   [71.6, 9.3, 'Help', 'Brings you back here, to our story and to the credits.'],

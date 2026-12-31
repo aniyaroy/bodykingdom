@@ -64,9 +64,8 @@ const NERVES=[
   ['finger',.9,[[339,500],[337,520],[335,545]]],['finger',.9,[[339,500],[346,524],[347,554]]],['finger',.9,[[354,496],[358,522],[360,552]]],['finger',.9,[[339,500],[329,508],[321,524]]],
   // leg: femoral nerve in front, sciatic nerve behind (that is nrv_foot), then the shin and toes
   ['root',1.2,[[203,350],[218,384],[236,436]]],['root',1.2,[[203,364],[220,398],[236,436]]],
-  ['femoral',1.7,[[236,436],[246,474],[252,512],[256,580],[257,650],[252,700]]],['femoral',1.1,[[250,500],[264,546],[271,610],[266,672]]],['femoral',1.1,[[250,500],[245,560],[247,620]]],
+  ['femoral',1.7,[[236,436],[246,474],[252,512],[256,580],[257,650],[252,700]]],
   ['saphenous',1.1,[[250,500],[232,580],[225,660],[224,720],[226,800],[229,890],[233,950]]],
-  ['thigh_skin',1,[[203,344],[232,384],[262,440],[281,510],[283,590],[275,660]]],
   ['fibular',1.4,[[238,680],[252,726],[266,768],[264,836],[255,900],[266,946],[278,962]]],
   ['root',1.2,[[202,396],[212,430],[224,468],[232,500]]],['root',1.2,[[202,408],[208,440],[220,476],[232,500]]],
   ['toe',.8,[[246,938],[244,954],[241,966]]],['toe',.8,[[252,950],[252,968]]],['toe',.8,[[266,946],[262,956],[262,968]]],['toe',.8,[[266,946],[272,958],[272,967]]],
@@ -75,10 +74,10 @@ const NERVES=[
   ['face',.9,[[204,84],[216,96],[227,92],[232,74],[229,58]]],['face',.8,[[227,92],[220,90],[211,92]]],['face',.8,[[222,97],[214,102],[206,103]]],['face',.8,[[219,98],[216,109],[208,114]]],
   ['vagus',1.4,[[203,88],[210,122],[211,170],[214,220],[209,280],[212,320]]],['vagus',.9,[[211,196],[226,208],[240,232]]],['vagus',.9,[[210,270],[226,290],[238,308]]],
 ];
-// one nerve between each pair of ribs, curving round the chest, and more round the belly
-[34,46,55,61,66,69,70,69,68,68,70,72].forEach((x,i)=>{const y=184+i*13.4;NERVES.push(['rib',i<11?1.1:1.2,[[203,y],[200+x*.55,y-2],[200+x,y+13],[200+x*.86,y+27],[200+x*.55,y+33]]])});
+// nerves that curve round the chest and belly. There is one below every rib; six are enough to show the idea
+[40,56,66,70,68,70].forEach((x,i)=>{const y=190+i*27;NERVES.push(['rib',1.2,[[203,y],[200+x*.55,y-2],[200+x,y+13],[200+x*.86,y+27],[200+x*.55,y+33]]])});
 for(const [n,,p] of NERVES)if(['radial','ulnar','fibular','saphenous','femoral'].includes(n)&&!RT['nrv_'+n+'_l']){RT['nrv_'+n+'_l']=p;RT['nrv_'+n+'_r']=flip(p)}
-for(const i of [1,4,7,10]){const p=NERVES.filter(n=>n[0]==='rib')[i][2];RT['nrv_rib'+i+'_l']=p;RT['nrv_rib'+i+'_r']=flip(p)}
+for(const i of [0,2,4,5]){const p=NERVES.filter(n=>n[0]==='rib')[i][2];RT['nrv_rib'+i+'_l']=p;RT['nrv_rib'+i+'_r']=flip(p)}
 // signals on the extra branches (only in this look)
 const FLOWS=Object.keys(RT).filter(k=>/^nrv_(radial|ulnar|fibular|saphenous|femoral|rib)/.test(k)).map(r=>({s:'nervous',r,c:'#c9a8ff',n:k_n(r),v:k_n(r)>1?150:70,z:1,rev:/saph|ulnar/.test(r)?1:0,ph:(r.length*7+r.charCodeAt(r.length-3))%10/10,extra:1}));
 function k_n(r){return r.includes('rib')?1:3}
@@ -139,19 +138,7 @@ both('calf',(k,m)=>blob(k,'muscular',MUS,m([[232,744],[250,734],[270,742],[281,7
 
 // ---- nerves ----
 const NRV='#a48fdc';
-// side twigs along a nerve, kept only where they stay inside the body
-const inBody=([x,y])=>{let c=false;for(let i=0,j=SKIN.length-1;i<SKIN.length;j=i++){const [a,b]=SKIN[i],[d,e]=SKIN[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
-function twigs(p,gap,len){const s=sample(p,4),out=[];let side=1,n=0;for(let i=Math.round(gap/4);i<s.length-3;i+=Math.round(gap/4)){side=-side;n++;
-    const a=Math.atan2(s[i+2][1]-s[i-1][1],s[i+2][0]-s[i-1][0]),l=len*(.75+.25*((n*37)%5)/2),at=(q,t,d)=>[q[0]+Math.cos(a+side*t)*d,q[1]+Math.sin(a+side*t)*d];
-    const m=at(s[i],.75,l*.5),e=at(m,.4,l*.6),f=at(m,1.15,l*.42);
-    if(inBody(at(m,.4,l*.85)))out.push([s[i],m,e]);if(inBody(at(m,1.15,l*.65)))out.push([m,at(m,.95,l*.22),f])}
-  return out}
 const nerves=(ps,w,o)=>SH.push({g:'nervous',c:NRV,z:0,k:null,ps,t:ps.flat(),w,...o});
-both('nerve',(k,m)=>{const A=RT.nrv_hand_l,L=RT.nrv_foot_l,all=n=>NERVES.filter(x=>x[0]===n).map(x=>x[2]);
-  const main=[A,L,...['radial','ulnar','femoral','saphenous','fibular','thigh_skin'].flatMap(all)];
-  // arms and legs are separate shapes so line widths follow the age slider in each part
-  const arm=p=>p[p.length-1][0]>300,T=main.flatMap(p=>twigs(p,20,17)),rib=all('rib').flatMap(p=>twigs(p,24,9));
-  nerves(T.filter(arm).map(m),.6,{fine:1});nerves(T.filter(p=>!arm(p)).map(m),.6,{fine:1});nerves(rib.map(m),.5,{fine:1})});
 for(const [n,w,p] of NERVES)for(const q of [p,flip(p)])nerves([q],w,{fine:/toe|finger|face|neck/.test(n)?1:0});
 for(const r of ['nrv_hand_l','nrv_hand_r','nrv_foot_l','nrv_foot_r'])nerves([RT[r]],r.includes('foot')?2.4:1.9);
 // the cord itself ends near the waist; below it a bundle of roots runs on (the horse's tail)
@@ -164,9 +151,9 @@ both('brain',(k,m)=>blob('brain','nervous',NRV,m([[200,21],[206.7,16],[216,17],[
 // ---- blood ----
 const ART='#e2596b',VEN='#5f86d8';
 for(const [r,k] of [['ven_hand_l','veins_arm_l'],['ven_hand_r','veins_arm_r'],['ven_foot_l','veins_leg_l'],['ven_foot_r','veins_leg_r']])tube(k,'circulatory',VEN,2.8,RT[r]);
-['ven_head_l','ven_head_r','ven_kidney_l','ven_kidney_r'].forEach(r=>tube(null,'circulatory',VEN,2.4,RT[r]));
+for(const [r,k] of [['ven_head_l','jugular_l'],['ven_head_r','jugular_r'],['ven_kidney_l','veins_kidney_l'],['ven_kidney_r','veins_kidney_r']])tube(k,'circulatory',VEN,2.4,RT[r]);
 for(const [r,k] of [['art_hand_l','arteries_arm_l'],['art_hand_r','arteries_arm_r'],['art_foot_l','arteries_leg_l'],['art_foot_r','arteries_leg_r'],['art_head_l','carotid_l'],['art_head_r','carotid_r']])tube(k,'circulatory',ART,r.includes('head')?2.4:2.8,RT[r]);
-['art_kidney_l','art_kidney_r'].forEach(r=>tube(null,'circulatory',ART,2.4,RT[r]));
+for(const s of 'lr')tube('arteries_kidney_'+s,'circulatory',ART,2.4,RT['art_kidney_'+s]);
 tube('vena_cava_inferior','circulatory',VEN,9,[[194,268],[194,330],[195,386]]);
 tube('aorta','circulatory',ART,9,[[206,262],[206,330],[206,386]]);
 tube('vena_cava_superior','circulatory',VEN,9,[[194,196],[194,226]],{z:1});
@@ -244,5 +231,7 @@ function drawShape(x,s){const c=pal(s.c),f=s.f;x.lineJoin=x.lineCap='round';
   x.strokeStyle=GAP;x.lineWidth=1.6*f;x.stroke(s.path);x.fillStyle=g;x.fill(s.path);
   x.strokeStyle=c.line;x.lineWidth=.8*f;for(const l of s.lines)x.stroke(l)}
 function draw(x,[g,z],warp,fine){for(const s of SH)if(s.g===g&&s.z===z&&(fine||!s.fine)){prep(s,warp);drawShape(x,s)}}
-return {FLOWS,ORDER,NODES,outlines,routes,heat,draw};
+// one flat color per structure, for the 3D body in spin.js
+const COLORS={};for(const s of SH)if(s.k&&s.hit!==0)COLORS[s.k]??=s.c;
+return {COLORS,FLOWS,ORDER,NODES,outlines,routes,heat,draw};
 })();

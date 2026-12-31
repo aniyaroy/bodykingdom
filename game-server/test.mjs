@@ -62,6 +62,15 @@ try {
   x = await call("score", { id: d.id, score: 9 }, b.token); assert.equal(x.duels[0].theirs, 12); assert.equal(x.me.state.pts, 10);
   await call("score", { id: d.id, score: 15 }, b.token); x = await call("me", {}, a.token); assert.equal(x.me.state.pts, 420); assert.equal(x.duels[0].theirs, 9);
   assert.equal((await call("rename", { name: "Real Person" }, a.token)).s, 400); assert.equal((await call("rename", { name: "Cosmic Otter 42" }, a.token)).me.name, "Cosmic Otter 42");
+  // pictures: only codes from the list, friends see them, points stay as they were, and one made before signing in comes along
+  const look = "0".repeat(Object.keys(BKRULES.LOOK).length), pts = (await call("me", {}, a.token)).me.state.pts;
+  for (const bad of [undefined, 5, "", "<svg>", look + "0", "z" + look.slice(1), look.slice(1) + "-", [look]]) assert.equal((await call("look", { look: bad }, a.token)).s, 400);
+  assert.equal((await call("look", { look }, null)).s, 401);
+  x = await call("look", { look }, a.token); assert.equal(x.me.state.look, look); assert.equal(x.me.state.pts, pts);
+  assert.equal((await call("me", {}, b.token)).friends[0].look, look); assert.equal(x.friends[0].look, undefined);
+  x = await call("play", { events: [ev("organ", "", 0)] }, a.token); assert.equal(x.me.state.look, look);
+  const c = await call("login", { credential: await google("4"), invite: a.me.code, state: { pts: 0, look } }); assert.equal(c.me.state.look, look);
+  assert.equal((await call("me", {}, a.token)).asks[0].look, look); await call("leave", {}, c.token);
   // codes can't be guessed quickly, and that doesn't stop normal play
   let blocked = 0; for (let i = 0; i < 25; i++) if ((await call("friend", { code: "ZZZZZ" + i }, b.token)).s === 429) blocked++;
   assert.ok(blocked > 0); assert.equal((await call("me", {}, b.token)).s, 200);

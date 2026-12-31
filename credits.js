@@ -20,6 +20,7 @@ const SOURCES = [
   ['Horseshoe crab anatomy, Maryland DNR', 'https://dnr.maryland.gov/ccs/Pages/horseshoecrab-anatomy.aspx', 'Eyes, gills and legs of a horseshoe crab.', 'Used as a reference'],
   ['National Geographic', 'https://www.nationalgeographic.com/science/article/the-mantis-shrimp-has-the-worlds-fastest-punch', 'How fast a mantis shrimp punches, and how its spring works.', 'Used as a reference'],
   ['Nine things about seahorses, The Conversation', 'https://theconversation.com/nine-things-you-dont-know-about-seahorses-165650', 'Fins, eyes, tail and young of a seahorse.', 'Used as a reference'],
+  ['Space maps and heights in Ryan\'s Universe', 'universe/', 'Planet pictures and mountain heights from NASA, USGS and others. The full list, with every name and license, is at the end of the Logbook in the game. Some pictures are from <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> (colors adjusted).', 'Public domain and <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'],
   ['Hedgehog hibernation, Wildlife Online', 'https://www.wildlifeonline.me.uk/animals/article/european-hedgehog-hibernation', 'Heartbeat and body heat of a sleeping hedgehog.', 'Used as a reference'],
 ];
 const LIC = { 'CC0': ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'], 'CC-BY': ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'], 'CC-BY-SA': ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'] };

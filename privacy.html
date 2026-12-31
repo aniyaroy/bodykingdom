@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060c">
+<meta name="apple-mobile-web-app-title" content="Body Kingdom">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-48.png">
+<link rel="apple-touch-icon" href="img/icon-apple.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Body Kingdom privacy</title>
@@ -10,11 +16,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="info.css">
+<link rel="stylesheet" href="install.css">
 </head>
 <body>
 <header id="top" class="pn">
   <a class="brand" href="index.html"><b>Body Kingdom</b><small>Privacy</small></a>
-  <nav class="seg" aria-label="Help pages"><a href="index.html">Play</a><a href="help.html">Help</a><a href="story.html">Our story</a><a href="architecture.html">How it works</a><a href="credits.html">Credits</a></nav>
+  <nav class="seg" aria-label="Help pages"><a href="index.html">Play</a><a href="help.html">Help</a><a href="story.html">Our story</a><a href="architecture.html">How it works</a><a href="credits.html">Credits</a><a class="sat" href="universe/" aria-label="Ryan's Universe, a space game"><svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 37 12v20L20 42 3 32V12z"/><circle cx="20" cy="22" r="6.5"/><path d="M13.7 20.3C-1 28 8 30 21 25.2S38 13 25.9 19.3"/></svg><span>Ryan's Universe</span></a></nav>
 </header>
 <main class="priv"><div class="wrap" id="privacy">
 <h1>Privacy</h1>
@@ -28,19 +35,21 @@
 
 <section id="noaccount"><h2>Without an account</h2>
 <ul>
-<li>Your points, settings and solved games stay in your own browser. Clear the browser's data and they are gone.</li>
+<li>Your points, settings, solved games and progress in Ryan's Universe stay in your own browser. Clear the browser's data and they are gone.</li>
 <li><b>Worksheets:</b> what a student types in a classroom worksheet stays in that browser too. It is not sent to us or to the teacher, and we don't ask for a name. "Clear my answers" removes it.</li>
-<li><b>Ask the body:</b> what you type goes through our server to Claude, an AI made by Anthropic, which writes the answer. Our server doesn't save the question or who asked. It keeps the answer for up to 90 days so the next person gets it faster. Please don't type names or private things there.</li>
+<li>A copy of the pages and pictures is also kept on your device, so the game opens without internet. It holds nothing about you, and goes when you clear the browser's data or remove the app.</li>
+<li><b>Ask the body</b>, and the question box in <b>Ryan's Universe</b>: what you type goes through our server to Claude, an AI made by Anthropic, which writes the answer. Our server doesn't save the question or who asked. It keeps the answer for up to 90 days so the next person gets it faster. If you press "Report this answer", the question and the answer are saved for up to 90 days so we can check them, without your name or address. Please don't type names or private things there.</li>
 </ul></section>
 
 <section id="save"><h2>If you sign in</h2>
 <table class="keep"><thead><tr><th scope="col">What we save</th><th scope="col">Why</th><th scope="col">How long</th></tr></thead><tbody>
 <tr><th scope="row">An account number from Google</th><td>To know it is you. When you sign in, Google also sends us your basic account details, such as your email address. We use only the number and don't save the rest</td><td>Until you delete the account</td></tr>
 <tr><th scope="row">Player name and friend code, made up</th><td>So friends know who is who</td><td>Until you delete the account</td></tr>
+<tr><th scope="row">Your profile picture</th><td>So friends see it on your profile. It is put together from our drawings and is never a photo</td><td>Until you delete the account</td></tr>
 <tr><th scope="row">Points, streak and today's game counts</th><td>To show your level on every device</td><td>Until you delete the account</td></tr>
 <tr><th scope="row">Friends and challenges</th><td>To compare levels and play the same organs</td><td>Until you remove the friend or delete the account</td></tr>
 </tbody></table>
-<p>Two people become friends only when one has the other's code and the other says yes. Friends see the made-up name, points, streak and whether today's mystery was solved. There is no chat and no search for players.</p>
+<p>Two people become friends only when one has the other's code and the other says yes. Friends see the made-up name, profile picture, points, streak and whether today's mystery was solved. There is no chat and no search for players.</p>
 </section>
 
 <section id="parents"><h2>For parents</h2>
@@ -55,16 +64,17 @@
 <li><b>Cloudflare</b> runs our servers and player list, and counts visits.</li>
 <li><b>GitHub</b> holds the pages and pictures.</li>
 <li><b>Google</b> sends the lettering for the pages, and checks who you are if you sign in.</li>
-<li><b>Anthropic</b> answers questions typed into Ask the body.</li>
+<li><b>Anthropic</b> answers questions typed into Ask the body and Ryan's Universe.</li>
 </ul></section>
 
 <section id="contact"><h2>Contact</h2>
 <p>Body Kingdom is a family project. To ask something, or to see or delete what we have, contact:</p>
 <p><b>Gaurav Roy</b><br>Email: <a href="mailto:opengauravroy@gmail.com">opengauravroy@gmail.com</a><br>Phone: <a href="tel:+18025511753">802-551-1753</a><br>Mail: Gaurav Roy, c/o Saheli Bain, Strack Intermediate School, 18027-S Kuykendahl Rd, Klein, TX 77379</p>
 <p>The school only receives mail for us. It doesn't run this website.</p>
-<p>We will update this page when what we save changes. Last changed December 28, 2026.</p>
+<p>We will update this page when what we save changes. Last changed December 31, 2026.</p>
 </section>
 </div></main>
 <footer><div class="wrap"><span><a href="index.html">Back to the body</a></span><span><a href="credits.html">Credits</a></span></div></footer>
+<script src="install.js"></script>
 </body>
 </html>

@@ -46,7 +46,7 @@ function aim(v, now) { Object.assign(to, v); if (now || calm) Object.assign(cam,
 function reframe(now) { moved = false; if (!M) return; const hl = lit(); aim(hl.length ? near(hl.map(k => M.organs[k].box)) : whole(), now); }
 const lit = () => (st.scn || st.game ? st.hl : st.sel ? [st.sel] : []).filter(k => M.organs[k]);
 const w2s = (x, y) => [(x - cam.x) * cam.s + W / 2, (y - cam.y) * cam.s + H / 2], s2w = (x, y) => [(x - W / 2) / cam.s + cam.x, (y - H / 2) / cam.s + cam.y];
-const bar = () => document.documentElement.style.setProperty('--cmdh', $('#cmd').offsetHeight + 22 + 'px'); // the room the bottom bar takes
+const bar = () => document.documentElement.style.setProperty('--cmdh', $('#cmd').offsetHeight + 22 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb')) || 0) + 'px'); // the room the bottom bar takes
 function size() {
   document.documentElement.style.setProperty('--top', $('#top').getBoundingClientRect().bottom + 10 + 'px');
   bar();
@@ -199,13 +199,13 @@ function missions() { $('#missions').innerHTML = isOpen(key) ? '<button class="m
 const msOn = f => document.querySelectorAll('.ms').forEach(b => b.classList.toggle('on', f(b)));
 $('#missions').onclick = e => { const b = e.target.closest('.ms'); if (b) b.dataset.game ? startGame(b.dataset.game) : startGo(+b.dataset.i); };
 function startGo(i) { // i: a mission's number, or a mission made from a question
-  if (st.game) endGame(true); if (mic) micClose(true); skin(false); say(''); st.scn = typeof i === 'number' ? { ...A.go[i], ref: key + 'go' + i } : i; st.sel = null; st.step = 0; document.body.classList.add('scn'); document.body.classList.remove('dos-open'); msOn(b => b.dataset.i === String(i)); BKSOUND.play('start'); stop(); }
+  if (st.game) endGame(true); BKREPORT.on(i.ask); if (mic) micClose(true); skin(false); say(''); st.scn = typeof i === 'number' ? { ...A.go[i], ref: key + 'go' + i } : i; st.sel = null; st.step = 0; document.body.classList.add('scn'); document.body.classList.remove('dos-open'); msOn(b => b.dataset.i === String(i)); BKSOUND.play('start'); stop(); }
 function stop() {
   const g = st.scn, [n, t, hl, cell] = g.s[st.step], end = st.step === g.s.length - 1; st.hl = hl; $('#stMeta').textContent = `${g.n} · stop ${st.step + 1} of ${g.s.length}`; $('#stTitle').textContent = n; $('#stText').textContent = t; $('#stTok').innerHTML = ''; $('#stNext').hidden = false;
   $('#stDots').innerHTML = g.s.map((_, i) => `<i class="${i <= st.step ? 'on' : ''}"></i>`).join(''); $('#stBack').disabled = !st.step; $('#stNext').textContent = end ? 'Finish' : 'Next stop'; mark();
   if (cell) micOpen(cell, hl[0]); else if (mic) micClose(true); else micOpen.n = (micOpen.n || 0) + 1; reframe();
 }
-function endGo(quiet) { st.scn = null; st.hl = []; document.body.classList.remove('scn'); msOn(() => false); if (mic) micClose(true); mark(); card(); if (!quiet) reframe(); }
+function endGo(quiet) { BKREPORT.on(); st.scn = null; st.hl = []; document.body.classList.remove('scn'); msOn(() => false); if (mic) micClose(true); mark(); card(); if (!quiet) reframe(); }
 $('#stNext').onclick = () => { if (st.game) return gameNext(); if (st.step < st.scn.s.length - 1) { st.step++; stop(); } else { BKSOUND.play('done'); BKGAME.event('mission', st.scn.ref); endGo(); } };
 $('#stBack').onclick = () => { if (st.step) { st.step--; stop(); } };
 $('#stClose').onclick = () => (st.game ? endGame() : endGo());
@@ -289,7 +289,7 @@ async function askAnimal(q) {
     else if (!x.ok || !x.steps?.length) say(x.reply || `Ask about something that happens in the ${nick()}.`);
     else {
       const s = x.steps.slice(0, 8).map(p => { const hl = (p.hl || []).filter(o => M.organs[o] && A.o[o]).slice(0, 4), c = p.cell && hl.map(o => [o, A.o[o].c]).find(v => v[1]); return [String(p.t || '').slice(0, 40), String(p.x || '').slice(0, 400), c ? [c[0], ...hl.filter(o => o !== c[0])] : hl, c?.[1]]; });
-      $('#q').value = ''; startGo({ n: String(x.name || 'Your question').slice(0, 28), s, ref: 'ai' }); if (x.reply) say(x.reply);
+      $('#q').value = ''; startGo({ n: String(x.name || 'Your question').slice(0, 28), s, ref: 'ai', ask: { q, animal: k, text: [x.reply, ...s.map(p => p[0] + ': ' + p[1])].join('\n') } }); if (x.reply) say(x.reply);
     }
   } catch { if (k === key) askLocal(q); } finally { busy = false; b.disabled = false; b.textContent = old; }
 }

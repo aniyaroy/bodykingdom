@@ -1,6 +1,5 @@
 import numpy as np, json, cv2
 from PIL import Image
-M=np.load('/home/user/work/meshes.npy',allow_pickle=True).item()
 S=560.0; SC=2  # svg units -> px
 W,H=400*SC,980*SC
 GROUPS={
@@ -19,9 +18,10 @@ GROUPS={
 }
 L=np.array([-0.45,0.55,0.70]); L/=np.linalg.norm(L)
 rng=np.random.default_rng(1)
-def render(keys):
-    zb=np.full(H*W,-9.0); val=np.zeros((H*W,3),np.float32)
-    for k in keys:
+# with owner, also returns which key shows at each pixel (its place in keys, or -1)
+def render(keys,M,owner=False):
+    own=np.full(H*W,-1); zb=np.full(H*W,-9.0); val=np.zeros((H*W,3),np.float32)
+    for ki,k in enumerate(keys):
         v,t=M[k]
         # vertex normals
         fn=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]])
@@ -48,7 +48,7 @@ def render(keys):
         idx=idx[last]; Z=Z[last]; N=N[last]
         upd=Z>zb[idx]
         idx=idx[upd]; Z=Z[upd]; N=N[upd]
-        zb[idx]=Z
+        zb[idx]=Z; own[idx]=ki
         dif=np.clip(N@L,0,1)*0.75+0.25
         rim=np.clip(1-np.abs(N[:,2]),0,1)**1.6
         h=(L+np.array([0,0,1])); h/=np.linalg.norm(h)
@@ -65,10 +65,13 @@ def render(keys):
         img[holes]=blur[holes]
     img=cv2.medianBlur(img,3)
     rgba=np.dstack([img,cv2.GaussianBlur(cov2,(3,3),0)])
-    return rgba
-import os; os.makedirs('/home/user/bk2/img',exist_ok=True)
-for g,keys in GROUPS.items():
-    im=render(keys)
-    Image.fromarray(im,'RGBA').save(f'/home/user/bk2/img/{g}.webp',quality=82,method=6)
-    print(g, os.path.getsize(f'/home/user/bk2/img/{g}.webp')//1024,'KB')
-json.dump(GROUPS,open('/home/user/work/groups.json','w'))
+    return (rgba,own.reshape(H,W)) if owner else rgba
+if __name__=='__main__':
+    M=np.load('/home/user/work/meshes.npy',allow_pickle=True).item()
+    import os; os.makedirs('/home/user/bk2/img',exist_ok=True)
+    for g,keys in GROUPS.items():
+        if g=='circulatory': continue # vessels.py draws this one
+        im=render(keys,M)
+        Image.fromarray(im,'RGBA').save(f'/home/user/bk2/img/{g}.webp',quality=82,method=6)
+        print(g, os.path.getsize(f'/home/user/bk2/img/{g}.webp')//1024,'KB')
+    json.dump(GROUPS,open('/home/user/work/groups.json','w'))

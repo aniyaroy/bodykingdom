@@ -2,7 +2,13 @@
 <html lang="en" data-skin="nebula" data-mode="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060c">
+<meta name="apple-mobile-web-app-title" content="Body Kingdom">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-48.png">
+<link rel="apple-touch-icon" href="img/icon-apple.png">
 <!-- Only code from this site, Google sign-in and Cloudflare's visitor counter may run, and data may only go to the servers listed here. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://body-kingdom-game.bodykingdom.workers.dev https://body-kingdom-ask.bodykingdom.workers.dev https://accounts.google.com/gsi/ https://cloudflareinsights.com; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -160,6 +166,16 @@ html[data-skin=atlas] .ms{font-size:16px;font-style:italic;letter-spacing:0}
 html[data-skin=vital] .ms{font-weight:500;letter-spacing:.03em;font-size:12px}
 .ms:hover{border-color:var(--line2)}
 .ms.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+body:not(.rail-on) #rail{display:none}
+.ms.systems{border-color:var(--ink)}.ms.systems.open{background:var(--ink);color:var(--bg,#05070f)}
+#sysHint{display:none;position:fixed;left:max(22px,calc(50% - 370px));bottom:calc(var(--cmdh,140px) - 6px);padding:9px 13px;border:0;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);font:600 13px/1.2 var(--f-body);white-space:nowrap;z-index:3}
+body.sys-hint #spin{bottom:calc(var(--cmdh,140px) + 44px)}
+#sysHint::after{content:"";position:absolute;left:26px;top:100%;border:8px solid transparent;border-top-color:var(--accent);border-bottom:0}
+body.sys-hint:not(.scn):not(.quest):not(.mic) #sysHint{display:block}
+/* the arrow on the edge of the list tucks it away and brings it back */
+#railX{position:fixed;z-index:3;left:0;top:50%;width:26px;height:64px;margin:-32px 0 0 var(--sl,0px);padding:0;display:grid;place-items:center;border:1px solid var(--line2);border-left:0;border-radius:0 8px 8px 0;background:var(--panel-solid);color:var(--ink)}
+#railX:hover{color:var(--accent);border-color:var(--accent)}#railX svg{width:16px;height:16px;transform:scaleX(-1)}
+body.rail-on #railX{left:241px}body.rail-on #railX svg{transform:none}
 .ms svg{width:15px;height:15px}
 form.ask{display:flex;gap:8px}
 form.ask input{flex:1;height:44px;border:1px solid var(--line2);background:var(--panel-solid);border-radius:var(--r);padding:0 14px;font-size:16px}
@@ -210,6 +226,14 @@ body.scn #feed,body.web #feed{display:none}
 .ev b{display:block;font:600 12px/1.2 var(--f-head);text-transform:var(--head-case);letter-spacing:.06em;margin-bottom:2px}
 @keyframes evin{from{opacity:0;transform:translateX(12px)}}
 
+/* spin control: beside the feet, above the command bar */
+#spin{position:fixed;left:max(252px,calc(50% - 380px));bottom:var(--cmdh,140px);display:flex;gap:6px;z-index:1}
+#spin button{height:38px;min-width:42px;display:grid;place-items:center;padding:0 12px;border:1px solid var(--line2);background:var(--panel-solid);border-radius:var(--r);font:600 13px/1 var(--f-head);text-transform:var(--head-case);letter-spacing:.06em;white-space:nowrap}
+#spin button[data-turn]{padding:0}#spin button:hover{border-color:var(--accent);color:var(--accent)}
+#spin svg{width:22px;height:22px}#spinFlip{min-width:118px!important}#spin.busy #spinFlip{color:var(--mute)}
+body.nospin #spin{display:none}
+@media (max-width:860px){#spin{left:8px;right:8px;bottom:calc(var(--cmdh,130px) + 64px);justify-content:space-between;pointer-events:none}#spin button{pointer-events:auto;height:40px}#spin #spinFlip{order:3;min-width:0!important;padding:0 10px;font-size:12px}#spin [data-turn="1"]{margin-right:auto}body.dos-open #spin{display:none}}
+
 /* zoom + mini */
 #zoom{right:12px;bottom:12px;display:flex;flex-direction:column;padding:4px;gap:4px}
 #zoom button{width:40px;height:40px;border:1px solid var(--line);background:transparent;border-radius:var(--r);display:grid;place-items:center}
@@ -233,11 +257,11 @@ body.scn #feed,body.web #feed{display:none}
 #simpleBtn{height:32px;padding:0 7px}#simpleBtn span{display:none}.ctl{margin-left:auto;gap:5px}.seg a{padding:0 9px;height:30px;font-size:11px}.seg button{padding:0 7px;height:30px;min-width:30px;font-size:10.5px}
 #rail{left:8px;right:8px;top:auto;bottom:calc(var(--cmdh,130px) - 8px);width:auto;max-height:none;flex-direction:row;align-items:center;padding:5px;gap:6px}
 #sys{flex-direction:row;overflow-x:auto;scrollbar-width:none}#sys::-webkit-scrollbar{display:none}
-.sy{grid-template-columns:34px}.sy .nm,.sy .eye,.sy .flag,#rail .row,.note{display:none}
+.sy{grid-template-columns:auto;justify-items:center;gap:2px;flex:none;padding:3px 5px}.sy .nm{display:block;padding:0}.sy .nm b{font-size:10.5px;letter-spacing:.02em}.sy .nm small,.sy .eye,.sy .flag,#rail .row,.note{display:none}
 #webBtn{flex:none;width:44px}#webBtn span{display:none}
 #cmd{left:8px;right:8px;bottom:8px;width:auto;transform:none;padding:7px;gap:6px}
 .missions{scrollbar-width:none}.missions::-webkit-scrollbar{display:none}.ms{height:34px;padding:0 10px;font-size:12px}
-#dos{display:none;top:auto;bottom:calc(var(--cmdh,130px) + 50px);left:8px;right:8px;width:auto;max-height:36vh;padding:12px 14px;gap:9px}
+#dos{display:none;top:auto;bottom:calc(var(--cmdh,130px) + 64px);left:8px;right:8px;width:auto;max-height:36vh;padding:12px 14px;gap:9px}
 body.dos-open #dos{display:flex}#dos h2{font-size:22px;padding-right:34px}#dos p{font-size:13px}
 .dosX{display:flex!important}
 #story{left:8px;right:8px;width:auto;transform:none;bottom:calc(var(--cmdh,130px) - 8px);padding:10px 12px 9px;gap:6px}
@@ -298,6 +322,10 @@ body.mic #micbar{display:flex}body.mic #age,body.mic #feed,body.mic #mini,body.m
 @media (max-width:1180px){#micbar{left:calc(50% - 25px);width:calc(100% - 570px);gap:8px}#micbar .agei{display:none}}
 @media (max-width:860px){#micbar{left:8px;right:8px;width:auto;transform:none;padding:7px 9px;gap:8px}#micbar .agei{display:block}.micn b{font-size:15px}.mics{width:76px}.mics span{font-size:11px}#micbar .btn{font-size:11px;padding:0 8px}}
 body.dos-none #dos{display:none!important}
+/* with the list of body systems closed, the rest uses its space */
+@media (min-width:861px) and (max-width:1180px){body:not(.rail-on) #cmd{left:12px}body:not(.rail-on) #spin{left:12px!important}#sysHint{left:22px}body:not(.rail-on) #story{left:50%}}
+@media (min-width:861px){body:not(.rail-on) #spin{left:max(12px,calc(50% - 380px))}}
+@media (max-width:860px){#railX,body.scn #railX{display:none}body.rail-on:not(.scn) #railX{display:grid;left:50%;top:auto;bottom:calc(var(--cmdh,130px) + 63px);width:64px;height:30px;margin:0 0 0 -32px;border:1px solid var(--line2);border-bottom:0;border-radius:8px 8px 0 0}body.rail-on #railX svg{transform:rotate(-90deg)}body.dos-open.rail-on:not(.scn) #railX{display:none}body.sys-card #dos{max-height:23vh}#sysHint{left:16px;bottom:calc(var(--cmdh,130px) - 8px)}body:not(.rail-on) #spin{bottom:calc(var(--cmdh,130px) - 8px)}body.sys-hint:not(.rail-on) #spin{bottom:calc(var(--cmdh,130px) + 38px)}body:not(.rail-on) #dos{bottom:calc(var(--cmdh,130px) - 8px)}}
 
 /* in the guessing games the card sits on the right, so it never covers the body (app.js: gameSide) */
 @media (min-width:600px){
@@ -315,18 +343,19 @@ body.quest #story .nav{margin-top:0}
 }
 /* beside a worksheet (index.html?class): only what a lesson needs */
 [data-class] :is(#lvl,#helpBtn,.place,.vitals,.ms.daily,.ms.organs,.ms.quest,form.ask,.clock){display:none!important}
-[data-class] #top .ctl{margin-left:auto}[data-class] :is(#mini,.ms.room){display:none!important}
-@media (min-width:861px){[data-class] #cmd{left:250px;right:76px;width:auto;transform:none}[data-class] #story{left:250px;right:76px;width:auto;max-width:640px;margin:0 auto;transform:none}}
+[data-class] #top .ctl{margin-left:auto}[data-class] :is(#mini,.ms.room,#inst){display:none!important}
+@media (min-width:861px){[data-class] #cmd{left:250px;right:76px;width:auto;transform:none}[data-class] #story{left:250px;right:76px;width:auto;max-width:640px;margin:0 auto;transform:none}[data-class] body:not(.rail-on) :is(#cmd,#story){left:12px}}
 /* small screens have no room for Class in the top bar, so it moves to the row of missions */
 .ms.room{display:none;text-decoration:none;color:inherit}
 @media (max-width:1180px){.place a[href="classroom.html"]{display:none}.ms.room{display:flex}}
 </style>
 <link rel="stylesheet" href="game.css">
 <link rel="stylesheet" href="sound.css">
+<link rel="stylesheet" href="install.css">
 </head>
 <body>
 <div id="load"><div><b>Body Kingdom</b><u><i id="bar"></i></u><small id="loadTxt">Loading anatomy…</small></div></div>
-<canvas id="map" aria-label="Map of the human body. Drag to move, scroll to zoom, click an organ for details."></canvas>
+<canvas id="map" aria-label="Map of the human body. Drag sideways to spin it, scroll to zoom, click an organ for details."></canvas>
 <div id="labels"></div>
 
 <header id="top" class="pn">
@@ -352,6 +381,7 @@ body.quest #story .nav{margin-top:0}
   <button id="webBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="M7 6.5h10M6 8l5 9M18 8l-5 9"/></svg><span>Show connections</span></button>
 </nav>
 
+<button id="railX" aria-controls="rail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
 <section id="age" class="pn" aria-label="Age of the body"></section>
 
 <section id="micbar" class="pn" aria-label="Tissue and cell view"></section>
@@ -369,6 +399,7 @@ body.quest #story .nav{margin-top:0}
   <div class="nav"><button class="btn" id="stBack">Back</button><div class="dots" id="stDots"></div><button class="btn" id="stAuto" aria-pressed="false">Auto</button><button class="btn" id="stHelp" hidden>Give me choices</button><button class="btn pri" id="stNext">Next stop</button></div>
 </section>
 
+<button id="sysHint">Click here to see the body systems</button>
 <section id="cmd" class="pn" aria-label="Missions and questions">
   <div class="missions" id="missions"></div>
   <form class="ask" id="ask"><input id="q" name="q" type="text" autocomplete="off" placeholder="Ask the body" aria-label="Ask the body a question"><button type="submit">Ask</button></form>
@@ -379,6 +410,11 @@ body.quest #story .nav{margin-top:0}
   <button id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
   <button id="zfit" aria-label="Show whole body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 </div>
+<div id="spin" role="group" aria-label="Spin the body">
+  <button data-turn="-1" aria-label="Spin left" title="Spin left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 2.8-3.6 5-8 5-1 0-2-.1-3-.3M4 10c0-2.8 3.6-5 8-5s8 2.2 8 5M4 10c0 1.300.8 2.500 2.200 3.400M9.500 11.500 6.200 13.800l2.600 3"/></svg></button>
+  <button id="spinFlip">See the back</button>
+  <button data-turn="1" aria-label="Spin right" title="Spin right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10c0 2.8 3.6 5 8 5 1 0 2-.1 3-.3M20 10c0-2.8-3.6-5-8-5s-8 2.2-8 5M20 10c0 1.300-.8 2.500-2.200 3.400M14.500 11.500l3.300 2.300-2.600 3"/></svg></button>
+</div>
 <canvas id="mini" aria-label="Mini map: click to jump"></canvas>
 <div id="tip"></div>
 <script src="sound.js"></script>
@@ -387,7 +423,11 @@ body.quest #story .nav{margin-top:0}
 <script src="organ-mysteries.js"></script>
 <script src="game-rules.js"></script>
 <script src="animals.js"></script>
+<script src="avatar.js"></script>
+<script src="ask-report.js"></script>
 <script src="game.js"></script>
+<script src="spin.js"></script>
 <script src="app.js"></script>
+<script src="install.js"></script>
 </body>
 </html>

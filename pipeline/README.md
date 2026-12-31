@@ -8,6 +8,7 @@ Source: npm package `open-anatomy-3d` 0.1.0 (models/anatomy-male.glb), CC BY 4.0
 3. `render.py` -> img/<system>.webp (R=diffuse, G=rim, B=specular, A=coverage; tinted in the browser)
 4. `outlines.py` -> outlines.json (front-view 2D outlines for clicking)
 5. `routes.py` then `routes2.py` -> routes (vessel centerlines by skeletonizing masks, plus hand-placed routes)
+   Then `separate.py` moves each arm and leg artery beside its vein, `spin/bake.mjs` writes `vessels.json` (see below), and `vessels.py vessels.json` draws `img/circulatory.webp` and `img/veins.webp` with only the main vessels, and their click outlines in `data.json`. Edit `MAIN` in `spin/bake.mjs` to add or drop a vessel
 6. `micro/bake.mjs` -> img/micro/ (tissue and cell close-ups, original 3D scenes in `micro/scenes.mjs`, not from BodyParts3D). `micro/heroes.mjs` picks the cell that is cut open in each close-up and places its organelles (`micro/organelles.glsl`). `at` and `close` there must match `at` and `cl` in `MICRO` in app.js. `VIEW=cells` bakes only the close-ups
 World units: 400 x 980, x = 200 + X*560, y = 970 - Y*560 (metres, front view, +Z toward viewer).
 
@@ -29,3 +30,7 @@ python3 bake.py ant airtube                     # only these
 ```
 
 To change an animal, edit its drawing and bake it, and edit its words in the `inside-*.js` files. Every drawn part needs a question (`q`) and three clues (`m`) for the games.
+
+## The body that spins
+
+`spin/bake.mjs` turns the same `anatomy-male.glb` into `spin-body.bin` (under 1 MB): fewer triangles, in the units of the flat map, plus a depth for every route in `data.json`. Run it again after changing `data.json`. The model has no nerves below the head and only the top of the spinal cord, so the spinal cord, the nerves and the lymph nodes are added by the script and are approximate.

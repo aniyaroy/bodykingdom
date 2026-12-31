@@ -15,7 +15,7 @@ const DOK = {
 const WORKSHEETS = [
 // ================= DOK 1 =================
 { id: 'd1-systems', dok: 1, n: 'Who does what?', teks: ['7.13A'], min: 25, about: 'Match the 11 body systems to their jobs.', start: ['Open the body', { home: 1 }],
-  how: 'Click a name in the list of body systems. A card opens with its job and a "Did you know?" fact.',
+  how: 'Click a name in the list of body systems. If the list is closed, press "Body systems" first. A card opens with its job and a "Did you know?" fact.',
   parts: [{ h: 'Match', q: [
     { t: 'match', letters: 1, q: 'Write the letter of the job that fits each system.', items: ['Circulatory', 'Respiratory', 'Digestive', 'Nervous', 'Endocrine', 'Immune', 'Urinary', 'Skeletal', 'Muscular', 'Integumentary', 'Reproductive'],
       opts: ['Pulls on bones to move you', 'Finds and destroys germs', 'Pulls in oxygen and pushes out carbon dioxide', 'Holds you up and protects organs', 'Delivers oxygen, food and hormones to every cell', 'Filters the blood and makes urine', 'Sends fast electrical signals', 'Makes the cells that allow new life', 'Breaks food into nutrients', 'Protects you, senses touch and controls temperature', 'Releases hormones, slow messages in the blood'] },
@@ -29,7 +29,7 @@ const WORKSHEETS = [
   ] }] },
 
 { id: 'd1-organs', dok: 1, n: 'Organ fact hunt', teks: ['7.13A'], min: 25, about: 'Click organs on the body and record what their cards say.', start: ['Open the body', { home: 1 }],
-  how: 'Click an organ on the body. Its card shows its system at the top and its numbers below. If something is in the way, zoom in, or switch a system off with the eye button.',
+  how: 'Click an organ on the body. Its card shows its system at the top and its numbers below. If something is in the way, zoom in, or switch a system off with the eye button in the "Body systems" list.',
   parts: [{ h: 'Fill in the chart', q: [
     { t: 'table', q: 'Find each organ and complete the row.', cols: ['Organ', 'Its system', 'Number to find', 'Your answer'], rows: [
       ['Heart', '', 'Beats per day', ''], ['Lungs', '', 'Tiny air sacs', ''], ['Brain', '', 'Nerve cells', ''], ['Small intestine', '', 'Length', ''], ['Stomach', '', 'How long food stays', ''], ['Bladder', '', 'How much it holds', ''], ['Skull', '', 'Bones', '']] },
@@ -81,7 +81,7 @@ const WORKSHEETS = [
 
 // ================= DOK 2 =================
 { id: 'd2-partners', dok: 2, n: 'Systems are partners', teks: ['7.13A'], min: 35, about: 'Use the connections map to explain how systems trade with each other.', start: ['Show connections', { web: 'circulatory' }],
-  how: 'Press "Show connections", then tap a system. The card lists its partners and what passes between them.',
+  how: 'Press "Show connections" in the "Body systems" list, then tap a system. The card lists its partners and what passes between them.',
   parts: [{ h: 'Explain the trades', q: [
     { t: 'table', long: 1, q: 'For each pair, write what passes between them and why the body needs it.', cols: ['Partners', 'What passes between them', 'Why the body needs it'], rows: [['Respiratory and circulatory', '', ''], ['Digestive and circulatory', '', ''], ['Nervous and muscular', '', ''], ['Skeletal and circulatory', '', '']] },
     { t: 'match', q: 'Is each partner mostly adding something to the blood, or taking something out of it?', items: ['Digestive', 'Urinary', 'Endocrine', 'Skeletal', 'Muscular', 'Integumentary'], opts: ['Adds to the blood', 'Takes from the blood'], go: ['Circulatory', { web: 'circulatory' }] },
@@ -178,7 +178,7 @@ const WORKSHEETS = [
   ] }] },
 
 { id: 'd3-failure', dok: 3, n: 'When one system fails', teks: ['7.13A', '7.2A', '7.3A', '7.3C', '7.5D'], min: 50, about: 'Trace how trouble in one system spreads through the connections map.', start: ['Show connections', { web: 1 }],
-  how: 'Tap a system on the connections map. Its card lists every partner and what passes between them.',
+  how: 'Press "Show connections" in the "Body systems" list, then tap a system on the map. Its card lists every partner and what passes between them.',
   parts: [{ h: 'Collect your evidence', q: [
     { t: 'table', q: 'Count the partners of each system, and write down the exchange you think matters most.', cols: ['System', 'Number of partners', 'Most important exchange'], rows: [['Circulatory', '', ''], ['Nervous', '', ''], ['Endocrine', '', ''], ['Respiratory', '', ''], ['Urinary', '', ''], ['Skeletal', '', '']] },
   ] }, { h: 'Analysis questions', q: [

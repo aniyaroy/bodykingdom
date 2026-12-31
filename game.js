@@ -9,7 +9,10 @@
 'use strict'; // keeps functions such as open() inside this block, so they don't replace the browser's window.open that Google sign-in needs
 {
 const R = BKRULES, meta = n => (document.querySelector(`meta[name="${n}"]`)?.content || '').trim();
-const API = meta('bk-game'), GOOGLE = meta('bk-google'), DEMO = API === 'demo', SOCIAL = !!API;
+// Inside the phone apps there are no accounts: Google's rules for kids' apps say no to Google sign-in. The app opens index.html?app=android. The iPhone app sets bkApp itself.
+let inApp = /[?&]app=android\b/.test(location.search) || document.referrer.startsWith('android-app://org.bodykingdom.app');
+try { if (inApp) sessionStorage.setItem('bkApp', '1'); else inApp = sessionStorage.getItem('bkApp') === '1'; } catch (e) {}
+const API = inApp ? '' : meta('bk-game'), GOOGLE = meta('bk-google'), DEMO = API === 'demo', SOCIAL = !!API;
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const num = n => Math.round(n).toLocaleString('en-US'), plural = (n, w) => `${num(n)} ${w}${n === 1 ? '' : 's'}`;
 const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
@@ -53,7 +56,7 @@ function chip() {
   const b = document.getElementById('lvl'), t = toNext(G.state.pts), a = ANIMALS[t.l - 1]; if (!b) return;
   b.innerHTML = `${hex(t.l - 1)}<span><b>Level <em>${t.l}</em></b><small>${esc(a.n)}</small><u style="--p:${t.part * 100}%"></u></span>`;
   b.setAttribute('aria-label', `Level ${t.l}, ${a.n}, ${num(G.state.pts)} points. Open your journey.`);
-  b.classList.toggle('ping', !!(G.token && G.all && (G.all.asks.length || G.all.duels.some(d => d.mine === null))));
+  b.classList.toggle('ping', !!(SOCIAL && G.token && G.all && (G.all.asks.length || G.all.duels.some(d => d.mine === null))));
 }
 
 // ---------- level up ----------
@@ -82,12 +85,23 @@ async function call(name, body = {}) {
 }
 function take(x) { // the server's numbers win, plus whatever has not been sent yet
   if (!x?.me) return;
-  G.all = x; G.state = x.me.state; for (const e of G.queue) R.apply(G.state, e, e.day);
+  const mine = lookOf(G.state); if (mine && !lookOf(x.me.state)) G.lookNew = 1; // a picture made here that the server does not have yet
+  G.all = x; G.state = x.me.state; if (mine && G.lookNew) G.state.look = mine; for (const e of G.queue) R.apply(G.state, e, e.day);
   R.roll(G.state, today()); save(); chip();
+}
+// Pictures (see avatar.js) sit next to the points in the player's state, so they need no sign-in and come along at the first one.
+const lookOf = p => (R.lookOk(p?.look) ? p.look : '');
+// G.lookNew: the server still needs it. If sending fails, the picture is safe in this browser and the next visit tries again.
+function sendLook() {
+  const look = lookOf(G.state); if (!SOCIAL || !G.token || !look || !G.lookNew) return;
+  line = line.then(async () => {
+    try { await flush(); const x = await call('look', { look }); if (lookOf(G.state) === look) delete G.lookNew; take(x); if (!mk) draw(); }
+    catch (e) { if (e.status === 401) signedOut(); }
+  });
 }
 let sending = null;
 function flush() {
-  if (!G.token || !G.queue.length) return Promise.resolve();
+  if (!SOCIAL || !G.token || !G.queue.length) return Promise.resolve();
   return sending ||= (async () => {
     const n = Math.min(60, G.queue.length);
     try { const x = await call('play', { events: G.queue.slice(0, n) }); G.queue.splice(0, n); take(x); }
@@ -104,16 +118,17 @@ async function send(name, body, done) {
   catch (e) { if (e.status === 401 && name !== 'login') signedOut(); message = e.status || DEMO ? e.message : 'The game server cannot be reached. Try again in a moment.'; }
   draw();
 }
-const refresh = () => G.token && act('me');
+const refresh = () => SOCIAL && G.token && act('me');
 
 // ---------- the preview's made-up friends ----------
 function demo(name, b) {
-  const day = today(), wk = R.weekOf(day), D = G.demo ||= { name: R.makeName(), code: 'K7RX4M', friends: [
-    { id: 2, name: 'Lunar Panther 58', pts: 3010, wk, wkPts: 640, streak: 9, last: day }, { id: 3, name: 'Sneaky Toucan 24', pts: 610, wk, wkPts: 210, streak: 2, last: day - 1 }, { id: 4, name: 'Cosmic Narwhal 77', pts: 11800, wk, wkPts: 455, streak: 31, last: day }],
-    asks: [{ id: 5, name: 'Turbo Penguin 31' }], duels: [{ id: 1, with: 3, name: 'Sneaky Toucan 24', seed: 4821, byMe: false, mine: null, played: true, their: 9 }], n: 2 };
+  const day = today(), wk = R.weekOf(day), D = G.demo ||= { name: R.makeName(), code: 'K7RX4M', friends: [ // the letters and digits in look are a picture, see avatar.js
+    { id: 2, name: 'Lunar Panther 58', pts: 3010, wk, wkPts: 640, streak: 9, last: day, look: '6080b90710004' }, { id: 3, name: 'Sneaky Toucan 24', pts: 610, wk, wkPts: 210, streak: 2, last: day - 1, look: '11a4243300012' }, { id: 4, name: 'Cosmic Narwhal 77', pts: 11800, wk, wkPts: 455, streak: 31, last: day, look: '4659z10005009' }],
+    asks: [{ id: 5, name: 'Turbo Penguin 31', look: '2341800d33801' }], duels: [{ id: 1, with: 3, name: 'Sneaky Toucan 24', seed: 4821, byMe: false, mine: null, played: true, their: 9 }], n: 2 };
   const no = t => { throw new Error(t); };
   if (name === 'login') { D.in = 1; }
   if (name === 'rename') D.name = b.name;
+  if (name === 'look') G.state.look = b.look;
   if (name === 'friend') no('This preview only has made-up friends. Real codes work once the game server is on.');
   if (name === 'answer') { const f = D.asks.find(f => f.id === b.id); D.asks = D.asks.filter(x => x !== f); if (b.yes && f) D.friends.push({ ...f, pts: 1430, wk, wkPts: 180, streak: 4, last: day }); }
   if (name === 'unfriend') { D.friends = D.friends.filter(f => f.id !== b.id); D.duels = D.duels.filter(d => d.with !== b.id); }
@@ -134,7 +149,7 @@ let box = null, tab = 'journey', pickL = 1, who = null, opener = null, sure = fa
 const TABS = () => [['journey', 'Journey'], ...(SOCIAL ? [['friends', 'Friends']] : []), ['you', SOCIAL ? 'You' : 'Points']];
 function open(t = 'journey') {
   if (!window.BKMAP) { location.href = 'index.html#journey'; return; } // on animal.html the journey opens on the main page
-  opener ||= document.activeElement; tab = t; pickL = level(); who = null; sure = false; nm = null; message = '';
+  opener ||= document.activeElement; tab = t; pickL = level(); who = null; sure = false; nm = null; message = ''; stopMake();
   if (!box) {
     box = document.createElement('section'); box.id = 'game'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Your journey and friends'); document.body.append(box);
     box.addEventListener('click', click); box.addEventListener('submit', submit);
@@ -144,15 +159,16 @@ function open(t = 'journey') {
   }
   box.classList.add('show'); document.body.classList.add('gaming'); draw(); box.querySelector('.gx').focus(); if (tab === 'journey') toMe(); refresh();
 }
-function close() { box?.classList.remove('show'); document.body.classList.remove('gaming'); opener?.focus?.(); opener = null; if (level() > G.seen) hold(held); }
+function close() { stopMake(); box?.classList.remove('show'); document.body.classList.remove('gaming'); opener?.focus?.(); opener = null; if (level() > G.seen) hold(held); }
 function draw() {
   if (!box?.classList.contains('show')) return;
   const t = toNext(G.state.pts), n = G.all ? G.all.asks.length + G.all.duels.filter(d => d.mine === null).length : 0;
-  const keep = box.querySelector('.gtrail')?.scrollTop;
+  const keep = box.querySelector('.gtrail')?.scrollTop, keepMk = box.querySelector('.gopts')?.scrollTop;
   box.innerHTML = `<header class="gtop"><nav class="seg" aria-label="Pages">${TABS().map(([k, l]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${l}${k === 'friends' && n && G.token ? `<em>${n}</em>` : ''}</button>`).join('')}</nav>
    <div class="gsum">${hex(t.l - 1)}<div><b>Level ${t.l} · ${esc(ANIMALS[t.l - 1].n)}</b><u style="--p:${t.part * 100}%"></u><small>${plural(G.state.pts, 'point')}${t.left ? ` · ${num(t.left)} more to ${esc(ANIMALS[t.l].n)}` : ' · you made it to the top'}</small></div></div>
-   <button class="gx btn" data-a="close">Back to the body</button></header><div class="gbody ${tab}">${{ journey, friends, you }[tab]()}</div>`;
+   <button class="gx btn" data-a="close">Back to the body</button></header><div class="gbody ${tab}${mk ? ' making' : ''}">${{ journey, friends, you }[tab]()}</div>`;
   if (tab === 'journey') { trail(); if (keep) box.querySelector('.gtrail').scrollTop = keep; }
+  if (mk) { tick(); if (keepMk) box.querySelector('.gopts').scrollTop = keepMk; }
   if (box.querySelector('#gsi')) googleButton();
 }
 function hero(i, extra) { return `<article class="ghero"><img src="${pic(i)}" style="object-position:${ANIMALS[i].x ?? 50}% 45%" alt="${esc(ANIMALS[i].n)}">${extra}</article>`; }
@@ -188,26 +204,27 @@ const toMe = () => { const t = box.querySelector('.gtrail'), n = box.querySelect
 
 // ---- friends ----
 const inviteCode = () => (location.hash.match(/^#friend-([A-Za-z0-9]{6})$/) || [])[1] || '';
+const face = (p, i) => (lookOf(p) ? `<i class="gface">${BKAVATAR.svg(p.look, 'face')}${hex(i)}</i>` : hex(i)); // the picture with the animal on its corner
 function signIn() {
   return hero(level() - 1, `<div class="gcap"><span class="hd">Play with friends</span><h2>Sign in to add friends</h2><p>See which animal each friend has reached, compare points every week, and challenge them to the same five mystery organs.</p>
    ${DEMO ? '<button class="btn pri" data-a="demoin">Sign in with Google (preview)</button><p class="note">This is a preview, so the button skips Google and the friends are made up. Nothing leaves this browser.</p>' : `<label class="ginv">Invite code from a friend<input id="ginv" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(invite)}"></label><div id="gsi"></div><p class="note">You only need the code the first time you sign in.</p>`}
    ${message ? `<p class="gmsg" role="alert">${esc(message)}</p>` : ''}
-   <p class="note">Google checks your password, and we never see it. We save an account number from Google, your points and your friends. We do not save your real name, email or photo. Friends see a made-up name. <a href="privacy.html">Privacy page</a></p></div>`);
+   <p class="note">Google checks your password, and we never see it. We save an account number from Google, your points and your friends. We do not save your real name, email or photo. Friends see a made-up name and the little person you make. <a href="privacy.html">Privacy page</a></p></div>`);
 }
 let invite = inviteCode(); // typed on the sign-in page, or from an invite link
 const wkPts = p => R.weekNow(p, today());
 function friends() {
   if (!G.token || !G.all) return signIn();
   const x = G.all, me = { id: x.me.id, name: x.me.name, me: 1, ...G.state }, all = [me, ...x.friends].sort((a, b) => wkPts(b) - wkPts(a) || b.pts - a.pts), p = all.find(p => p.id === who) || me, l = R.levelOf(p.pts), a = ANIMALS[l - 1], stk = R.streakNow(p, today());
-  const row = (p, i) => { const l = R.levelOf(p.pts); return `<button class="fr${p.me ? ' me' : ''}" data-who="${p.id}" aria-pressed="${p.id === (who ?? me.id)}"><em>${i + 1}</em>${hex(l - 1)}<span><b>${esc(p.name)}${p.me ? ' (you)' : ''}</b><small>Level ${l} · ${esc(ANIMALS[l - 1].n)}${R.streakNow(p, today()) > 1 ? ` · ${R.streakNow(p, today())} day streak` : ''}</small></span><strong>${num(wkPts(p))}</strong></button>`; };
+  const row = (p, i) => { const l = R.levelOf(p.pts); return `<button class="fr${p.me ? ' me' : ''}" data-who="${p.id}" aria-pressed="${p.id === (who ?? me.id)}"><em>${i + 1}</em>${face(p, l - 1)}<span><b>${esc(p.name)}${p.me ? ' (you)' : ''}</b><small>Level ${l} · ${esc(ANIMALS[l - 1].n)}${R.streakNow(p, today()) > 1 ? ` · ${R.streakNow(p, today())} day streak` : ''}</small></span><strong>${num(wkPts(p))}</strong></button>`; };
   const open = x.duels.filter(d => d.mine === null), rest = x.duels.filter(d => d.mine !== null).slice(0, 6), max = R.ORGANS_PER_ROUND * 3;
   const busyWith = x.duels.some(d => d.with === p.id && (d.mine === null || d.theirs === null));
   const out = d => d.theirs === null ? 'Waiting for them to play' : d.mine > d.theirs ? `You won, +${R.DUEL.win}` : d.mine === d.theirs ? `A tie, +${R.DUEL.tie}` : `They won, you got +${R.DUEL.lose}`;
-  return hero(l - 1, `<div class="gcap"><span class="hd">${p.me ? 'What your friends see' : 'Friend'}</span><h2>${esc(p.name)}</h2><p class="gis">Level ${l} · ${esc(a.n)}</p>
+  return hero(l - 1, `<div class="gcap"><div class="gwho">${lookOf(p) ? `<div class="gdoll" role="img" aria-label="Profile picture of ${esc(p.name)}">${BKAVATAR.svg(p.look)}</div>` : ''}<div><span class="hd">${p.me ? 'What your friends see' : 'Friend'}</span><h2>${esc(p.name)}</h2><p class="gis">Level ${l} · ${esc(a.n)}</p></div></div>
     <div class="gstats"><div><b>${num(p.pts)}</b><span>points</span></div><div><b>${num(wkPts(p))}</b><span>this week</span></div><div><b>${stk}</b><span>day streak</span></div><div><b>${p.last >= today() ? 'Yes' : 'No'}</b><span>solved today's mystery</span></div></div>
-    ${p.me ? '<div class="gbtns"><button class="btn" data-a="name">Change name</button></div>' : `<div class="gbtns"><button class="btn pri" data-duel="${p.id}"${busyWith ? ' disabled' : ''}>${busyWith ? 'Challenge open' : 'Challenge'}</button><button class="btn" data-unf="${p.id}">${sure === p.id ? 'Yes, remove this friend' : 'Remove friend'}</button></div>`}${credit(a)}</div>`) +
+    ${p.me ? '<div class="gbtns"><button class="btn" data-a="pic">' + (lookOf(p) ? 'Change picture' : 'Make my picture') + '</button><button class="btn" data-a="name">Change name</button></div>' : `<div class="gbtns"><button class="btn pri" data-duel="${p.id}"${busyWith ? ' disabled' : ''}>${busyWith ? 'Challenge open' : 'Challenge'}</button><button class="btn" data-unf="${p.id}">${sure === p.id ? 'Yes, remove this friend' : 'Remove friend'}</button></div>`}${credit(a)}</div>`) +
    `<div class="gside"><div class="gscroll">${DEMO ? '<p class="note">Preview: these friends are made up.</p>' : ''}${message ? `<p class="gmsg" role="alert">${esc(message)}</p>` : ''}
-    ${x.asks.map(f => `<div class="gask"><b>${esc(f.name)}</b> wants to be your friend.<span class="gbtns"><button class="btn pri" data-yes="${f.id}">Accept</button><button class="btn" data-no="${f.id}">No thanks</button></span></div>`).join('')}
+    ${x.asks.map(f => `<div class="gask">${lookOf(f) ? `<i class="gface">${BKAVATAR.svg(f.look, 'face')}</i>` : ''}<b>${esc(f.name)}</b> wants to be your friend.<span class="gbtns"><button class="btn pri" data-yes="${f.id}">Accept</button><button class="btn" data-no="${f.id}">No thanks</button></span></div>`).join('')}
     ${open.map(d => `<div class="gask">${d.byMe ? `Your challenge to <b>${esc(d.name)}</b> is ready.` : `<b>${esc(d.name)}</b> challenged you.`} Five mystery organs, same ones for both.<span class="gbtns"><button class="btn pri" data-go="${d.id}">Play</button></span></div>`).join('')}
     <h3>This week</h3><div class="frs">${all.map(row).join('')}</div>
     ${rest.length ? `<h3>Challenges</h3>${rest.map(d => `<div class="gdu"><span><b>${esc(d.name)}</b><small>${out(d)}</small></span><strong>${d.mine}${d.theirs === null ? '' : ` : ${d.theirs}`}<small> of ${max}</small></strong></div>`).join('')}` : ''}
@@ -225,15 +242,48 @@ function nameBox(name) {
     <div class="gpick">${pick(0, 'First word', R.FIRSTS)}${pick(1, 'Second word', R.LASTS)}${pick(2, 'Number', Array.from({ length: 90 }, (_, i) => String(i + 10)))}</div>
     <div class="gbtns"><button class="btn pri">Save name</button><button type="button" class="btn" data-a="dice">Surprise me</button><button type="button" class="btn" data-a="noname">Cancel</button></div></form>`;
 }
+// The picture maker. Everything is picked from drawings, never uploaded, so no real faces get in.
+const GROUPS = { Face: ['skin', 'face'], Hair: ['hair', 'hairColor'], Tops: ['top', 'topColor'], Bottoms: ['legs', 'legColor'], Shoes: ['shoes'], Hats: ['hat', 'hatColor'], Extras: ['extra'], Background: ['back'] };
+const PART = { skin: 'Skin', face: 'Face', hair: 'hair', hairColor: 'Hair color', top: 'Tops and outfits', topColor: 'Color', legs: 'Bottoms', legColor: 'Color', shoes: 'Shoes', hat: 'Hats', hatColor: 'Hat color', extra: 'Something extra', back: 'Background color' };
+const CROP = { top: 'body', legs: 'body', shoes: 'body', extra: '' }; // which part of the person a choice shows, the head if not listed
+let mk = null, late = false; // mk: the picture being made, { look, group, end, clock }. late: the last one was saved by the clock
+function startMake() { stopMake(); nm = null; late = false; message = ''; tab = 'you'; mk = { look: lookOf(G.state) || BKAVATAR.random(), group: 'Face', end: Date.now() + R.LOOK_SECONDS * 1000, clock: setInterval(tick, 200) }; draw(); box.querySelector('[data-mg]').focus(); }
+function stopMake() { if (mk) clearInterval(mk.clock); mk = null; late = false; }
+function tick() {
+  const left = Math.max(0, Math.ceil((mk.end - Date.now()) / 1000)), b = box.querySelector('.gclock'); if (!left) return doneMake(true);
+  if (!b || b.dataset.s === String(left)) return;
+  b.dataset.s = left; b.style.setProperty('--p', left / R.LOOK_SECONDS * 100 + '%'); b.classList.toggle('low', left <= 10); b.querySelector('b').textContent = left;
+  if (left === 30 || left === 10) box.querySelector('.gsay').textContent = `${left} seconds left`;
+}
+function doneMake(byClock) {
+  const look = mk.look; stopMake(); late = byClock; G.state.look = look; G.lookNew = 1; save(); BKSOUND.play('points', 1);
+  draw(); box.querySelector('[data-a=pic]')?.focus(); sendLook();
+}
+function maker() {
+  const A = BKAVATAR, o = A.read(mk.look), parts = GROUPS[mk.group], under = mk.group === 'Bottoms' && o.top >= A.FULL;
+  const tile = (k, i) => { const on = `data-mk="${k}:${i}" aria-pressed="${o[k] === i}" aria-label="${esc(A.name(k, i))}" title="${esc(A.name(k, i))}"`;
+    return A.COLORS[k] ? `<button class="gsw" ${on} style="background:${A.COLORS[k][i][1]}"></button>` : `<button class="gtile" ${on}>${A.svg(A.write({ ...o, ...(k === 'hair' ? { hat: 0 } : {}), [k]: i }), CROP[k] ?? 'face')}</button>`; };
+  return `<div class="gmake"><div class="gstage"><div class="gdoll big" role="img" aria-label="Your picture so far">${A.svg(mk.look)}</div>
+     <div class="gclock"><b>${R.LOOK_SECONDS}</b><span>seconds left</span><u></u></div><span class="gsay" role="status"></span>
+     <div class="gbtns"><button class="btn pri" data-a="picok">Save picture</button><button class="btn" data-a="picdice">Surprise me</button><button class="btn" data-a="picno">Cancel</button></div></div>
+    <div class="gparts"><div class="ggroups" role="group" aria-label="Parts of the picture">${Object.keys(GROUPS).map(n => `<button class="btn" data-mg="${n}" aria-pressed="${n === mk.group}">${n}</button>`).join('')}</div>
+     <div class="gopts">${under ? `<p class="note">The ${esc(A.name('top', o.top).toLowerCase())} covers these. Pick another top to see them.</p>` : ''}${parts.flatMap(k => (A.SETS[k] || [['', Array.from({ length: R.LOOK[k] }, (_, i) => i)]]).map(([set, list]) => `<h3>${set ? `${set} ${PART[k].toLowerCase()}` : PART[k]}</h3><div class="gset" role="group" aria-label="${set || PART[k]}">${list.map(i => tile(k, i)).join('')}</div>`)).join('')}</div></div></div>`;
+}
+function picBox() {
+  const look = lookOf(G.state);
+  return `<h3>Profile picture</h3><div class="gpic">${look ? `<div class="gdoll" role="img" aria-label="Your profile picture">${BKAVATAR.svg(look)}</div>` : ''}<div>${late ? '<p class="gmsg" role="status">Time is up! We saved your picture as it was.</p>' : ''}
+    <p>${look ? (SOCIAL ? 'This is what friends see on your profile.' : 'This is your little person.') : 'Make a little person for your profile, with lots of clothes to choose from.'} You get ${R.LOOK_SECONDS} seconds, and you can try again any time.</p><button class="btn${look ? '' : ' pri'}" data-a="pic">${look ? 'Make a new one' : 'Make my picture'}</button></div></div>`;
+}
 function you() {
+  if (mk) return maker();
   const x = G.all?.me, K = R.KINDS, row = k => `<tr><th scope="row">${K[k].name}</th><td>${R.PLAY}</td><td>${k === 'mission' ? '' : K[k].stars ? [...K[k].stars].reverse().join(', ') : R.RIGHT}</td></tr>`;
-  return `<div class="gscroll gyou">${message ? `<p class="gmsg" role="alert">${esc(message)}</p>` : ''}
-   ${G.token && x ? `<h3>Player</h3>${nameBox(x.name)}` : SOCIAL ? '<h3>Player</h3><p>Your points are saved in this browser. Sign in to keep them on every device and add friends.</p><button class="btn pri" data-tab="friends">Sign in</button>' : '<p>Your points are saved in this browser.</p>'}
+  return `<div class="gscroll gyou">${message ? `<p class="gmsg" role="alert">${esc(message)}</p>` : ''}${picBox()}
+   ${SOCIAL && G.token && x ? `<h3>Player</h3>${nameBox(x.name)}` : SOCIAL ? '<h3>Player</h3><p>Your points are saved in this browser. Sign in to keep them on every device and add friends.</p><button class="btn pri" data-tab="friends">Sign in</button>' : '<p>Your points are saved in this browser.</p>'}
    <h3>How to get points</h3><table><thead><tr><th scope="col">Game</th><th scope="col">For playing</th><th scope="col">If you get it right</th></tr></thead><tbody>${['daily', 'organ', 'past', 'quest', 'mission'].map(row).join('')}</tbody></table>
    <p>In Mystery organs you get ${R.KINDS.organ.stars[2]} points with one clue, ${R.KINDS.organ.stars[1]} with two and ${R.KINDS.organ.stars[0]} with all three. A wrong answer costs as much as a clue. After two you get four choices, and you can keep trying.</p>
    <p>${R.PER_LEVEL} right answers worth ${R.RIGHT} points take you up one level. Wrong answers still count, but if every answer is wrong it takes ${R.PER_LEVEL * R.RIGHT / R.PLAY}. Solve the Mystery of the day on days in a row for up to +${R.STREAK_MAX} extra each day.${SOCIAL ? ` Winning a challenge gives +${R.DUEL.win}.` : ''}</p>
    <p class="note">Each game gives points for a set number of plays a day. After that you can keep playing for fun.</p>
-   ${G.token && x ? `<h3>Account</h3><div class="gbtns"><button class="btn" data-a="out">Sign out</button><button class="btn" data-a="leave">${sure === 'leave' ? 'Yes, delete everything' : 'Delete my account'}</button></div>${sure === 'leave' ? '<p class="gmsg">This deletes your points, friends and challenges for good.</p>' : ''}` : ''}</div>`;
+   ${SOCIAL && G.token && x ? `<h3>Account</h3><div class="gbtns"><button class="btn" data-a="out">Sign out</button><button class="btn" data-a="leave">${sure === 'leave' ? 'Yes, delete everything' : 'Delete my account'}</button></div>${sure === 'leave' ? '<p class="gmsg">This deletes your points, friends and challenges for good.</p>' : ''}` : ''}</div>`;
 }
 let gsi = null;
 function googleButton() {
@@ -241,7 +291,7 @@ function googleButton() {
   gsi ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = () => { google.accounts.id.initialize({ client_id: GOOGLE, callback: r => login(r.credential) }); ok(); }; s.onerror = () => { gsi = null; no(); }; document.head.append(s); });
   gsi.then(() => { const el = box.querySelector('#gsi'); if (el && !el.firstChild) google.accounts.id.renderButton(el, { theme: 'filled_black', size: 'large', text: 'signin_with' }); }).catch(() => { const el = box.querySelector('#gsi'); if (el) el.textContent = 'Google sign-in could not load. Check your connection and try again.'; });
 }
-const login = credential => act('login', { credential, state: G.state, invite }, x => { if (inviteCode()) history.replaceState(null, '', location.pathname); G.token = x.token; G.queue = []; G.seen = Math.max(G.seen, level()); save(); chip(); });
+const login = credential => act('login', { credential, state: G.state, invite }, x => { if (inviteCode()) history.replaceState(null, '', location.pathname); G.token = x.token; G.queue = []; G.seen = Math.max(G.seen, level()); save(); chip(); sendLook(); });
 
 const copy = async (text, btn, done) => { const old = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = done; } catch (e) { btn.textContent = text; return; } setTimeout(() => (btn.textContent = old), 1800); };
 const home = () => location.origin.startsWith('http') && !DEMO ? location.origin + location.pathname : 'https://bodykingdom.org/';
@@ -251,7 +301,13 @@ function click(e) {
   if (d.unf) { const id = +d.unf; if (sure === id) { sure = false; who = null; act('unfriend', { id }); } else { sure = id; draw(); } return; }
   if (d.a === 'leave') { if (sure === 'leave') { sure = false; act('leave', {}, () => { signedOut(); G.state = R.fresh(); G.seen = 1; save(); chip(); }); } else { sure = 'leave'; draw(); } return; }
   sure = false;
-  if (d.tab) { tab = d.tab; nm = null; pickL = level(); message = ''; draw(); if (tab === 'journey') toMe(); box.querySelector(`[data-tab=${tab}]`).focus(); }
+  if (d.mk) { const [k, i] = d.mk.split(':'); mk.look = BKAVATAR.write({ ...BKAVATAR.read(mk.look), [k]: +i }); draw(); box.querySelector(`[data-mk="${d.mk}"]`).focus(); }
+  else if (d.mg) { mk.group = d.mg; box.querySelector('.gopts').scrollTop = 0; draw(); box.querySelector(`[data-mg="${d.mg}"]`).focus(); }
+  else if (d.a === 'pic') startMake();
+  else if (d.a === 'picok') doneMake(false);
+  else if (d.a === 'picdice') { mk.look = BKAVATAR.random(); draw(); box.querySelector('[data-a=picdice]').focus(); }
+  else if (d.a === 'picno') { stopMake(); draw(); box.querySelector('[data-a=pic]').focus(); }
+  else if (d.tab) { tab = d.tab; nm = null; stopMake(); pickL = level(); message = ''; draw(); if (tab === 'journey') toMe(); box.querySelector(`[data-tab=${tab}]`).focus(); }
   else if (d.who) { who = +d.who; draw(); box.querySelector('.ghero').scrollIntoView({ block: 'nearest' }); }
   else if (d.duel) act('duel', { to: +d.duel });
   else if (d.yes || d.no) act('answer', { id: +(d.yes || d.no), yes: !!d.yes });
@@ -280,7 +336,7 @@ function share(btn, stars) {
 R.roll(G.state, today());
 window.BKGAME = { event, hold, busy, open, level, duelDone, share, ready() {
   document.getElementById('lvl').onclick = () => open(document.getElementById('lvl').classList.contains('ping') ? 'friends' : 'journey');
-  chip(); if (G.token) flush().then(() => call('me')).then(take).catch(e => e.status === 401 && signedOut());
+  chip(); if (SOCIAL && G.token) flush().then(() => call('me')).then(x => { take(x); sendLook(); }).catch(e => e.status === 401 && signedOut());
   if (SOCIAL && inviteCode()) open('friends');
   if (location.hash === '#journey') { history.replaceState(null, '', location.pathname); open('journey'); } // back from animal.html
   addEventListener('online', flush);

@@ -2,17 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060c">
+<meta name="apple-mobile-web-app-title" content="Body Kingdom">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-48.png">
+<link rel="apple-touch-icon" href="img/icon-apple.png">
 <title>Body Kingdom sources and credits</title>
 <meta name="claude:search" content="The sources and credits page of Body Kingdom, the clickable map of the human body. It names who made the 3D anatomy, which books and health sites the facts lean on, the photographer of every animal picture, the fonts and code libraries, and which parts have no source yet. Dark star map look with a glowing body whose labels link to each source.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="info.css">
+<link rel="stylesheet" href="install.css">
 </head>
 <body>
 <header id="top" class="pn">
   <a class="brand" href="index.html"><b>Body Kingdom</b><small>Sources and credits</small></a>
-  <nav class="seg" aria-label="Help pages"><a href="index.html">Play</a><a href="help.html">Help</a><a href="story.html">Our story</a><a href="architecture.html">How it works</a><a href="credits.html" aria-current="page">Credits</a></nav>
+  <nav class="seg" aria-label="Help pages"><a href="index.html">Play</a><a href="help.html">Help</a><a href="story.html">Our story</a><a href="architecture.html">How it works</a><a href="credits.html" aria-current="page">Credits</a><a class="sat" href="universe/" aria-label="Ryan's Universe, a space game"><svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 37 12v20L20 42 3 32V12z"/><circle cx="20" cy="22" r="6.5"/><path d="M13.7 20.3C-1 28 8 30 21 25.2S38 13 25.9 19.3"/></svg><span>Ryan's Universe</span></a></nav>
 </header>
 
 <main>
@@ -41,7 +48,7 @@
     <div><span class="hd">Packed by</span><h3>open-anatomy-3d</h3><p>An open source project by MervinR07 that sorted the parts, named them and made them small enough for the web. We used its male model.</p><p><a href="https://github.com/MervinR07/open-anatomy-3d">open-anatomy-3d on GitHub</a></p></div>
     <div><span class="hd">Changed by us</span><h3>Body Kingdom</h3><p>We flattened it to a front view, shaded it in 12 layers, colored it, and traced outlines and routes. The age slider also stretches it.</p><p><a href="architecture.html#made">See the four steps</a></p></div>
   </div>
-  <p class="quote">BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Modified by open-anatomy-3d and by Body Kingdom. Our layers in <code>img/</code> and shapes in <code>data.json</code> stay under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, so you may reuse them with this credit.</p>
+  <p class="quote">BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Modified by open-anatomy-3d and by Body Kingdom. Our layers in <code>img/</code> and shapes in <code>data.json</code> and <code>spin-body.bin</code> stay under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, so you may reuse them with this credit.</p>
 </div></section>
 
 <section class="band" id="facts"><div class="wrap">
@@ -94,5 +101,6 @@
 <script src="info.js"></script>
 <script src="animals.js"></script>
 <script src="credits.js"></script>
+<script src="install.js"></script>
 </body>
 </html>
