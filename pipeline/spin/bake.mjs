@@ -1,12 +1,13 @@
 // Makes spin-body.bin, the 3D body that index.html shows while it is being turned.
 //   npm i @gltf-transform/core @gltf-transform/extensions meshoptimizer
-//   node bake.mjs anatomy-male.glb ../../data.json ../../spin-body.bin
+//   node bake.mjs anatomy-male.glb ../../data.json ../../spin-body.bin [vessels.json]
+// vessels.json holds the blood vessels in 3D. ../vessels.py draws the flat picture from it.
 // Same source and same units as the flat map (see ../README.md): x = 200 + X*560, y = 970 - Y*560,
 // and z = Z*560 toward the viewer, so the 3D body covers the flat one exactly when it faces front.
 import fs from 'fs'; import zlib from 'zlib';
 import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder, MeshoptSimplifier, MeshoptEncoder } from 'meshoptimizer';
-const [src, dataFile, out] = process.argv.slice(2);
+const [src, dataFile, out, vesselsOut] = process.argv.slice(2);
 await MeshoptDecoder.ready; await MeshoptSimplifier.ready; await MeshoptEncoder.ready;
 const Q = 32; // steps per map unit
 const DATA = JSON.parse(fs.readFileSync(dataFile));
@@ -14,8 +15,16 @@ const doc = await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDepend
 
 // ---- read every structure the map knows, in map units, with doubled points joined ----
 const full = {};
+// The model has hundreds of small vessels, too many to read. Only the main ones are drawn, as smooth
+// tubes along the routes the blood follows, up to the base of the skull: [route, width at the heart, width at the end].
+// The other vessel meshes are read for their depth and then left out.
+const MAIN = {
+  veins_arm: [['ven_hand', 4.6, 2.2]], veins_leg: [['ven_foot', 5.4, 2.4]], arteries_arm: [['art_hand', 4.4, 2]], arteries_leg: [['art_foot', 5.2, 2.2]],
+  jugular: [['ven_head', 4, 2.2]], carotid: [['art_head', 3.8, 2]], veins_kidney: [['ven_kidney', 3.6, 2.8]], arteries_kidney: [['art_kidney', 3.4, 2.6]],
+};
+const VESSEL = /^(arteries|veins|carotid)_/, isVessel = k => VESSEL.test(k) && k !== 'coronary_arteries';
 for (const node of doc.getRoot().listNodes()) {
-  const mesh = node.getMesh(), k = node.getName(); if (!mesh || !DATA.outlines[k]) continue;
+  const mesh = node.getMesh(), k = node.getName(); if (!mesh || !(DATA.outlines[k] || isVessel(k))) continue;
   const m = node.getWorldMatrix(), pos = [], idx = [], seen = new Map();
   for (const p of mesh.listPrimitives()) {
     const P = p.getAttribute('POSITION'), I = p.getIndices(), map = [], v = [];
@@ -28,6 +37,8 @@ for (const node of doc.getRoot().listNodes()) {
     // flipping y turns the triangles inside out, so two corners swap
     for (let i = 0; i < I.getCount(); i += 3) { const [a, b, c] = [0, 2, 1].map(o => map[I.getScalar(i + o)]); if (a !== b && b !== c && a !== c) idx.push(a, b, c); }
   }
+  // keep the lung vessels, not the far-off scraps that come with them
+  if (k === 'pulmonary_vessels') for (let i = idx.length - 3; i >= 0; i -= 3) if (idx.slice(i, i + 3).some(j => pos[j * 3 + 1] < 180 || pos[j * 3 + 1] > 300)) idx.splice(i, 3);
   full[k] = { pos: new Float32Array(pos), idx: new Uint32Array(idx) };
 }
 const missing = Object.keys(DATA.outlines).filter(k => !full[k]); if (missing.length) console.log('no mesh for', missing);
@@ -43,7 +54,7 @@ function add(k, pos, idx, extra = {}) {
   meshes.push({ k, g: DATA.outlines[k]?.g, n, t: idx.length, c: lo.map((a, i) => Math.round((a + hi[i]) / 2 / Q)), ...extra, P, I: idx });
 }
 for (const [k, { pos, idx }] of Object.entries(full)) {
-  if (k === 'spinal_cord') continue; // made below
+  if (k === 'spinal_cord' || isVessel(k)) continue; // made below
   const scale = MeshoptSimplifier.getScale(pos, 3), g = DATA.outlines[k].g;
   const target = Math.min(idx.length, (cap[k] || 4000) * 3), err = (g === 'circulatory' ? .3 : .35) / scale;
   if (idx.length <= 4500) { add(k, pos, idx); continue; } // already simple; thin tubes would fall apart
@@ -60,11 +71,12 @@ function smooth(p, step = 5) {
     for (let j = 0; j < n; j++) { const t = j / n; o.push(b.map((_, k) => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t))); } }
   o.push(p.at(-1)); return o;
 }
-function tubes(lines) {
-  const pos = [], idx = [], N = 5;
+// w is one width, or [start, end]
+function tubes(lines, N = 5) {
+  const pos = [], idx = [];
   for (const [w, pts] of lines) { const s = smooth(pts), base = pos.length / 3;
-    s.forEach((p, i) => { const d = V.unit(V.sub(s[Math.min(s.length - 1, i + 1)], s[Math.max(0, i - 1)])), u = V.unit(V.cross(d, Math.abs(d[2]) > .8 ? [1, 0, 0] : [0, 0, 1])), v = V.cross(d, u);
-      for (let j = 0; j < N; j++) { const a = j / N * 2 * Math.PI; pos.push(...V.add(V.add(p, u, Math.cos(a) * w / 2), v, Math.sin(a) * w / 2)); }
+    s.forEach((p, i) => { const W = (w.length ? w[0] + (w[1] - w[0]) * i / (s.length - 1) : w) / 2; const d = V.unit(V.sub(s[Math.min(s.length - 1, i + 1)], s[Math.max(0, i - 1)])), u = V.unit(V.cross(d, Math.abs(d[2]) > .8 ? [1, 0, 0] : [0, 0, 1])), v = V.cross(d, u);
+      for (let j = 0; j < N; j++) { const a = j / N * 2 * Math.PI; pos.push(...V.add(V.add(p, u, Math.cos(a) * W), v, Math.sin(a) * W)); }
       if (i) for (let j = 0; j < N; j++) { const a = base + (i - 1) * N + j, b = base + (i - 1) * N + (j + 1) % N; idx.push(a, b, a + N, b, b + N, a + N); } }); }
   return [new Float32Array(pos), new Uint32Array(idx)];
 }
@@ -115,9 +127,9 @@ for (const s of sides) {
   // the branch round the outside of the knee, and the femoral nerve down the front of the thigh
   nerves.push([1.5, [knee, [sx + m * 12, sh.lo[1] + 22, back(sh.lo[1] + 22) + 4], [sx + m * 10, sh.lo[1] + 80, back(sh.lo[1] + 80) + 12], [sx + m * 5, sh.hi[1] - 20, back(sh.hi[1] - 20) + 14], [sx + m * 6, foot.hi[1] - 12, (foot.lo[2] + foot.hi[2]) / 2 + 14]]]);
   nerves.push([1.7, [[200, 372, cordZ(372)], [200 + m * 28, 420, cordZ(372) + 22], ...[470, 520, 580, 640].map(y => [200 + m * (y < 500 ? 42 : 48), y, depth(['quadriceps_' + s, 'iliopsoas_' + s], 200 + m * 45, y) + 2])]]);
-  // one nerve under each rib, traced round the outside of the chest
+  // a nerve under every other rib, traced round the outside of the chest
   const rp = full['ribs_' + s].pos, zs = box('ribs_' + s), zc = (zs.lo[2] + zs.hi[2]) / 2;
-  for (let i = 0; i < 11; i++) { const y0 = 190 + i * 12.6, line = [[200, y0 - 6, cordZ(y0 - 6)]];
+  for (let i = 0; i < 11; i += 2) { const y0 = 190 + i * 12.6, line = [[200, y0 - 6, cordZ(y0 - 6)]];
     for (let q = 0; q <= 8; q++) { const a = -Math.PI / 2 * .8 + q / 8 * (i > 8 ? 1.5 : 2.4), y = y0 + 22 * Math.sin(q / 8 * Math.PI * .6); let r = 0;
       for (let j = 0; j < rp.length; j += 3) { const dx = (rp[j] - 200) * m, dz = rp[j + 2] - zc; if (Math.abs(rp[j + 1] - y) < 7 && Math.abs(Math.atan2(dz, dx) - a) < .1) r = Math.max(r, Math.hypot(dx, dz)); }
       if (r) line.push([200 + m * Math.cos(a) * (r - 1), y, zc + Math.sin(a) * (r - 1)]); }
@@ -141,6 +153,17 @@ for (const [k, p] of Object.entries(R)) {
   const L = [0]; for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
   routes[k] = p.map(([x, y], i) => { let s = 0, w = 0; for (let j = 0; j < p.length; j++) { const d = Math.exp(-(((L[j] - L[i]) / 12) ** 2)); s += z[j] * d; w += d; } return [r1(x), r1(y), r1(s / w)]; });
 }
+
+// ---- the main blood vessels ----
+const even = (p, n = 14) => { const o = [p[0]]; for (const q of p) if (Math.hypot(...q.map((v, i) => v - o.at(-1)[i])) >= n) o.push(q); o.push(p.at(-1)); // points n apart, then averaged so a tube has no kinks
+  return o.map((q, i) => i && i < o.length - 1 ? q.map((v, c) => (o[i - 1][c] + 2 * v + o[i + 1][c]) / 4) : q); };
+const flat = {};
+for (const [name, lines] of Object.entries(MAIN)) for (const s of sides) {
+  const [pos, idx] = tubes(lines.map(([r, a, b]) => { const vein = r.startsWith('ven'), p = routes[r + '_' + s].filter(q => q[1] > 74); return [vein ? [b, a] : [a, b], even(p)]; }), 8);
+  add(name + '_' + s, pos, idx, { g: 'circulatory' }); flat[name + '_' + s] = { pos: [...pos], idx: [...idx] };
+}
+for (const k of ['heart', 'aorta', 'vena_cava_inferior', 'vena_cava_superior', 'coronary_arteries', 'pulmonary_vessels']) flat[k] = { pos: [...full[k].pos], idx: [...full[k].idx] };
+if (vesselsOut) fs.writeFileSync(vesselsOut, JSON.stringify(flat));
 
 // ---- pack: a JSON header, then differences between neighbours with low and high bytes apart, gzipped ----
 const nv = meshes.reduce((s, m) => s + m.n * 3, 0), nt = meshes.reduce((s, m) => s + m.t, 0), w = new Uint16Array(nv + nt); let o = 0;

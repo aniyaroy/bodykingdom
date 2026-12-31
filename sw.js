@@ -7,7 +7,7 @@ const PAGES = ['index.html', 'cell.html', 'animal.html', 'help.html', 'story.htm
 const MORE = ['data.json', 'spin-body.bin', 'img/inside/cells/map.json', 'manifest.webmanifest', 'img/animals/thumbs.webp',
   'cell-data.js', 'cell-model.js', 'cell-simple.js', 'vendor/three/three.module.min.js', 'vendor/three/three.core.min.js',
   ...['earth', 'night', 'mars', 'moon', 'venus', 'mercury', 'jupiter', 'io', 'europa', 'ganymede', 'callisto', 'saturn', 'ring', 'titan', 'uranus', 'neptune', 'pluto'].map(n => `universe/tex/${n}.webp`), // Ryan's Universe needs these to start. Its landing maps are saved when they are first seen.
-  ...['circulatory', 'digestive', 'endocrine', 'immune', 'integumentary', 'muscular', 'nervous', 'reproductive', 'respiratory', 'sensory', 'skeletal', 'urinary'].map(n => `img/${n}.webp`)];
+  ...['circulatory', 'digestive', 'endocrine', 'immune', 'integumentary', 'muscular', 'nervous', 'reproductive', 'respiratory', 'sensory', 'skeletal', 'urinary', 'veins'].map(n => `img/${n}.webp`)];
 
 const here = path => new URL(path, registration.scope).href;
 const good = r => r.status === 200 && r.type !== 'opaque' && !r.redirected;
