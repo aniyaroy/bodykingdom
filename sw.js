@@ -2,7 +2,7 @@
 // The network always comes first and the copy is used only when it fails, so updates show up as fast as without this file.
 // Servers (Ask, friends, sign-in) are never touched or saved here.
 const NAME = 'body-kingdom';
-const PAGES = ['index.html', 'cell.html', 'animal.html', 'help.html', 'story.html', 'architecture.html', 'credits.html', 'privacy.html', 'universe/index.html'];
+const PAGES = ['index.html', 'cell.html', 'animal.html', 'help.html', 'story.html', 'architecture.html', 'credits.html', 'privacy.html', 'universe/index.html', 'classroom.html', 'worksheet.html'];
 // What the pages load that is not written in their HTML. Everything in the HTML is found below. Other pictures are saved when they are first seen.
 const MORE = ['data.json', 'spin-body.bin', 'img/inside/cells/map.json', 'manifest.webmanifest', 'img/animals/thumbs.webp',
   'cell-data.js', 'cell-model.js', 'cell-simple.js', 'vendor/three/three.module.min.js', 'vendor/three/three.core.min.js',

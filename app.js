@@ -192,9 +192,9 @@ const SCN = {
  ]},
  breath:{name:'Hold your breath',icon:'respiratory',sys:'respiratory',tokens:[],steps:[
   {t:'Big breath in',time:'0 seconds',x:'Your diaphragm pulls down and your lungs fill with about 3 liters of air.',f:[200,250,2.2],hl:['lung_l','lung_r','diaphragm'],burst:['air_trachea','air_bronchus_l','air_bronchus_r'],fx:{}},
-  {t:'Holding',time:'30 seconds',x:'No new air comes in. Blood keeps taking oxygen from the lungs and dropping off carbon dioxide, so CO2 builds up inside.',f:[205,240,2.4],sys:'circulatory',hl:['heart','pulmonary_vessels'],fx:{br:-15,ox:-3},spd:.6},
+  {t:'Holding',time:'30 seconds',x:'No new air comes in. Blood keeps taking oxygen from the lungs and dropping off carbon dioxide, so CO2 builds up inside.',f:[205,240,2.4],sys:'circulatory',hl:['heart','pulmonary_vessels'],fx:{br:-20,ox:-3},spd:.6},
   {t:'Brainstem alarm',time:'60 seconds',x:'Sensors notice the rising CO2 more than the falling oxygen. The brainstem sends stronger and stronger signals to the diaphragm, and you feel a burning urge to breathe.',f:[200,75,3.4],sys:'nervous',hl:['brainstem'],burst:['nrv_spine'],fx:{hr:10,ox:-3}},
-  {t:'Gasp',time:'about 90 seconds',x:'The brainstem wins and you gasp. A few deep breaths blow off the extra CO2 and refill your blood with oxygen.',f:[200,250,2.2],hl:['lung_l','lung_r','diaphragm','trachea'],burst:['air_trachea','air_bronchus_l','air_bronchus_r'],fx:{br:15,ox:6,hr:-10},spd:1.6},
+  {t:'Gasp',time:'about 90 seconds',x:'The brainstem wins and you gasp. A few deep breaths blow off the extra CO2 and refill your blood with oxygen.',f:[200,250,2.2],hl:['lung_l','lung_r','diaphragm','trachea'],burst:['air_trachea','air_bronchus_l','air_bronchus_r'],fx:{br:20,ox:6,hr:-10},spd:1.6},
  ]},
  bone:{name:'Break a bone',icon:'skeletal',sys:'skeletal',tokens:[],steps:[
   {t:'Crack',time:'0 seconds',x:'A hard fall bends the thigh bone past its limit and it breaks. The femur is the strongest bone in the body, so this takes a lot of force.',f:[250,590,2.6],hl:['femur_l'],fx:{hr:20}},
@@ -231,6 +231,7 @@ const LAYERS=['integumentary','skeletal','muscular','respiratory','digestive','u
 
 // ================= STATE =================
 const root=document.documentElement;
+const CLASS=/[?&]class\b/.test(location.search); // opened beside a worksheet
 const st={skin:'nebula',mode:'dark',vis:new Set(SYS.map(s=>s.id).filter(i=>i!=='muscular')),focus:null,sel:null,hover:null,web:false,speed:1,clock:7*60+42,scn:null,step:0,auto:false,t:0};
 // The game uses one look: Nebula in dark mode.
 st.skin='nebula';st.mode='dark';
@@ -568,7 +569,7 @@ let hudT=0;
 function hud(dt){for(const [k,o] of Object.entries(V)){o.v+=(o.b-o.v)*Math.min(1,dt*.9)}
   if(st.speed)st.clock+=dt*(st.scn?6:1)/60*2;
   if((hudT+=dt)<.12)return;hudT=0;
-  for(const [k,o] of Object.entries(V)){const el=document.getElementById('v_'+k);const jit=k==='hr'?Math.sin(st.t*1.3)*1.2:k==='br'?Math.sin(st.t*.7)*.5:0;const val=o.v+jit;const txt=(o.f?val.toFixed(1):Math.round(val).toLocaleString())+`<small>${o.u}</small>`;const em=el.querySelector('em');if(em._t!==txt){em.innerHTML=txt;em._t=txt}el.classList.toggle('up',Math.abs(o.b-o.v)>(o.f?.15:2))}
+  for(const [k,o] of Object.entries(V)){const el=document.getElementById('v_'+k);const jit=CLASS?0:k==='hr'?Math.sin(st.t*1.3)*1.2:k==='br'?Math.sin(st.t*.7)*.5:0;const val=Math.max(0,o.v+jit);const txt=(o.f?val.toFixed(1):Math.round(val).toLocaleString())+`<small>${o.u}</small>`;const em=el.querySelector('em');if(em._t!==txt){em.innerHTML=txt;em._t=txt}el.classList.toggle('up',Math.abs(o.b-o.v)>(o.f?.15:2))}
   const m=Math.floor(st.clock)%1440;$('#clock').textContent=`Day ${1+Math.floor(st.clock/1440)} · ${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 }
 function applyFx(fx,sign=1){for(const [k,v] of Object.entries(fx||{}))if(V[k])V[k].b+=v*sign}
@@ -579,7 +580,7 @@ const eyeOn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const eyeOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 6.1A10.8 10.8 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3 3.6M6.6 6.6C3.8 8.3 2 12 2 12s3.6 6 10 6c1.7 0 3.2-.4 4.4-1"/></svg>';
 function buildUI(){
   ageInit();renderRail();renderDossier();
-  $('#missions').innerHTML=`<button class="ms systems" data-scn="SYSTEMS" aria-expanded="false" aria-controls="rail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.6"/><path d="M12 9.5v6M6.5 11.5h11M12 15.5l-3.5 6M12 15.5l3.5 6"/></svg>Body systems</button><button class="ms daily" data-scn="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.7 15.7L21 21M8.4 8.8a2.2 2.2 0 1 1 3 2c-.7.3-.9.7-.9 1.4M10.5 14.6v.1"/></svg>Mystery of the day</button><button class="ms organs" data-scn="ORGANS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON.circulatory}<path d="M10.4 10.2a1.7 1.7 0 1 1 2.4 1.6c-.6.3-.8.6-.8 1.1M12 15.3v.1"/></svg>Mystery organs</button><button class="ms quest" data-scn="QUEST"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Organ quest</button><button class="ms" data-scn="MICRO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12M9 20a6 6 0 0 0 5-10M8 4l4 0M9 4v8h3V4M8 15h5"/></svg>Zoom to cells</button>`+Object.entries(SCN).map(([k,s])=>`<button class="ms" data-scn="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[s.icon]}</svg>${s.name}</button>`).join('');
+  $('#missions').innerHTML=`<button class="ms systems" data-scn="SYSTEMS" aria-expanded="false" aria-controls="rail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.6"/><path d="M12 9.5v6M6.5 11.5h11M12 15.5l-3.5 6M12 15.5l3.5 6"/></svg>Body systems</button><button class="ms daily" data-scn="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.7 15.7L21 21M8.4 8.8a2.2 2.2 0 1 1 3 2c-.7.3-.9.7-.9 1.4M10.5 14.6v.1"/></svg>Mystery of the day</button><button class="ms organs" data-scn="ORGANS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON.circulatory}<path d="M10.4 10.2a1.7 1.7 0 1 1 2.4 1.6c-.6.3-.8.6-.8 1.1M12 15.3v.1"/></svg>Mystery organs</button><button class="ms quest" data-scn="QUEST"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Organ quest</button><button class="ms" data-scn="MICRO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12M9 20a6 6 0 0 0 5-10M8 4l4 0M9 4v8h3V4M8 15h5"/></svg>Zoom to cells</button><a class="ms room" href="classroom.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11.5V16c3.5 3 8.5 3 12 0v-4.5M22 9v6"/></svg>Classroom</a>`+Object.entries(SCN).map(([k,s])=>`<button class="ms" data-scn="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[s.icon]}</svg>${s.name}</button>`).join('');
   $('#missions').onclick=e=>{const b=e.target.closest('[data-scn]');if(!b)return;if(b.dataset.scn==='SYSTEMS')railShow(!railOn());else if(b.dataset.scn==='daily')startMyst();else if(b.dataset.scn==='QUEST')startQuest();else if(b.dataset.scn==='ORGANS')startOrgans();else if(b.dataset.scn==='MICRO'){if(st.quest)endQuest();if(st.scn)endScn();if(st.web)$('#webBtn').click();if(mic)micBack();setFocus(null);st.micList=true;mic?micClose():renderDossier()}else startScn(b.dataset.scn)};
   $('#ask').onsubmit=e=>{e.preventDefault();if(myst&&!myst.done)mystGuess($('#q').value);else ask($('#q').value)};mystBadge();
   $('#stPick').onclick=e=>{const b=e.target.closest('[data-pick]');if(b)(st.quest?organPick:mystPick)(+b.dataset.pick)};$('#stHelp').onclick=mystChoices;
@@ -595,17 +596,17 @@ function buildUI(){
   $('#stAuto').onclick=()=>{st.auto=!st.auto;$('#stAuto').setAttribute('aria-pressed',st.auto);$('#stAuto').classList.toggle('pri',st.auto);if(st.auto)armAuto()};
   $('#mini').onclick=e=>{const r=e.target.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*400,y=(e.clientY-r.top)/r.height*980;tgt.x=x;tgt.y=y};
   addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(st.quest)endQuest();else if(st.scn)endScn();else if(mic)micBack();else{select(null);setFocus(null)}}if(e.key==='+'||e.key==='=')zc(1.3);if(e.key==='-')zc(1/1.3);if(e.key==='0')fit();if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&spinOK()&&!/^(A|BUTTON)$/.test(e.target.tagName)){e.preventDefault();spinTurn(e.key==='ArrowLeft'?-1:1)}});
-  addEventListener('resize',()=>{resize();if(!st.scn)fit(true);else if(myst)myst.view==='end'?fit():focusOn(...SCN.daily.steps[st.step].f)});
+  addEventListener('resize',()=>{resize();if(!st.scn)fit(true);else if(myst)myst.view==='end'?fit():focusOn(...SCN.daily.steps[st.step].f);else focusOn(...SCN[st.scn].steps[st.step].f)});
 }
 // The list of body systems opens from the Body systems button. A hint points at it until it is first used.
 const railOn=()=>document.body.classList.contains('rail-on');
 function railShow(on){if(on&&st.scn)endScn();if(on&&st.quest)endQuest();if(!on&&st.web)$('#webBtn').click();
   document.body.classList.toggle('rail-on',on);const b=$('.ms.systems');b.setAttribute('aria-expanded',on);b.classList.toggle('open',on);$('#railX').setAttribute('aria-label',on?'Tuck away the body systems':'Show the body systems');
-  if(on){railHint(false);try{localStorage.setItem('bkSysSeen','1')}catch(e){}}
+  if(on){railHint(false);if(!CLASS)try{localStorage.setItem('bkSysSeen','1')}catch(e){}}
   else if(st.focus&&!st.scn&&!st.quest)setFocus(null);
   if(!st.scn&&!st.quest&&!mic)st.focus?setFocus(st.focus):fit()}
 function railHint(on){document.body.classList.toggle('sys-hint',on)}
-function railInit(){let seen=false;try{seen=localStorage.getItem('bkSysSeen')}catch(e){}railHint(!seen);$('#sysHint').onclick=()=>railShow(true);$('#railX').onclick=()=>railShow(!railOn());$('#railX').setAttribute('aria-label','Show the body systems')}
+function railInit(){let seen=false;try{seen=localStorage.getItem('bkSysSeen')}catch(e){}railHint(!seen&&!CLASS);$('#sysHint').onclick=()=>railShow(true);$('#railX').onclick=()=>railShow(!railOn());$('#railX').setAttribute('aria-label','Show the body systems');if(CLASS)railShow(true)}
 function renderRail(){
   $('#sys').innerHTML=SYS.map(s=>`<li class="sy${st.vis.has(s.id)?'':' off'}${st.focus===s.id?' focus':''}" style="--c:${s.c}"><button class="ic" data-focus="${s.id}" aria-label="Focus ${s.name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[s.id]}</svg></button><button class="nm" data-focus="${s.id}"><b>${s.name}${s.tx?'<span class="flag" title="In the Texas grade 7 list">TX</span>':''}</b><small>${s.sub}</small></button><button class="eye" data-eye="${s.id}" aria-pressed="${st.vis.has(s.id)}" aria-label="Show ${s.name}">${st.vis.has(s.id)?eyeOn:eyeOff}</button></li>`).join('');
 }
@@ -750,7 +751,7 @@ function ageApply(a){AGE.age=a;ageCalc(a);agePaths={};haloCache={};
   if(!st.scn){V.hr.b=AGE.v.hr;V.br.b=AGE.v.br;V.wa.b=AGE.v.wa}
   ageUI()}
 function ageBase(){return {hr:AGE.v.hr,br:AGE.v.br,wa:AGE.v.wa}}
-function ageSet(a,instant){AGE.target=Math.max(0,Math.min(90,a));AGE.settle=true;if(instant){ageApply(AGE.target)}try{localStorage.setItem('bkAge',String(AGE.target))}catch(e){}}
+function ageSet(a,instant){AGE.target=Math.max(0,Math.min(90,a));AGE.settle=true;if(instant){ageApply(AGE.target)}if(!CLASS)try{localStorage.setItem('bkAge',String(AGE.target))}catch(e){}}
 function ageStep(dt){const d=AGE.target-AGE.age;if(Math.abs(d)>.005){AGE.moving=true;const k=1-Math.pow(.004,dt);ageApply(Math.abs(d)<.02?AGE.target:AGE.age+d*k)}
   else if(AGE.settle){AGE.settle=false;AGE.moving=false;ageApply(AGE.target);AGE.lastTxt='';ageUI();if(!st.scn&&!st.quest&&!st.web)fit()}}
 
@@ -774,7 +775,7 @@ function ageUI(){const a=AGE.age;const t=ageTxt(a);const el=document.getElementB
   const sub=document.querySelector('#top .brand small');if(sub)sub.textContent=`Subject: sample body, ${a<1?(t==='Newborn'?'newborn':'age '+t):'age '+Math.floor(a)} · Explorer level`;
   if(st.ageCard&&!st.sel&&!st.focus&&!st.web&&AGE.lastTxt!==t){AGE.lastTxt=t;renderDossier()}}
 function ageInit(){
-  let a=13;try{const s=parseFloat(localStorage.getItem('bkAge'));if(s>=0&&s<=90)a=s}catch(e){}
+  let a=13;if(!CLASS)try{const s=parseFloat(localStorage.getItem('bkAge'));if(s>=0&&s<=90)a=s}catch(e){}
   const bar=document.getElementById('age');
   bar.innerHTML=`<div class="agetop"><span class="hd">Age</span><b id="ageV"></b><span id="ageS" class="ages"></span><span id="ageH" class="ageh"></span><button id="ageI" class="agei" aria-label="What changes at this age">i</button></div>
   <input id="ageR" type="range" min="0" max="100" step="0.1" aria-label="Age of the body">
@@ -1335,6 +1336,25 @@ function organNext(){const q=st.quest;
   $('#stText').textContent=q.duel?'Now see how your friend did.':s===max?'Perfect! You needed only the first clue every time.':s>=max*.6?'Great work. Fewer clues give more points.':'Play again. New organs are waiting, and every round gives points.';
   $('#stNext').textContent=q.duel?'See the result':'Play again';organHud()}
 window.BKMAP={organs:startOrgans};
+// ================= CLASS MODE (index.html?class, inside worksheet.html) =================
+// The worksheet asks for a place on the map, and the map reports its readings back.
+function classGo(g){if(!DATA||!g)return;if(st.quest)endQuest();if(st.scn)endScn();if(st.web)$('#webBtn').click();if(mic)micClose();
+  st.micList=false;st.ageCard=false;st.sel=null;if(st.focus)setFocus(null);if(AGE.target!==13&&g.age===undefined){ageSet(13,true);AGE.settle=AGE.moving=false}
+  if(SP.t!==spinHome())spinTo(spinHome());if((g.sys||g.web)&&!railOn())railShow(true);
+  if(g.scn&&SCN[g.scn])startScn(g.scn);
+  else if(g.sys&&S[g.sys])setFocus(g.sys);
+  else if(g.mic&&DATA.outlines[g.mic])micGo(g.mic,g.lvl||3);
+  else if(g.organ&&DATA.outlines[g.organ]){const o=DATA.outlines[g.organ];select(g.organ);focusOn(o.cx,o.cy,3)}
+  else if(g.web){$('#webBtn').click();if(S[g.web]){webHot=g.web;renderDossier()}}
+  else if(g.age!==undefined){ageSet(+g.age);st.ageCard=st.ageOpen=true;AGE.lastTxt='';renderDossier();fit()}
+  else{resetVitals();renderDossier();fit()}}
+function classTell(){const r={steady:Object.entries(V).every(([k,o])=>k==='en'||Math.abs(o.b-o.v)<(o.f?.03:.4))&&!AGE.moving};
+  for(const k of ['hr','br','ox','gl','tp'])r[k]=Math.max(0,r.steady?V[k].b:V[k].v);
+  if(st.scn&&SCN[st.scn]){r.name=SCN[st.scn].name;r.stop=st.step+1}parent.postMessage({bkRead:r},'*')}
+if(CLASS){root.toggleAttribute('data-class',true);BKGAME.event=()=>{}; // no points or level-ups in the middle of a lesson
+  addEventListener('message',e=>{if(e.source===parent&&e.data?.bkGo)classGo(e.data.bkGo)});
+  addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a)a.target='_blank'},true); // keep the worksheet's map in place
+  setInterval(()=>{if(DATA&&PARTS.length)classTell()},250)}
 // go
 boot().catch(err=>{loadTxt.textContent='Could not load the anatomy files. Try reloading.';console.error(err)});
 }

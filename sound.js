@@ -142,6 +142,8 @@ const PART = { code: 'nucleus nucleolus dna pores mutations', energy: 'mitochond
 const AC = window.AudioContext || window.webkitAudioContext;
 let set = { music: true, fx: true, vol: .7 };
 try { set = { ...set, ...JSON.parse(localStorage.getItem('bkSound')) }; } catch { /* first visit or private mode */ }
+const CLASS = /[?&]class\b/.test(location.search); // beside a worksheet: a classroom starts quiet
+if (CLASS) set.music = set.fx = false;
 // wires instruments to a context; also used with an offline context to save samples to a file
 function rig(C, to) {
   const out = C.createGain(), wet = C.createGain(), v = room(C); wet.gain.value = .9; out.connect(to); wet.connect(v); v.connect(to);
@@ -207,7 +209,7 @@ document.addEventListener('click', e => {
 }, true);
 
 // ================= THE SOUND BUTTON =================
-const store = () => { try { localStorage.setItem('bkSound', JSON.stringify(set)); } catch { /* private mode */ } };
+const store = () => { if (CLASS) return; try { localStorage.setItem('bkSound', JSON.stringify(set)); } catch { /* private mode */ } };
 let btn, box;
 function button() {
   if (!btn) return; const on = (set.music || set.fx) && set.vol > 0;
