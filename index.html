@@ -166,6 +166,16 @@ html[data-skin=atlas] .ms{font-size:16px;font-style:italic;letter-spacing:0}
 html[data-skin=vital] .ms{font-weight:500;letter-spacing:.03em;font-size:12px}
 .ms:hover{border-color:var(--line2)}
 .ms.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+body:not(.rail-on) #rail{display:none}
+.ms.systems{border-color:var(--ink)}.ms.systems.open{background:var(--ink);color:var(--bg,#05070f)}
+#sysHint{display:none;position:fixed;left:max(22px,calc(50% - 370px));bottom:calc(var(--cmdh,140px) - 6px);padding:9px 13px;border:0;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);font:600 13px/1.2 var(--f-body);white-space:nowrap;z-index:3}
+body.sys-hint #spin{bottom:calc(var(--cmdh,140px) + 44px)}
+#sysHint::after{content:"";position:absolute;left:26px;top:100%;border:8px solid transparent;border-top-color:var(--accent);border-bottom:0}
+body.sys-hint:not(.scn):not(.quest):not(.mic) #sysHint{display:block}
+/* the arrow on the edge of the list tucks it away and brings it back */
+#railX{position:fixed;z-index:3;left:0;top:50%;width:26px;height:64px;margin:-32px 0 0 var(--sl,0px);padding:0;display:grid;place-items:center;border:1px solid var(--line2);border-left:0;border-radius:0 8px 8px 0;background:var(--panel-solid);color:var(--ink)}
+#railX:hover{color:var(--accent);border-color:var(--accent)}#railX svg{width:16px;height:16px;transform:scaleX(-1)}
+body.rail-on #railX{left:241px}body.rail-on #railX svg{transform:none}
 .ms svg{width:15px;height:15px}
 form.ask{display:flex;gap:8px}
 form.ask input{flex:1;height:44px;border:1px solid var(--line2);background:var(--panel-solid);border-radius:var(--r);padding:0 14px;font-size:16px}
@@ -222,7 +232,7 @@ body.scn #feed,body.web #feed{display:none}
 #spin button[data-turn]{padding:0}#spin button:hover{border-color:var(--accent);color:var(--accent)}
 #spin svg{width:22px;height:22px}#spinFlip{min-width:118px!important}#spin.busy #spinFlip{color:var(--mute)}
 body.nospin #spin{display:none}
-@media (max-width:860px){#spin{left:8px;right:8px;bottom:calc(var(--cmdh,130px) + 50px);justify-content:space-between;pointer-events:none}#spin button{pointer-events:auto;height:40px}#spin #spinFlip{order:3;min-width:0!important;padding:0 10px;font-size:12px}#spin [data-turn="1"]{margin-right:auto}body.dos-open #spin{display:none}}
+@media (max-width:860px){#spin{left:8px;right:8px;bottom:calc(var(--cmdh,130px) + 64px);justify-content:space-between;pointer-events:none}#spin button{pointer-events:auto;height:40px}#spin #spinFlip{order:3;min-width:0!important;padding:0 10px;font-size:12px}#spin [data-turn="1"]{margin-right:auto}body.dos-open #spin{display:none}}
 
 /* zoom + mini */
 #zoom{right:12px;bottom:12px;display:flex;flex-direction:column;padding:4px;gap:4px}
@@ -247,11 +257,11 @@ body.nospin #spin{display:none}
 #simpleBtn{height:32px;padding:0 7px}#simpleBtn span{display:none}.ctl{margin-left:auto;gap:5px}.seg a{padding:0 9px;height:30px;font-size:11px}.seg button{padding:0 7px;height:30px;min-width:30px;font-size:10.5px}
 #rail{left:8px;right:8px;top:auto;bottom:calc(var(--cmdh,130px) - 8px);width:auto;max-height:none;flex-direction:row;align-items:center;padding:5px;gap:6px}
 #sys{flex-direction:row;overflow-x:auto;scrollbar-width:none}#sys::-webkit-scrollbar{display:none}
-.sy{grid-template-columns:34px}.sy .nm,.sy .eye,.sy .flag,#rail .row,.note{display:none}
+.sy{grid-template-columns:auto;justify-items:center;gap:2px;flex:none;padding:3px 5px}.sy .nm{display:block;padding:0}.sy .nm b{font-size:10.5px;letter-spacing:.02em}.sy .nm small,.sy .eye,.sy .flag,#rail .row,.note{display:none}
 #webBtn{flex:none;width:44px}#webBtn span{display:none}
 #cmd{left:8px;right:8px;bottom:8px;width:auto;transform:none;padding:7px;gap:6px}
 .missions{scrollbar-width:none}.missions::-webkit-scrollbar{display:none}.ms{height:34px;padding:0 10px;font-size:12px}
-#dos{display:none;top:auto;bottom:calc(var(--cmdh,130px) + 50px);left:8px;right:8px;width:auto;max-height:36vh;padding:12px 14px;gap:9px}
+#dos{display:none;top:auto;bottom:calc(var(--cmdh,130px) + 64px);left:8px;right:8px;width:auto;max-height:36vh;padding:12px 14px;gap:9px}
 body.dos-open #dos{display:flex}#dos h2{font-size:22px;padding-right:34px}#dos p{font-size:13px}
 .dosX{display:flex!important}
 #story{left:8px;right:8px;width:auto;transform:none;bottom:calc(var(--cmdh,130px) - 8px);padding:10px 12px 9px;gap:6px}
@@ -312,6 +322,10 @@ body.mic #micbar{display:flex}body.mic #age,body.mic #feed,body.mic #mini,body.m
 @media (max-width:1180px){#micbar{left:calc(50% - 25px);width:calc(100% - 570px);gap:8px}#micbar .agei{display:none}}
 @media (max-width:860px){#micbar{left:8px;right:8px;width:auto;transform:none;padding:7px 9px;gap:8px}#micbar .agei{display:block}.micn b{font-size:15px}.mics{width:76px}.mics span{font-size:11px}#micbar .btn{font-size:11px;padding:0 8px}}
 body.dos-none #dos{display:none!important}
+/* with the list of body systems closed, the rest uses its space */
+@media (min-width:861px) and (max-width:1180px){body:not(.rail-on) #cmd{left:12px}body:not(.rail-on) #spin{left:12px!important}#sysHint{left:22px}body:not(.rail-on) #story{left:50%}}
+@media (min-width:861px){body:not(.rail-on) #spin{left:max(12px,calc(50% - 380px))}}
+@media (max-width:860px){#railX,body.scn #railX{display:none}body.rail-on:not(.scn) #railX{display:grid;left:50%;top:auto;bottom:calc(var(--cmdh,130px) + 63px);width:64px;height:30px;margin:0 0 0 -32px;border:1px solid var(--line2);border-bottom:0;border-radius:8px 8px 0 0}body.rail-on #railX svg{transform:rotate(-90deg)}body.dos-open.rail-on:not(.scn) #railX{display:none}body.sys-card #dos{max-height:23vh}#sysHint{left:16px;bottom:calc(var(--cmdh,130px) - 8px)}body:not(.rail-on) #spin{bottom:calc(var(--cmdh,130px) - 8px)}body.sys-hint:not(.rail-on) #spin{bottom:calc(var(--cmdh,130px) + 38px)}body:not(.rail-on) #dos{bottom:calc(var(--cmdh,130px) - 8px)}}
 
 /* in the guessing games the card sits on the right, so it never covers the body (app.js: gameSide) */
 @media (min-width:600px){
@@ -360,6 +374,7 @@ body.quest #story .nav{margin-top:0}
   <button id="webBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="M7 6.5h10M6 8l5 9M18 8l-5 9"/></svg><span>Show connections</span></button>
 </nav>
 
+<button id="railX" aria-controls="rail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
 <section id="age" class="pn" aria-label="Age of the body"></section>
 
 <section id="micbar" class="pn" aria-label="Tissue and cell view"></section>
@@ -377,6 +392,7 @@ body.quest #story .nav{margin-top:0}
   <div class="nav"><button class="btn" id="stBack">Back</button><div class="dots" id="stDots"></div><button class="btn" id="stAuto" aria-pressed="false">Auto</button><button class="btn" id="stHelp" hidden>Give me choices</button><button class="btn pri" id="stNext">Next stop</button></div>
 </section>
 
+<button id="sysHint">Click here to see the body systems</button>
 <section id="cmd" class="pn" aria-label="Missions and questions">
   <div class="missions" id="missions"></div>
   <form class="ask" id="ask"><input id="q" name="q" type="text" autocomplete="off" placeholder="Ask the body" aria-label="Ask the body a question"><button type="submit">Ask</button></form>

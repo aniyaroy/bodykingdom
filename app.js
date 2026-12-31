@@ -56,7 +56,8 @@ const LINKS = [
  ['immune','circulatory','White cells patrol in the blood'],
 ];
 // organ cards: key -> info; structures map to a key via ALIAS
-const ALIAS = {lung_l:'lungs',lung_r:'lungs',kidney_l:'kidneys',kidney_r:'kidneys',adrenal_l:'adrenals',adrenal_r:'adrenals',eye_l:'eyes',eye_r:'eyes',ureter_l:'ureters',ureter_r:'ureters',femur_l:'femur',femur_r:'femur',ribs_l:'ribs',ribs_r:'ribs',brainstem:'brainstem',quadriceps_l:'quadriceps',quadriceps_r:'quadriceps'};
+const ALIAS = {lung_l:'lungs',lung_r:'lungs',kidney_l:'kidneys',kidney_r:'kidneys',adrenal_l:'adrenals',adrenal_r:'adrenals',eye_l:'eyes',eye_r:'eyes',ureter_l:'ureters',ureter_r:'ureters',femur_l:'femur',femur_r:'femur',ribs_l:'ribs',ribs_r:'ribs',brainstem:'brainstem',quadriceps_l:'quadriceps',quadriceps_r:'quadriceps',
+ ...Object.fromEntries(['carotid','jugular','arteries_arm','veins_arm','arteries_leg','veins_leg','arteries_kidney','veins_kidney'].flatMap(k=>[[k+'_l',k],[k+'_r',k]]))};
 const INFO = {
  brain:{n:'Brain',s:'nervous',p:'The control center. It thinks, remembers and runs the body without you noticing.',st:[['Weight','1.4 kg',.5],['Nerve cells','86 billion',.9],['Share of body energy','20%',.2]]},
  cerebellum:{n:'Cerebellum',s:'nervous',p:'Keeps your balance and makes movements smooth.',st:[['Share of brain weight','10%',.1],['Share of brain nerve cells','About 80%',.8]]},
@@ -65,6 +66,15 @@ const INFO = {
  heart:{n:'Heart',s:'circulatory',p:'A four-chambered pump that pushes blood around the body.',st:[['Beats per day','About 100,000',.7],['Blood pumped at rest','5 L/min',.4],['Weight','About 300 g',.25]]},
  aorta:{n:'Aorta',s:'circulatory',p:'The biggest artery. Every drop of oxygen-rich blood leaves the heart through it.',st:[['Width','About 2.5 cm',.5]]},
  vena_cava_inferior:{n:'Vena cava',s:'circulatory',p:'The largest vein, bringing blood back to the heart.',st:[['Width','Up to 2.5 cm',.5]]},
+ vena_cava_superior:{n:'Upper vena cava',s:'circulatory',p:'A big, short vein that brings blood from the head and arms back to the heart.',st:[]},
+ carotid:{n:'Carotid artery',s:'circulatory',p:'Carries blood up to your brain, one on each side. You can feel its pulse on the side of your neck.',st:[]},
+ jugular:{n:'Jugular vein',s:'circulatory',p:'Brings blood from your head back down to the heart.',st:[]},
+ arteries_arm:{n:'Arm artery',s:'circulatory',p:'Carries oxygen-rich blood from the heart to the arm and hand. You can feel its pulse at your wrist.',st:[]},
+ veins_arm:{n:'Arm vein',s:'circulatory',p:'Brings blood from the hand and arm back to the heart.',st:[]},
+ arteries_leg:{n:'Leg artery',s:'circulatory',p:'Carries oxygen-rich blood from the heart down to the leg and foot.',st:[]},
+ veins_leg:{n:'Leg vein',s:'circulatory',p:'Brings blood from the foot back up to the heart. Small valves inside stop it from sliding down.',st:[]},
+ arteries_kidney:{n:'Kidney artery',s:'circulatory',p:'Brings blood to the kidney to be cleaned.',st:[]},
+ veins_kidney:{n:'Kidney vein',s:'circulatory',p:'Carries cleaned blood from the kidney back toward the heart.',st:[]},
  lungs:{n:'Lungs',s:'respiratory',p:'Spongy organs where oxygen enters the blood and carbon dioxide leaves.',st:[['Breaths per minute at rest','12 to 20',.3],['Tiny air sacs','300 to 500 million',.85],['Inner surface','About 70 m²',.7]]},
  trachea:{n:'Trachea',s:'respiratory',p:'The windpipe, held open by C-shaped rings of cartilage.',st:[['Length','10 to 12 cm',.3]]},
  bronchi:{n:'Bronchi',s:'respiratory',p:'The trachea splits into two bronchi, which branch like a tree inside the lungs.',st:[['Branching levels','About 23',.6]]},
@@ -239,20 +249,20 @@ let bgCache=null,gridCache=null,haloCache={};
 
 // ================= LOADING =================
 const bar=$('#bar'),loadTxt=$('#loadTxt');
-let loaded=0;const total=LAYERS.length+1;
+let loaded=0;const total=LAYERS.length+2;
 const tick=(m)=>{loaded++;bar.style.width=(100*loaded/total)+'%';if(m)loadTxt.textContent=m};
 async function boot(){
   applyTheme();
   const dataP=fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;tick('Tracing routes…')});
-  const imgP=LAYERS.map(id=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{IMG[id]=im;tick('Loading '+id+'…');res()};im.onerror=rej;im.src='img/'+id+'.webp'}));
+  const PICS=[...LAYERS,'veins']; // veins are a second picture of the circulatory system, tinted blue
+  const imgP=PICS.map(id=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{IMG[id]=im;tick('Loading '+id+'…');res()};im.onerror=rej;im.src='img/'+id+'.webp'}));
   await Promise.all([dataP,...imgP]);
-  for(const id of LAYERS){const c=document.createElement('canvas');c.width=IMG[id].naturalWidth;c.height=IMG[id].naturalHeight;const x=c.getContext('2d');x.drawImage(IMG[id],0,0);RAW[id]=x.getImageData(0,0,c.width,c.height)}
+  for(const id of PICS){const c=document.createElement('canvas');c.width=IMG[id].naturalWidth;c.height=IMG[id].naturalHeight;const x=c.getContext('2d');x.drawImage(IMG[id],0,0);RAW[id]=x.getImageData(0,0,c.width,c.height)}
   for(const [k,o] of Object.entries(DATA.outlines)){if(o.d)PATHS[k]=new Path2D(o.d)}
   for(const [k,p] of Object.entries(DATA.routes))ROUTES[k]=resample(p);
   REAL={outlines:DATA.outlines,routes:DATA.routes,heat:DATA.heat};if(st.simple)simpleSwap();
   BKGAME.ready();initParticles();buildUI();resize();fit(true);
   $('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),500);
-  feed('circulatory','Body online','All 13 systems are running. Pick a mission or click an organ.');
   requestAnimationFrame(frame);
 }
 
@@ -264,7 +274,7 @@ function tintBase(id){
   const c=document.createElement('canvas');c.width=raw.width;c.height=raw.height;const x=c.getContext('2d');const out=x.createImageData(raw.width,raw.height),o=out.data;
   let base,rim,amb,rk,a0,aR,sp;
   if(id==='integumentary'){const q=P.skin;base=hex(q.c);rim=hex(q.rim);amb=q.amb;rk=q.rk;a0=q.a0;aR=q.aR;sp=q.sp}
-  else{const q=P.org;let sc=hex(id==='skeletal'?P.boneC:S[id].c);
+  else{const q=P.org;let sc=hex(id==='skeletal'?P.boneC:id==='veins'?VEN:S[id].c);
     if(q.toward&&id!=='skeletal')sc=mixc(hex(q.toward),sc,q.sat);
     if(q.dark&&id!=='skeletal')sc=mixc(sc,[0,0,0],q.dark);
     base=sc;rim=mixc(sc,hex(q.rimTo),q.rimT);amb=q.amb;rk=q.rk;a0=q.a0;aR=q.aR;sp=q.sp;
@@ -273,7 +283,7 @@ function tintBase(id){
     const dif=d[i]/255,rm=d[i+1]/255,spc=d[i+2]/255;const sh=amb+(1-amb)*dif;const t=Math.min(1,rm*rk);
     o[i]=Math.min(255,(base[0]*sh)*(1-t)+rim[0]*t+255*spc*sp);o[i+1]=Math.min(255,(base[1]*sh)*(1-t)+rim[1]*t+255*spc*sp);o[i+2]=Math.min(255,(base[2]*sh)*(1-t)+rim[2]*t+255*spc*sp);
     o[i+3]=Math.min(255,A*(a0+aR*rm))}
-  x.putImageData(out,0,0);TINT[key]=c;return c;
+  x.putImageData(out,0,0);if(id==='circulatory')x.drawImage(tintBase('veins'),0,0);TINT[key]=c;return c;
 }
 function halo(id){const key=(st.simple?'simple':'')+st.skin+modeNow()+id+AGE.key;if(haloCache[key]!==undefined)return haloCache[key];
   const src=tint(id),c=document.createElement('canvas');c.width=src.width/2;c.height=src.height/2;const x=c.getContext('2d');
@@ -326,7 +336,7 @@ function fitVitals(){const c=document.getElementById('vitals');if(!c)return;cons
 function resize(){placeAge();fitVitals();setCmdH();const tb=document.getElementById('top').getBoundingClientRect();root.style.setProperty('--top',(tb.bottom+10)+'px');DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;bgCache=null;computeFit()}
 // the guessing games keep their card in a column on the right, when there is room for one
 const gameSide=()=>W>=600&&!!(st.quest||myst);
-function computeFit(){setCmdH();const narrow=W<=860,side=gameSide();const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const cmdH=(document.getElementById('cmd').offsetHeight||120)+safeB();const sto=document.getElementById('story');const stH=(st.scn||st.quest)?(sto.offsetHeight||200)+cmdH+24:96;const l=narrow?12:246,r=side?sto.offsetWidth+24:narrow?12:(W<1180?296:340);const ab=document.getElementById('age');const abH=ab&&ab.parentNode.id!=='top'&&getComputedStyle(ab).display!=='none'&&ab.getBoundingClientRect().bottom>tt?ab.offsetHeight+8:0;let t=tt-6+abH,b=stH;if(side)b=cmdH+24;else if(st.quest){t=tt+(sto.offsetHeight||150)+10;b=cmdH+20}if(narrow){let top=H;for(const id of side?['cmd']:['rail','cmd','dos','story']){const el=document.getElementById(id);if(!el||getComputedStyle(el).display==='none')continue;const r=el.getBoundingClientRect();if(r.height&&r.top>H*.3)top=Math.min(top,r.top)}b=H-top+6}fitS=Math.min((W-l-r)/AGE.fw,(H-t-b)/AGE.fh);return {cx:l+(W-l-r)/2,cy:t+(H-t-b)/2}}
+function computeFit(){setCmdH();const narrow=W<=860,side=gameSide();const tt=parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86;const cmdH=(document.getElementById('cmd').offsetHeight||120)+safeB();const sto=document.getElementById('story');const stH=(st.scn||st.quest)?(sto.offsetHeight||200)+cmdH+24:96;const l=narrow?12:railOn()||W<1180?246:340,r=side?sto.offsetWidth+24:narrow?12:(W<1180?296:340);const ab=document.getElementById('age');const abH=ab&&ab.parentNode.id!=='top'&&getComputedStyle(ab).display!=='none'&&ab.getBoundingClientRect().bottom>tt?ab.offsetHeight+8:0;let t=tt-6+abH,b=stH;if(side)b=cmdH+24;else if(st.quest){t=tt+(sto.offsetHeight||150)+10;b=cmdH+20}if(narrow){let top=H;for(const id of side?['cmd']:['rail','cmd','dos','story']){const el=document.getElementById(id);if(!el||getComputedStyle(el).display==='none')continue;const r=el.getBoundingClientRect();if(r.height&&r.top>H*.3)top=Math.min(top,r.top)}b=H-top+6}fitS=Math.min((W-l-r)/AGE.fw,(H-t-b)/AGE.fh);return {cx:l+(W-l-r)/2,cy:t+(H-t-b)/2}}
 let fitC={cx:0,cy:0};
 function fit(now){fitC=computeFit();tgt.s=fitS;tgt.x=200-(fitC.cx-W/2)/fitS;tgt.y=AGE.cy-(fitC.cy-H/2)/fitS;if(now)Object.assign(cam,tgt)}
 function focusOn(x,y,z){[x,y]=wp(x,y);if(BodySpin.ready)x=200+(x-200)*Math.cos(SP.t);fitC=computeFit();tgt.s=fitS*z;tgt.x=x-(fitC.cx-W/2)/tgt.s;tgt.y=y-(fitC.cy-H/2)/tgt.s}
@@ -420,13 +430,14 @@ function spinStep(dt){
 let spinSeen={key:'',t:0,v:{}};
 function spinLabels(sys){const key=[SP.a,AGE.key,sys].join(),now=performance.now();
   if(spinSeen.key!==key&&now-spinSeen.t>90){spinSeen={key,t:now,v:BodySpin.seen(spinView(),spinKeys().filter(k=>k!=='skin'))}}
-  const out=new Map();for(const [k,p] of Object.entries(spinSeen.v).sort((a,b)=>b[1].n-a[1].n)){if(p.n<3)continue;const n=infoOf(k)?.n||partOf(k).label.replace(/ \((L|R)\)$/,'');if(!out.has(n))out.set(n,{k,key:n,o:partOf(k),p:[p.x,p.y]})}
+  const out=new Map();for(const [k,p] of Object.entries(spinSeen.v).sort((a,b)=>b[1].n-a[1].n)){if(p.n<3||SMALL.test(k)&&tgt.s<fitS*1.5)continue;const n=infoOf(k)?.n||partOf(k).label.replace(/ \((L|R)\)$/,'');if(!out.has(n))out.set(n,{k,key:n,o:partOf(k),p:[p.x,p.y]})}
   return [...out.values()].slice(0,14)}
+const isVein=k=>/^(vein|vena|jugular)/.test(k);
 const spinCol={};
 const MUSCLE_TONE={trapezius:.22,deltoid:-.14,shoulder:.04,rotator:.3,back:-.1,upper_arm:.18,forearm:-.05,gluteal:.12,hamstrings:-.16,adductors:.24,quadriceps:.02,calf:.16,shin:-.12,abdominal:.24,chest:.1,neck:-.08,hand:.15,foot:.15};
 function spinColor(k,g){const id=(st.simple?'s':'d')+k;if(spinCol[id])return spinCol[id];const P=STY[st.skin][modeNow()],mate=k.replace(/_[lr]$/,'');let c;
-  if(!st.simple)c=g==='skeletal'?P.boneC:S[LAYER_SYS[g]].c;
-  else c=BodySimple.COLORS[k]||BodySimple.COLORS[mate]||{muscular:'#b9625c',skeletal:'#a9b8c9',nervous:'#a48fdc',circulatory:/vein|vena/.test(k)?'#5f86d8':'#e2596b',respiratory:'#a9cfe2',digestive:'#dc9a55'}[g]||S[LAYER_SYS[g]].c;
+  if(!st.simple)c=g==='skeletal'?P.boneC:isVein(k)?VEN:S[LAYER_SYS[g]].c;
+  else c=BodySimple.COLORS[k]||BodySimple.COLORS[mate]||{muscular:'#b9625c',skeletal:'#a9b8c9',nervous:'#a48fdc',circulatory:isVein(k)?'#5f86d8':'#e2596b',respiratory:'#a9cfe2',digestive:'#dc9a55'}[g]||S[LAYER_SYS[g]].c;
   // neighbouring muscles get slightly different reds, so you can tell them apart
   if(g==='muscular'){const i=Object.keys(MUSCLE_TONE).find(m=>mate.startsWith(m)),t=MUSCLE_TONE[i]||0;c='#'+mixc(hex(c),t<0?[60,14,30]:[255,214,190],Math.abs(t)).map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')}
   return spinCol[id]=c}
@@ -520,6 +531,8 @@ function drawWeb(now){
 
 // ================= LABELS =================
 const labelsEl=$('#labels');
+const SMALL=/_kidney_|^coronary|^pulmonary/; // vessels that get a label only up close
+const pairOf=k=>ALIAS[k]||k.replace(/_[lr]$/,'');
 function drawLabels(){
   let html='';
   if(mic&&mic.t1>.2){html=micLabels()}
@@ -527,12 +540,15 @@ function drawLabels(){
     if(webHot){const ls=LINKS.filter(l=>l[0]===webHot||l[1]===webHot);/* exchange list shown in dossier */}
   }else{
     const sys=st.focus;const items=[];
-    if(sys&&!st.scn&&!st.quest){for(const [k,o] of SP.on?[]:Object.entries(DATA.outlines)){if(o.g!==S[sys].layer||o.area<30)continue;const key=ALIAS[k]||k;if(items.some(i=>i.key===key))continue;items.push({k,key,o})}}
+    if(sys&&!st.scn&&!st.quest){for(const [k,o] of SP.on?[]:Object.entries(DATA.outlines)){if(o.g!==S[sys].layer||o.area<30||SMALL.test(k)&&tgt.s<fitS*1.5)continue;const key=pairOf(k),n=items.findIndex(i=>i.key===key);
+      if(n<0){items.push({k,key,o});continue}
+      // one label for a left and right pair, on the side with fewer labels so far
+      const side=i=>i.o.cx<200,l=items.filter((i,j)=>j!==n&&side(i)).length,r=items.length-1-l;if(side({o})!==side(items[n])&&side({o})===(l<r))items[n]={k,key,o}}}
     if(SP.on&&sys&&spinOK())items.push(...spinLabels(sys));
     if(W>860||gameSide()||!(st.scn||st.quest))(st.hl||[]).forEach(k=>{const o=DATA.outlines[k];if(o&&!items.some(i=>i.k===k))items.push({k,key:ALIAS[k]||k,o})});
     const L=[],R=[];items.slice(0,16).forEach(it=>{const n=infoOf(it.k)?.n||it.o.label.replace(/ \((L|R)\)$/,''),p=it.p||wp(it.o.cx,it.o.cy);(p[0]<200?L:R).push({...it,n,p})});
-    const place=(arr,side)=>{arr.sort((a,b)=>a.p[1]-b.p[1]);let lastY=-1e9;for(const it of arr){let [sx,sy]=w2s(...it.p);let [lx]=w2s(wp(side<0?40:360,it.o.cy)[0],0);const topY=(parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86)+14;let ly=Math.max(sy,lastY+26,topY);const lw=it.n.length*10+34;if(W>860||gameSide())lx=side<0?Math.max(lx,(W>860?250:8)+lw):Math.min(lx,W-(gameSide()?$('#story').offsetWidth+20:0)-lw);lastY=ly;it.sx=sx;it.sy=sy;it.lx=lx;it.ly=ly;
-      html+=`<div class="lbl${side<0?' r':''}" style="left:${lx}px;top:${ly}px"><i style="background:${S[infoOf(it.k)?.s||sys||'circulatory']?.c||'#fff'}"></i>${it.n}</div>`}};
+    const place=(arr,side)=>{arr.sort((a,b)=>a.p[1]-b.p[1]);let lastY=-1e9;for(const it of arr){let [sx,sy]=w2s(...it.p);let [lx]=w2s(wp(side<0?40:360,it.o.cy)[0],0);const topY=(parseFloat(getComputedStyle(root).getPropertyValue('--top'))||86)+14;let ly=Math.max(sy,lastY+26,topY);const lw=it.n.length*10+34;if(W>860||gameSide())lx=side<0?Math.max(lx,(W>860&&railOn()?250:8)+lw):Math.min(lx,W-(gameSide()?$('#story').offsetWidth+20:0)-lw);lastY=ly;it.sx=sx;it.sy=sy;it.lx=lx;it.ly=ly;
+      html+=`<div class="lbl${side<0?' r':''}" style="left:${lx}px;top:${ly}px"><i style="background:${isVein(it.k)?VEN:S[infoOf(it.k)?.s||sys||'circulatory']?.c||'#fff'}"></i>${it.n}</div>`}};
     place(L,-1);place(R,1);
     // leader lines on canvas in screen space
     ctx.setTransform(DPR,0,0,DPR,0,0);ctx.strokeStyle=STY[st.skin][modeNow()].ink;ctx.globalAlpha=.5;ctx.lineWidth=1;ctx.beginPath();
@@ -563,14 +579,14 @@ const eyeOn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const eyeOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 6.1A10.8 10.8 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3 3.6M6.6 6.6C3.8 8.3 2 12 2 12s3.6 6 10 6c1.7 0 3.2-.4 4.4-1"/></svg>';
 function buildUI(){
   ageInit();renderRail();renderDossier();
-  $('#missions').innerHTML=`<button class="ms daily" data-scn="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.7 15.7L21 21M8.4 8.8a2.2 2.2 0 1 1 3 2c-.7.3-.9.7-.9 1.4M10.5 14.6v.1"/></svg>Mystery of the day</button><button class="ms organs" data-scn="ORGANS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON.circulatory}<path d="M10.4 10.2a1.7 1.7 0 1 1 2.4 1.6c-.6.3-.8.6-.8 1.1M12 15.3v.1"/></svg>Mystery organs</button><button class="ms quest" data-scn="QUEST"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Organ quest</button><button class="ms" data-scn="MICRO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12M9 20a6 6 0 0 0 5-10M8 4l4 0M9 4v8h3V4M8 15h5"/></svg>Zoom to cells</button>`+Object.entries(SCN).map(([k,s])=>`<button class="ms" data-scn="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[s.icon]}</svg>${s.name}</button>`).join('');
-  $('#missions').onclick=e=>{const b=e.target.closest('[data-scn]');if(!b)return;if(b.dataset.scn==='daily')startMyst();else if(b.dataset.scn==='QUEST')startQuest();else if(b.dataset.scn==='ORGANS')startOrgans();else if(b.dataset.scn==='MICRO'){if(st.quest)endQuest();if(st.scn)endScn();if(st.web)$('#webBtn').click();if(mic)micBack();setFocus(null);st.micList=true;mic?micClose():renderDossier()}else startScn(b.dataset.scn)};
+  $('#missions').innerHTML=`<button class="ms systems" data-scn="SYSTEMS" aria-expanded="false" aria-controls="rail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.6"/><path d="M12 9.5v6M6.5 11.5h11M12 15.5l-3.5 6M12 15.5l3.5 6"/></svg>Body systems</button><button class="ms daily" data-scn="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.7 15.7L21 21M8.4 8.8a2.2 2.2 0 1 1 3 2c-.7.3-.9.7-.9 1.4M10.5 14.6v.1"/></svg>Mystery of the day</button><button class="ms organs" data-scn="ORGANS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON.circulatory}<path d="M10.4 10.2a1.7 1.7 0 1 1 2.4 1.6c-.6.3-.8.6-.8 1.1M12 15.3v.1"/></svg>Mystery organs</button><button class="ms quest" data-scn="QUEST"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Organ quest</button><button class="ms" data-scn="MICRO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12M9 20a6 6 0 0 0 5-10M8 4l4 0M9 4v8h3V4M8 15h5"/></svg>Zoom to cells</button>`+Object.entries(SCN).map(([k,s])=>`<button class="ms" data-scn="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[s.icon]}</svg>${s.name}</button>`).join('');
+  $('#missions').onclick=e=>{const b=e.target.closest('[data-scn]');if(!b)return;if(b.dataset.scn==='SYSTEMS')railShow(!railOn());else if(b.dataset.scn==='daily')startMyst();else if(b.dataset.scn==='QUEST')startQuest();else if(b.dataset.scn==='ORGANS')startOrgans();else if(b.dataset.scn==='MICRO'){if(st.quest)endQuest();if(st.scn)endScn();if(st.web)$('#webBtn').click();if(mic)micBack();setFocus(null);st.micList=true;mic?micClose():renderDossier()}else startScn(b.dataset.scn)};
   $('#ask').onsubmit=e=>{e.preventDefault();if(myst&&!myst.done)mystGuess($('#q').value);else ask($('#q').value)};mystBadge();
   $('#stPick').onclick=e=>{const b=e.target.closest('[data-pick]');if(b)(st.quest?organPick:mystPick)(+b.dataset.pick)};$('#stHelp').onclick=mystChoices;
   document.querySelectorAll('#top [data-skin]').forEach(b=>b.onclick=()=>{st.skin=b.dataset.skin;save();applyTheme()});
   document.querySelectorAll('#top [data-mode]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;save();applyTheme()});
   document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{st.speed=+b.dataset.speed;document.querySelectorAll('[data-speed]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-  spinInit();$('#simpleBtn').onclick=()=>setSimple(!st.simple);$('#simpleBtn').setAttribute('aria-pressed',st.simple);
+  railInit();spinInit();$('#simpleBtn').onclick=()=>setSimple(!st.simple);$('#simpleBtn').setAttribute('aria-pressed',st.simple);
   $('#allOn').onclick=()=>{SYS.forEach(s=>st.vis.add(s.id));renderRail()};
   $('#allOff').onclick=()=>{st.vis.clear();st.vis.add('integumentary');renderRail()};
   $('#webBtn').onclick=()=>{if(st.scn)endScn();st.web=!st.web;webHot=st.focus;$('#webBtn').setAttribute('aria-pressed',st.web);document.body.classList.toggle('web',st.web);$('#webBtn span').textContent=st.web?'Back to body':'Show connections';feedEl.innerHTML='';if(st.web){fitC=computeFit();const aw=fitS*420,ah=fitS*985;fit()}else fit();renderDossier()};
@@ -581,6 +597,15 @@ function buildUI(){
   addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(st.quest)endQuest();else if(st.scn)endScn();else if(mic)micBack();else{select(null);setFocus(null)}}if(e.key==='+'||e.key==='=')zc(1.3);if(e.key==='-')zc(1/1.3);if(e.key==='0')fit();if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&spinOK()&&!/^(A|BUTTON)$/.test(e.target.tagName)){e.preventDefault();spinTurn(e.key==='ArrowLeft'?-1:1)}});
   addEventListener('resize',()=>{resize();if(!st.scn)fit(true);else if(myst)myst.view==='end'?fit():focusOn(...SCN.daily.steps[st.step].f)});
 }
+// The list of body systems opens from the Body systems button. A hint points at it until it is first used.
+const railOn=()=>document.body.classList.contains('rail-on');
+function railShow(on){if(on&&st.scn)endScn();if(on&&st.quest)endQuest();if(!on&&st.web)$('#webBtn').click();
+  document.body.classList.toggle('rail-on',on);const b=$('.ms.systems');b.setAttribute('aria-expanded',on);b.classList.toggle('open',on);$('#railX').setAttribute('aria-label',on?'Tuck away the body systems':'Show the body systems');
+  if(on){railHint(false);try{localStorage.setItem('bkSysSeen','1')}catch(e){}}
+  else if(st.focus&&!st.scn&&!st.quest)setFocus(null);
+  if(!st.scn&&!st.quest&&!mic)st.focus?setFocus(st.focus):fit()}
+function railHint(on){document.body.classList.toggle('sys-hint',on)}
+function railInit(){let seen=false;try{seen=localStorage.getItem('bkSysSeen')}catch(e){}railHint(!seen);$('#sysHint').onclick=()=>railShow(true);$('#railX').onclick=()=>railShow(!railOn());$('#railX').setAttribute('aria-label','Show the body systems')}
 function renderRail(){
   $('#sys').innerHTML=SYS.map(s=>`<li class="sy${st.vis.has(s.id)?'':' off'}${st.focus===s.id?' focus':''}" style="--c:${s.c}"><button class="ic" data-focus="${s.id}" aria-label="Focus ${s.name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[s.id]}</svg></button><button class="nm" data-focus="${s.id}"><b>${s.name}${s.tx?'<span class="flag" title="In the Texas grade 7 list">TX</span>':''}</b><small>${s.sub}</small></button><button class="eye" data-eye="${s.id}" aria-pressed="${st.vis.has(s.id)}" aria-label="Show ${s.name}">${st.vis.has(s.id)?eyeOn:eyeOff}</button></li>`).join('');
 }
@@ -589,7 +614,7 @@ $('#sys').addEventListener('click',e=>{const f=e.target.closest('[data-focus]'),
   if(f){const id=f.dataset.focus;setFocus(st.focus===id?null:id)}});
 function setFocus(id,keepWeb){st.micList=false;st.focus=id;if(id)st.vis.add(id);if(st.web&&!keepWeb)webHot=id;st.sel=null;renderRail();renderDossier();
   if(id&&!st.web&&!st.scn){const s=S[id];const zoomMap={circulatory:1,respiratory:2,digestive:1.8,nervous:1,sensory:3.2,endocrine:1.2,immune:1.6,lymphatic:1,urinary:1.9,skeletal:1,muscular:1,integumentary:1,reproductive:2.4};const z=zoomMap[id]||1;z>1.05?focusOn(s.hub[0],s.hub[1],z):fit()}
-  if(id){BKSOUND.body(id);const links=LINKS.filter(l=>l[0]===id||l[1]===id);feed(id,S[id].name+' system',`Connected to ${links.length} other systems.`)}}
+  if(id)BKSOUND.body(id)}
 function select(k){st.sel=k;if(k)st.micList=false;renderDossier()}
 const bars=(st)=>st.map(([a,b,p])=>`<div class="st"><span>${a}</span><b>${b}</b><u style="--p:${Math.round(p*100)}%"></u></div>`).join('');
 const depthRow=(cur)=>`<div class="hd">Zoom level</div><div class="depth">${['Body','System','Organ','Tissue','Cells'].map((d,i)=>`<button ${i===cur?'aria-current="true"':''} data-depth="${i}">${d}</button>`).join('')}</div>`;
@@ -606,7 +631,7 @@ function renderDossier(){
     h=`<div class="tag" style="--c:${s.c}"><i></i><span class="hd">System${s.tx?' · Texas grade 7':' · High school extra'}</span></div><h2>${s.name}</h2><p>${s.job}</p>${depthRow(1)}${linkChips(s.id)}<div class="fact"><b>Did you know?</b> ${s.fact}</div>`}
   else if(st.ageCard){h=ageCard()}
   else{h=''} // no card for the whole body: the map speaks for itself
-  d.innerHTML=h?'<button class="dosX" aria-label="Close card">×</button>'+h:'';document.body.classList.toggle('dos-none',!h);document.body.classList.toggle('dos-open',mic&&mic.lvl?!!st.micOpen:!!(st.sel||st.focus||st.web||st.ageOpen||st.micList));if(mic)d.scrollTop=0;
+  d.innerHTML=h?'<button class="dosX" aria-label="Close card">×</button>'+h:'';document.body.classList.toggle('dos-none',!h);document.body.classList.toggle('sys-card',!!st.focus&&!st.sel);document.body.classList.toggle('dos-open',mic&&mic.lvl?!!st.micOpen:!!(st.sel||st.focus||st.web||st.ageOpen||st.micList));if(mic)d.scrollTop=0;
 }
 $('#dos').addEventListener('click',e=>{const mc=e.target.closest('[data-mic]');if(mc){st.micList=false;setFocus(null);micGo(MICRO[mc.dataset.mic].o,3);return}if(e.target.closest('.dosX')){st.ageOpen=false;st.micOpen=false;st.micList=false;document.body.classList.remove('dos-open');return}const c=e.target.closest('[data-focus2]');if(c){if(st.web){webHot=c.dataset.focus2;renderDossier()}else setFocus(c.dataset.focus2)}const dp=e.target.closest('[data-depth]');if(dp){const i=+dp.dataset.depth;if(i===0){select(null);setFocus(null);fit()}if(i===1&&st.sel){const sid=micSys(st.sel);select(null);setFocus(sid)}if(i===2&&mic)micBack();if(i>2)micGo(mic?mic.k:st.sel||(st.focus?MICRO[MIC_SYS[st.focus]].o:'skin'),i)}});
 const feedEl=$('#feed');
@@ -916,7 +941,7 @@ function drawMicro(now){const a=micImg[mic.id],b=micImg[mic.id+'-cells'];if(!a?.
   ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.hypot(W,H)*.56);g.addColorStop(0,'rgba(4,6,12,0)');g.addColorStop(1,'rgba(4,6,12,.72)');ctx.globalAlpha=mic.t1;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
 // labels: each sits beside its point, pushed down if it would cover another one
 function micLabels(){if(!micReady()||!mic.lvl||mic.t1<.95||(mic.t2>.3&&mic.t2<.8))return '';const near=mic.lvl===4;const [ox,oy]=near?w2s(mic.cx,mic.cy):w2s(mic.x,mic.y);const h=mic.h*cam.s*(near?mic.m.cl:1);
-  const narrow=W<860,l=narrow?8:250,r=narrow?W-8:W-(W<1180?300:340),bar=$('#micbar').getBoundingClientRect(),t=bar.bottom+16;const low=narrow?$('#rail').getBoundingClientRect().top:$('#cmd').getBoundingClientRect().top;let bt=low-16;const dr=$('#dos').getBoundingClientRect();if(narrow&&dr.height)bt=dr.top-14;
+  const narrow=W<860,l=narrow?8:railOn()?250:20,r=narrow?W-8:W-(W<1180?300:340),bar=$('#micbar').getBoundingClientRect(),t=bar.bottom+16;const low=$(narrow&&railOn()?'#rail':'#cmd').getBoundingClientRect().top;let bt=low-16;const dr=$('#dos').getBoundingClientRect();if(narrow&&dr.height)bt=dr.top-14;
   const cw=narrow?6.3:8.2,box=near&&mic.m.c.box,bl=box&&ox+box[0]*h,br=box&&ox+box[1]*h,mid=box?(bl+br)/2:(l+r)/2,done=[];let html='';ctx.setTransform(DPR,0,0,DPR,0,0);
   const pts=(near?mic.m.c:mic.m.t).lb.map(([x,y,n])=>({x:ox+x*h,y:oy-y*h,n})).filter(p=>p.x>l&&p.x<r&&p.y>t&&p.y<bt).sort((a,b)=>a.y-b.y);
   for(const p of pts){const w=p.n.length*cw+18,left=p.x<mid;const off=narrow?22:46;let x0=left?Math.min(p.x-off,box?bl-12:1e9)-w:Math.max(p.x+off,box?br+12:-1e9);x0=Math.max(l,Math.min(r-w,x0));let y=p.y-(narrow?14:18);y=Math.max(t,y);

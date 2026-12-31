@@ -6,7 +6,8 @@ An interactive, game-style map of the human body. Switch 13 body systems on and 
 
 ## What you can do
 
-- **Explore 13 systems**: the 11 in the Texas grade 7 science standards (TEKS 7.13A), plus lymphatic and sensory.
+- **Explore 13 systems**: the 11 in the Texas grade 7 science standards (TEKS 7.13A), plus lymphatic and sensory. The list is tucked away at first. The Body systems button opens it, and the arrow on its edge closes it.
+- **Only the main vessels and nerves**: arteries are red and veins are blue. The hundreds of smaller vessels in the source model are left out on purpose, to keep the map easy to read.
 - **Simple look**: the site opens with a clean, flat diagram that is easy to read. The Simple button in the top bar switches to the detailed 3D body and back. Clicking, missions, the quest, the age slider and the zoom into tissues work in both looks, and the browser remembers your choice. The cell page has the same button, with flat versions of all three cells.
 - **Spin the body**: drag it sideways, or press See the back. It turns in 3D, so you can click what the front hides, such as the shoulder blades, hamstrings and sciatic nerve. Blood, air and food keep flowing. Games and missions turn it to the front again.
 - **Show connections** to see how the systems trade oxygen, food, signals and hormones.
